@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>តារាងជំរឿនសាលារៀនចំណេះទូទៅសាធារណៈ ២០២៦-២០២៧ (មធ្យមសិក្សា)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      --font-head: 'Khmer OS Muol Light', 'Khmer OS Moul', 'Moul', serif;
+      --border-color: #000000;
+      --th-bg: #f3f4f6;
+      --shade-bg: #d1d5db;
+      --focus-bg: #eff6ff;
+      --focus-ring: #2563eb;
+      --red-official: #c00000;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 11px;
+      line-height: 1.45;
+      background: #e2e8f0;
+      color: #000;
+      margin: 0;
+      padding: 0 12px 30px 12px;
+    }
+
+    .font-moul { font-family: var(--font-head); font-weight: normal; }
+    .red-text { color: var(--red-official); }
+
+    /* របារបញ្ជាខាងលើ */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      max-width: 215mm;
+      margin: 0 auto 14px auto;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-title { font-size: 12.5px; font-weight: bold; }
+    .save-status {
+      font-size: 10.5px;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .nav-select {
+      font-family: var(--font-body);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      font-family: var(--font-body);
+      font-size: 11px;
+      padding: 5px 11px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: filter 0.15s;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-print { background: #2563eb; }
+    .btn-export { background: #16a34a; }
+    .btn-import { background: #475569; }
+    .btn-guide { background: #d97706; }
+    .btn-reset { background: #dc2626; }
+
+    /* សន្លឹក A4 នីមួយៗ */
+    .a4-page {
+      width: 215mm;
+      min-height: 297mm;
+      margin: 0 auto 18px auto;
+      background: #fff;
+      padding: 10mm 11mm;
+      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.14);
+      border-radius: 2px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-badge {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      font-size: 9.5px;
+      color: #94a3b8;
+    }
+
+    /* ក្បាលទម្រង់ */
+    .top-header {
+      text-align: center;
+      position: relative;
+      margin-bottom: 6px;
+      padding-top: 2px;
+    }
+    .top-header .h1-moul {
+      font-family: var(--font-head);
+      font-size: 14.5px;
+      margin: 0 0 3px 0;
+    }
+    .top-header .h2-sub {
+      font-family: var(--font-head);
+      font-size: 12px;
+      margin: 0 0 1px 0;
+    }
+    .sec-oval {
+      position: absolute;
+      right: 0;
+      top: 2px;
+      border: 1.8px solid #000;
+      border-radius: 50%;
+      width: 62px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Times New Roman', serif;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .meta-block {
+      font-size: 10.5px;
+      margin-bottom: 8px;
+      line-height: 1.65;
+    }
+    .meta-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 2px 0;
+    }
+    .school-code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: bold;
+    }
+    .school-code-input {
+      width: 138px !important;
+      height: 24px !important;
+      border: 1.5px solid #000 !important;
+      text-align: center;
+      font-weight: bold;
+      letter-spacing: 2px;
+      background: #fffef7 !important;
+    }
+
+    /* ចំណងជើងផ្នែក */
+    .sec-title {
+      font-family: var(--font-head);
+      font-size: 11.5px;
+      margin: 8px 0 5px 0;
+      padding-bottom: 2px;
+      border-bottom: 1.5px solid #000;
+    }
+    .sub-title {
+      font-weight: bold;
+      font-size: 10.5px;
+      margin: 7px 0 4px 0;
+    }
+
+    /* តារាងស្អាត គ្មានស៊ុមត្រួតគ្នា */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 7px;
+      table-layout: fixed;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 2px 4px;
+      vertical-align: middle;
+      word-wrap: break-word;
+      font-size: 10px;
+      line-height: 1.35;
+    }
+    th {
+      background-color: var(--th-bg);
+      text-align: center;
+      font-weight: bold;
+      font-size: 9.5px;
+      padding: 3px 2px;
+    }
+    td.center { text-align: center; }
+    td.bold { font-weight: bold; }
+    td.shaded { background-color: var(--shade-bg) !important; }
+    tr.total-row td {
+      font-weight: bold;
+      background-color: #f8fafc;
+    }
+
+    /* ប្រអប់បញ្ចូលទិន្នន័យរលោងស្មើក្នុងក្រឡាតារាង */
+    td.inp-cell {
+      padding: 0 !important;
+      background: #ffffff;
+      transition: background 0.12s;
+    }
+    td.inp-cell:hover { background: #f8fafc; }
+    td.inp-cell:focus-within {
+      background: var(--focus-bg);
+      box-shadow: inset 0 0 0 1.5px var(--focus-ring);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="email"] {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 10.2px;
+      padding: 2px 4px;
+      height: 22px;
+      color: #003399;
+    }
+    input[type="number"] {
+      text-align: center;
+      padding: 1px 2px;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[readonly] {
+      font-weight: bold;
+      color: #000;
+      cursor: default;
+    }
+
+    /* ប្រឡោះបញ្ចូលទំហំស្មើនឹង ........... ដោយស្វ័យប្រវត្តិ */
+    .dot-wrap {
+      display: inline-grid;
+      vertical-align: baseline;
+      position: relative;
+    }
+    .dot-wrap::after {
+      content: attr(data-display);
+      grid-area: 1 / 1;
+      visibility: hidden;
+      white-space: pre;
+      font-family: var(--font-body);
+      font-size: inherit;
+      line-height: inherit;
+      padding: 0 2px;
+      pointer-events: none;
+    }
+    .dot-wrap > .dot-field {
+      grid-area: 1 / 1;
+      width: 100% !important;
+      min-width: 0;
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      padding: 0 2px !important;
+      margin: 0;
+      text-align: center;
+      font-family: var(--font-body);
+      font-size: inherit !important;
+      line-height: inherit;
+      height: auto !important;
+      color: #003399;
+    }
+    .dot-wrap > .dot-field::placeholder {
+      color: #000000;
+      opacity: 1;
+    }
+    .dot-wrap > .dot-field:hover {
+      background: #f1f5f9 !important;
+    }
+    .dot-wrap > .dot-field:focus {
+      background: var(--focus-bg) !important;
+      box-shadow: inset 0 -1.5px 0 var(--focus-ring);
+    }
+
+    .flex-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 4px;
+    }
+    .flex-cell input {
+      flex: 1;
+      min-width: 0;
+      height: 19px;
+    }
+    .flex-cell input::placeholder {
+      color: #000;
+      opacity: 1;
+    }
+
+    /* ជម្រើសគូសរង្វង់ស្អាត */
+    .circle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+      align-items: center;
+    }
+    .circle-opt {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .circle-opt input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .circle-opt span {
+      padding: 0 5px;
+      border-radius: 999px;
+      border: 1.4px solid transparent;
+      line-height: 1.45;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .circle-opt:hover span { background: #f1f5f9; }
+    .circle-opt input:checked + span {
+      border: 1.5px solid #1d4ed8;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: bold;
+    }
+
+    .check-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      margin: 1px 0;
+    }
+    .check-opt input { width: 12px; height: 12px; margin: 0; accent-color: #1d4ed8; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .page-footnote {
+      margin-top: auto;
+      padding-top: 5px;
+      border-top: 1px solid #000;
+      font-size: 9px;
+      line-height: 1.4;
+    }
+    .note-box {
+      font-size: 9px;
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+
+    /* ផ្នែកហត្ថលេខាថេរ (សម្រាប់បោះពុម្ពសរសេរដោយដៃ ដូចរូបភាព) */
+    .sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      table-layout: fixed;
+    }
+    .sig-table td {
+      border: none !important;
+      padding: 2px 6px;
+      vertical-align: top;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.85;
+    }
+    .sig-inner {
+      display: inline-block;
+      text-align: center;
+      min-width: 280px;
+    }
+    .sig-moul {
+      font-family: var(--font-head);
+      font-size: 10px;
+      font-weight: normal;
+    }
+    .sig-left { text-align: left; }
+    .sig-center { text-align: center; }
+    .sig-line {
+      white-space: nowrap;
+      text-align: center;
+    }
+    .sig-gap {
+      display: inline-block;
+    }
+    .sig-top-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+    .sig-gap-row td {
+      padding-top: 72px; /* គម្លាតទំនេរសម្រាប់ត្រា និងហត្ថលេខាជួរលើ */
+    }
+
+    /* ទំព័រសេចក្ដីណែនាំ */
+    .guide-pages { display: none; }
+    .guide-pages.active { display: block; }
+    .guide-pages p { margin: 3px 0 5px 0; text-align: justify; }
+    .guide-pages ul { margin: 2px 0 6px 18px; padding: 0; }
+
+    /* ការកំណត់សម្រាប់ពេល Print / Save as PDF */
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+        font-size: 9.2px;
+      }
+      .toolbar, .page-badge { display: none !important; }
+      .a4-page {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-page:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      th, td {
+        padding: 1.2px 2.5px;
+        font-size: 8.6px;
+        line-height: 1.22;
+      }
+      th { font-size: 8.2px; }
+      input[type="text"], input[type="number"], input[type="email"] {
+        height: 15px;
+        font-size: 8.6px;
+        padding: 0 2px;
+      }
+      .dense-print th, .dense-print td {
+        padding: 1px 2px;
+        font-size: 7.9px;
+        line-height: 1.15;
+      }
+      .dense-print th { font-size: 7.6px; }
+      .dense-print input[type="text"],
+      .dense-print input[type="number"] {
+        height: 13px;
+        font-size: 8px;
+      }
+      .dense-print .sub-title { font-size: 8.8px; margin: 3px 0 2px 0; }
+      .dense-print .sec-title { font-size: 9.5px; margin: 4px 0 2px 0; }
+      .dense-print table { margin-bottom: 3.5px; }
+
+      .circle-opt input:checked + span {
+        border: 1.3px solid #000;
+        background: transparent;
+        color: #000;
+      }
+      th { background-color: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      td.shaded { background-color: #d1d5db !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      tr.total-row td { background-color: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      .sig-table td { font-size: 9.2px; line-height: 1.75; padding: 2px 4px; }
+      .sig-inner { min-width: 260px; }
+      .sig-moul { font-size: 9.2px; }
+      .sig-gap-row td { padding-top: 62px; }
+    }
+    @page {
+      size: A4 portrait;
+      margin: 7mm 8mm;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- របារបញ្ជា -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="toolbar-title">ASCF SEC ២០២៦-២០២៧</div>
+      <select class="nav-select" onchange="jumpTo(this.value)">
+        <option value="">-- ទៅកាន់ផ្នែក --</option>
+        <option value="page1">ទំព័រ ១៖ អត្តសញ្ញាណ និងព័ត៌មានសាវតារ</option>
+        <option value="page2">ទំព័រ ២៖ សិស្ស ២.(ក)</option>
+        <option value="page3">ទំព័រ ៣៖ សិស្ស ២.(ខ) ២.(គ) ២.(ឃ)</option>
+        <option value="page4">ទំព័រ ៤៖ លទ្ធផលប្រឡង ២.(ង)-២.(ឆ) និង បន្ទប់រៀន ៣</option>
+        <option value="page5">ទំព័រ ៥៖ បុគ្គលិក ៤.(ក)-៤.(គ)</option>
+        <option value="page6">ទំព័រ ៦៖ បុគ្គលិក ៤.(ឃ)-៤.(ង)</option>
+        <option value="page7">ទំព័រ ៧៖ អគារ និងសម្ភារៈ ៥.(ក)-៥.(ឃ)</option>
+        <option value="page8">ទំព័រ ៨៖ អនាម័យ ទឹក ឧបករណ៍ អ៊ីនធឺណិត ៥.(ង)-៥.(ឈ)</option>
+        <option value="page9">ទំព័រ ៩៖ អន្តេវាសិក សហគមន៍ ថ្នាំព្រូន ហត្ថលេខា</option>
+      </select>
+      <span id="saveStatus" class="save-status">រួចរាល់</span>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn btn-guide" onclick="toggleGuide()">សេចក្ដីណែនាំ</button>
+      <button type="button" class="btn btn-print" onclick="window.print()">បោះពុម្ព / ទាញជា PDF</button>
+      <button type="button" class="btn btn-export" onclick="exportJSON()">រក្សាទុក JSON</button>
+      <label class="btn btn-import">
+        នាំចូល JSON
+        <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+      </label>
+      <button type="button" class="btn btn-reset" onclick="resetAll()">សម្អាត</button>
+    </div>
+  </div>
+
+  <!-- ទំព័រសេចក្ដីណែនាំ -->
+  <div id="guidePages" class="guide-pages">
+    <div class="a4-page" style="font-size:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="text-align:center; flex:1;">
+          <div class="font-moul" style="font-size:13px;">សេចក្ដីណែនាំបំពេញតារាងជំរឿនស្ថិតិសាលារៀនចំណេះទូទៅសាធារណៈ</div>
+          <div class="font-moul" style="font-size:11.5px;">(ឆ្នាំសិក្សា២០២៦-២០២៧)</div>
+        </div>
+        <button type="button" class="btn btn-reset" onclick="toggleGuide()">បិទ</button>
+      </div>
+      <p>១. តារាងនេះ គប្បីបំពេញដោយនាយកសាលារៀន ឬមន្ត្រីទទួលខុសត្រូវតាមលំដាប់ថ្នាក់ឱ្យគ្រប់ចំណុច។</p>
+      <p>២. បើសាលារៀន មានពីរភូមិសិក្សា ដូចជាមានបឋមសិក្សាក្នុងមធ្យមសិក្សា នោះត្រូវបំពេញ តារាងដាច់ដោយឡែកពីគ្នា។</p>
+      <p>៣. សូមផ្ទៀងផ្ទាត់ទិន្នន័យដែលបានបំពេញទាំងអស់ឱ្យបានត្រឹមត្រូវគ្រប់ចំណុច ហើយផ្ញើ ៤ច្បាប់ត្រឡប់ទៅការិយាល័យអប់រំ ស្រុក/ខណ្ឌ ដើម្បី ពិនិត្យផ្ទៀងផ្ទាត់ឱ្យបាន មុនថ្ងៃទី ២៤/១១/២០២៦។</p>
+      <p>៤. គ្រប់សាលារៀនទាំងអស់ ទោះជាសាលារៀនតូចមានតែ ១ ឬ ២ថ្នាក់ សាលារៀនឧបសម្ព័ន្ធ សាលារៀនសម្ព័ន្ធនៃកម្រងសាលារៀន សាលារៀនអនុវត្ត... ក៏ត្រូវបំពេញតារាងនេះដែរ លើកលែងតែថ្នាក់រៀនផ្ញើបណ្ដោះអាសន្ន។</p>
+      <p><strong>១.(ក)</strong> កម្រិតវប្បធម៌ បំពេញតាមចំណុច ៤(ឃ)។ ចំនួនម៉ោងបង្រៀនក្នុង១សប្ដាហ៍ គឺជាម៉ោងបង្រៀនតាមថ្នាក់ជាក់ស្ដែង។</p>
+      <p><strong>១.(ខ)</strong> វេនរៀន៖ ១ក្រុម=១វេន; ២ក្រុម=២វេន; ៣ក្រុម=៣វេន។ សាលាបណ្ដែតទឹក៖ ស្ថិតលើក្បូនបណ្ដែតទឹកធ្វើចលនាតាមទឹកឡើង/ស្រក។</p>
+      <p><strong>២.(ក) អាយុ៖</strong> សិស្សអាយុ ១២ឆ្នាំ គឺកុមារដែលមានអាយុ ១៤៤ខែពេញ ត្រឹមថ្ងៃទី ០១/១១/២០២៦។</p>
+      <p><strong>២.(ខ)</strong> ខ្វះអាហារូបត្ថម្ភធ្ងន់ធ្ងរ៖ ទាបជាង -3 Z-score ឬ &lt;-3SD (WHO)។ គ្រួសារក្រីក្រ៖ ចំណូល ៥០០០រៀល/ថ្ងៃ (១,២៥$) ឬ ចំណាយស្បៀង ៣៧០០រៀល/ថ្ងៃ។</p>
+      <p><strong>២.(ច)</strong> ចូលរៀនឡើងវិញ៖ បោះបង់តិចជាង ៣ឆ្នាំ។ កម្មវិធីសមមូល៖ បោះបង់លើសពី ៣ឆ្នាំ និងបានបំប៉នក្រៅប្រព័ន្ធ។</p>
+      <p><strong>៣.(ក)</strong> បើមានបន្ទប់រៀនប្រើរួមគ្នាទាំងពីរកម្រិត ត្រូវចែកជាពីរភាគស្មើគ្នា (កម្រិតណាមួយលើស១បន្ទប់ បើសេស)។</p>
+      <p><strong>៤.(ក) សណន ២៥៦៖</strong> បុគ្គលិកបង្រៀន រួមមានគ្រូបង្រៀន, បណ្ណារក្ស, សិល្បៈ-គេហវិជ្ជា, កីឡា, ពិសោធន៍, កុំព្យូទ័រ, នាយក(≤៤ថ្នាក់), នាយករង(≤៧ថ្នាក់)។ នាយក/នាយករង ≥៨ថ្នាក់ រាប់ជាបុគ្គលិកមិនបង្រៀន។ បុគ្គលិកជាប់កិច្ចសន្យា មិនរាប់ក្នុងតារាងដទៃទៀតទេ។</p>
+      <p><strong>៥.(គ)</strong> ផ្ទៃដីគិតជា ម២ ចំនួនគត់។ បើអនុវិទ្យាល័យស្ថិតក្នុងបឋមសិក្សា បំពេញតែផ្ទៃក្រឡាបន្ទប់រៀនបានហើយ។</p>
+      <p><strong>៦.(ខ)</strong> ប្រាក់ PB 2026 មិនរាប់បញ្ចូលថវិកាបង្រៀនថ្ងៃព្រហស្បតិ៍ និងប្រជុំបច្ចេកទេសទេ។</p>
+    </div>
+  </div>
+
+  <form id="ascfForm">
+    <!-- ==================== ទំព័រ ១ ==================== -->
+    <div class="a4-page" id="page1">
+      <div class="page-badge">សន្លឹកទី ១ / ៩</div>
+      <div class="top-header">
+        <div class="sec-oval">SEC</div>
+        <div class="h1-moul">តារាងជំរឿនសាលារៀនចំណេះទូទៅសាធារណៈ</div>
+        <div class="h2-sub">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
+        <div class="h2-sub">មធ្យមសិក្សា</div>
+      </div>
+
+      <div class="meta-block">
+        <div class="meta-line">
+          <span>* ប្រកាសលេខ<span class="dot-wrap" data-dots="................."><input type="text" name="prakas_no" class="dot-field" placeholder="................."></span>ចុះថ្ងៃ<span class="dot-wrap" data-dots="............."><input type="text" name="prakas_day" class="dot-field" placeholder="............."></span>ខែ<span class="dot-wrap" data-dots=".............."><input type="text" name="prakas_month" class="dot-field" placeholder=".............."></span>ឆ្នាំ<span class="dot-wrap" data-dots=".................."><input type="text" name="prakas_year" class="dot-field" placeholder=".................."></span></span>
+        </div>
+        <div class="meta-line">
+          <span>* សូមអានសេចក្ដីណែនាំមុននឹងបំពេញ ហើយបំពេញដោយប្រើប៊ិកខៀវ</span>
+          <span class="school-code-box">លេខកូដសាលារៀន៖ <input type="text" name="school_code" class="school-code-input" maxlength="12"></span>
+        </div>
+        <div class="meta-line">
+          <span>* សូមផ្ញើទៅការិយាល័យអប់រំក្រុង/ស្រុក/ខណ្ឌវិញឱ្យបានមុនថ្ងៃទី <strong>២៤/១១/២០២៦</strong></span>
+        </div>
+        <div class="meta-line" style="justify-content:center;">
+          <span>ទីតាំងសាលារៀន GPS<sup>[1]</sup>: &nbsp; UTMX:<span class="dot-wrap" data-dots="...................."><input type="text" name="gps_utmx" class="dot-field" placeholder="...................."></span> &nbsp; UTMY:<span class="dot-wrap" data-dots="...................."><input type="text" name="gps_utmy" class="dot-field" placeholder="...................."></span></span>
+        </div>
+      </div>
+
+      <table>
+        <colgroup><col style="width:13%;"><col style="width:27%;"><col style="width:60%;"></colgroup>
+        <tr>
+          <td rowspan="4" class="center bold">គូស រង្វង់<br>តែមួយគត់<br>នៅជួរដេក<br>នីមួយៗ</td>
+          <td class="bold">ប្រភេទសាលារៀន៖</td>
+          <td>
+            <div class="circle-group">
+              <label class="circle-opt"><input type="radio" name="school_type" value="1"><span>១.អនុវិទ្យាល័យ</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="school_type" value="2"><span>២.វិទ្យាល័យដែលមានតែថ្នាក់មធ្យមសិក្សាទុតិយភូមិ</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="school_type" value="3"><span>៣.វិទ្យាល័យដែលមានថ្នាក់មធ្យមសិក្សាបឋមភូមិ និងទុតិយភូមិ</span></label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="bold">ប្រភេទដំណើរការសាលារៀន៖</td>
+          <td>
+            <div class="circle-group">
+              <label class="circle-opt"><input type="radio" name="operation_type" value="1"><span>១.សាលារៀនចំណេះទូទៅ</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="operation_type" value="2"><span>២.សាលារៀនជំនាន់ថ្មី</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="operation_type" value="3"><span>៣.សាលារៀនចំណេះទូទៅ និងបច្ចេកទេស</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="operation_type" value="4"><span>៤.សាលារៀនធនធាន</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="operation_type" value="5"><span>៥.សាលារៀនអប់រំពិសេស</span></label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="bold">កម្រិតសាលាកុមារមេត្រី៖</td>
+          <td>
+            <div class="circle-group">
+              <label class="circle-opt"><input type="radio" name="cfs_level" value="1"><span>១.កម្រិតមូលដ្ឋាន</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="cfs_level" value="2"><span>២.កម្រិតមធ្យម</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="cfs_level" value="3"><span>៣.កម្រិតអភិវឌ្ឍ</span></label><span>|</span>
+              <label class="circle-opt"><input type="radio" name="cfs_level" value="4"><span>៤.មិនមានការកំណត់</span></label>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="bold">ជាថ្នាក់មធ្យមសិក្សាដែលស្ថិតក្នុងសាលាបឋមសិក្សា៖</td>
+          <td>
+            <div class="circle-group">
+              <label class="circle-opt"><input type="radio" name="in_primary" value="1"><span>១.មែន</span></label><span>/</span>
+              <label class="circle-opt"><input type="radio" name="in_primary" value="2"><span>២.មិនមែន</span></label>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="sec-title">១. អត្តសញ្ញាណ និងព័ត៌មានសាវតារ</div>
+      <div class="grid-2">
+        <div>
+          <table>
+            <colgroup><col style="width:49%;"><col style="width:51%;"></colgroup>
+            <thead><tr><th colspan="2">១.(ក) នាយក/នាយិកាអនុវិទ្យាល័យ/វិទ្យាល័យ</th></tr></thead>
+            <tbody>
+              <tr><td>ឈ្មោះជាអក្សរខ្មែរ</td><td class="inp-cell"><input type="text" name="dir_name_kh"></td></tr>
+              <tr><td>ឈ្មោះជាអក្សរឡាតាំង (អក្សរពុម្ព)</td><td class="inp-cell"><input type="text" name="dir_name_en"></td></tr>
+              <tr><td>អត្តលេខមន្ត្រីរាជការ</td><td class="inp-cell"><input type="text" name="dir_civil_id"></td></tr>
+              <tr><td>ថ្ងៃ ខែ ឆ្នាំកំណើត</td><td class="inp-cell"><input type="text" name="dir_dob" placeholder=".......... / .......... / .........."></td></tr>
+              <tr><td>ភេទ</td><td><div class="circle-group"><label class="circle-opt"><input type="radio" name="dir_sex" value="1"><span>១.ប្រុស</span></label><span>/</span><label class="circle-opt"><input type="radio" name="dir_sex" value="2"><span>២.ស្រី</span></label></div></td></tr>
+              <tr><td>កម្រិតវប្បធម៌ខ្ពស់បំផុត</td><td class="inp-cell"><input type="text" name="dir_edu"></td></tr>
+              <tr><td>បើជានាយកជំនួស (សូមគូសរង្វង់)</td><td><div class="circle-group"><label class="circle-opt"><input type="radio" name="dir_acting" value="1"><span>១.នាយករង</span></label><span>/</span><label class="circle-opt"><input type="radio" name="dir_acting" value="2"><span>២.គ្រូបង្រៀន</span></label></div></td></tr>
+              <tr><td>សរុបចំនួនឆ្នាំបម្រើការងារអប់រំ</td><td class="inp-cell"><input type="number" name="dir_exp_edu" min="0"></td></tr>
+              <tr><td>ចំនួនឆ្នាំបម្រើការងារជានាយក</td><td class="inp-cell"><input type="number" name="dir_exp_dir" min="0"></td></tr>
+              <tr><td>ចំនួនម៉ោងបង្រៀនក្នុង១សប្ដាហ៍</td><td class="inp-cell"><input type="number" name="dir_teach_hrs" min="0"></td></tr>
+              <tr><td>លេខទូរស័ព្ទរបស់នាយក/នាយិកា</td><td class="inp-cell"><input type="text" name="dir_phone"></td></tr>
+              <tr><td>សារអេឡិចត្រូនិក (E-mail)</td><td class="inp-cell"><input type="email" name="dir_email"></td></tr>
+            </tbody>
+          </table>
+
+          <table style="margin-top:8px;">
+            <colgroup><col style="width:76%;"><col style="width:24%;"></colgroup>
+            <thead><tr><th colspan="2">សម្រាប់តែវិទ្យាល័យដែលមានទាំងពីរភូមិសិក្សា៖</th></tr></thead>
+            <tbody>
+              <tr><td>សរុបចំនួនបុគ្គលិកបង្រៀននៅមធ្យមសិក្សាបឋមភូមិ</td><td class="inp-cell"><input type="number" name="both_lsec_tot" min="0"></td></tr>
+              <tr><td>ចំនួនបុគ្គលិកបង្រៀនជាស្ត្រីនៅមធ្យមសិក្សាបឋមភូមិ</td><td class="inp-cell"><input type="number" name="both_lsec_fem" min="0"></td></tr>
+              <tr><td>សរុបចំនួនបុគ្គលិកបង្រៀននៅមធ្យមសិក្សាទុតិយភូមិ</td><td class="inp-cell"><input type="number" name="both_usec_tot" min="0"></td></tr>
+              <tr><td>ចំនួនបុគ្គលិកបង្រៀនជាស្ត្រីនៅមធ្យមសិក្សាទុតិយភូមិ</td><td class="inp-cell"><input type="number" name="both_usec_fem" min="0"></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <table>
+            <colgroup><col style="width:52%;"><col style="width:48%;"></colgroup>
+            <thead><tr><th colspan="2">១.(ខ) អនុវិទ្យាល័យ/វិទ្យាល័យ</th></tr></thead>
+            <tbody>
+              <tr><td>ឈ្មោះសាលារៀន (បច្ចុប្បន្ន)</td><td class="inp-cell"><input type="text" name="sch_name_now"></td></tr>
+              <tr><td>ឈ្មោះសាលារៀន (ឆ្នាំមុន)</td><td class="inp-cell"><input type="text" name="sch_name_prev"></td></tr>
+              <tr><td>ភូមិ</td><td class="inp-cell"><input type="text" name="sch_village"></td></tr>
+              <tr><td>ឃុំ / សង្កាត់</td><td class="inp-cell"><input type="text" name="sch_commune"></td></tr>
+              <tr><td>ក្រុង / ស្រុក / ខណ្ឌ</td><td class="inp-cell"><input type="text" name="sch_district"></td></tr>
+              <tr><td>រាជធានី / ខេត្ត</td><td class="inp-cell"><input type="text" name="sch_province"></td></tr>
+              <tr><td>ទីតាំងសាលារៀន (សូមគូសរង្វង់)</td><td><div class="circle-group"><label class="circle-opt"><input type="radio" name="sch_loc" value="1"><span>១.តំបន់ក្រុង</span></label><span>/</span><label class="circle-opt"><input type="radio" name="sch_loc" value="2"><span>២.តំបន់ជនបទ</span></label></div></td></tr>
+              <tr><td>ចំនួនវេនរៀន (សូមគូសរង្វង់)</td><td><div class="circle-group"><label class="circle-opt"><input type="radio" name="sch_shifts" value="1"><span>១.មួយវេន</span></label><span>/</span><label class="circle-opt"><input type="radio" name="sch_shifts" value="2"><span>២.ពីរវេន</span></label><span>/</span><label class="circle-opt"><input type="radio" name="sch_shifts" value="3"><span>៣.បីវេន</span></label></div></td></tr>
+              <tr><td class="red-text">សាលារៀនជាប់ព្រំដែនរងផលប៉ះពាល់</td><td><div class="circle-group red-text"><label class="circle-opt"><input type="radio" name="sch_border" value="1"><span>១. នៅដំណើរការ</span></label><label class="circle-opt"><input type="radio" name="sch_border" value="2"><span>២. មិនដំណើរការ</span></label></div></td></tr>
+              <tr><td>សាលារៀនគំរូ (សូមគូសរង្វង់)</td><td><div class="circle-group"><label class="circle-opt"><input type="radio" name="sch_model" value="1"><span>១.ពិតមែន</span></label><span>/</span><label class="circle-opt"><input type="radio" name="sch_model" value="2"><span>២.ទេ</span></label></div></td></tr>
+              <tr><td>សាលារៀនបណ្ដែតទឹក (សូមគូសរង្វង់)</td><td><div class="circle-group"><label class="circle-opt"><input type="radio" name="sch_float" value="1"><span>១.ពិតមែន</span></label><span>/</span><label class="circle-opt"><input type="radio" name="sch_float" value="2"><span>២.ទេ</span></label></div></td></tr>
+              <tr><td>សាលារៀនទាំងមូលនៅក្នុងវត្ត (សូមគូសរង្វង់)</td><td><div class="circle-group"><label class="circle-opt"><input type="radio" name="sch_wat" value="1"><span>១.ពិតមែន</span></label><span>/</span><label class="circle-opt"><input type="radio" name="sch_wat" value="2"><span>២.ទេ</span></label></div></td></tr>
+              <tr><td>ចំនួនថ្នាក់រៀននៅក្នុងវត្ត (បើមាន)</td><td class="inp-cell"><input type="number" name="sch_wat_cls" min="0"></td></tr>
+              <tr><td>ចំនួនសាលារៀនបឋមសិក្សានៅក្នុងឃុំ/សង្កាត់</td><td class="inp-cell"><input type="number" name="sch_pri_cnt" min="0"></td></tr>
+              <tr><td>ចម្ងាយពីសាលារៀនទៅសាលាឃុំ/សង្កាត់</td><td class="inp-cell"><div class="flex-cell"><input type="number" name="dist_commune" min="0" step="0.1" placeholder="................"><span>គីឡូម៉ែត្រ</span></div></td></tr>
+              <tr><td>ចម្ងាយពីសាលារៀនទៅសាលាក្រុង/ស្រុក/ខណ្ឌ</td><td class="inp-cell"><div class="flex-cell"><input type="number" name="dist_district" min="0" step="0.1" placeholder="................"><span>គីឡូម៉ែត្រ</span></div></td></tr>
+              <tr><td>ចម្ងាយពីសាលារៀនទៅសាលារាជធានី/ខេត្ត</td><td class="inp-cell"><div class="flex-cell"><input type="number" name="dist_province" min="0" step="0.1" placeholder="................"><span>គីឡូម៉ែត្រ</span></div></td></tr>
+            </tbody>
+          </table>
+
+          <table>
+            <colgroup><col style="width:7%;"><col style="width:29%;"><col style="width:21%;"><col style="width:26%;"><col style="width:17%;"></colgroup>
+            <thead>
+              <tr><th colspan="5">១.(គ) នាយករងអនុវិទ្យាល័យ/វិទ្យាល័យ</th></tr>
+              <tr><th>ល.រ</th><th>ឈ្មោះជាអក្សរឡាតាំង</th><th>ថ្ងៃ ខែ ឆ្នាំកំណើត</th><th>ភេទ (គូសរង្វង់)</th><th>កម្រិតវប្បធម៌</th></tr>
+            </thead>
+            <tbody id="viceDirectorsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="page-footnote">
+        [1] GPS ជាទិន្នន័យដ៏មានសារៈសំខាន់សម្រាប់វិភាគសូចនាករទាក់ទងនឹង បម្រែបម្រួលអាកាសធាតុ ។យើងអាចរក GPS របស់សាលារៀននេះតាមរយៈទូរស័ព្ទស្មាតហ្វូន រួចបញ្ជូនតាមទម្រង់ EMIS ។ អ៊ែប (App)ដែលមានឈ្មោះ “GPS Coordinates” អាចបញ្ជូន GPS Coordinates ទៅ EMIS បាន ។ GPS របស់សាលានេះ គឺធ្វើតែម្តងទេ មិនធ្វើរាល់ឆ្នាំឡើយ ។
+      </div>
+    </div>
+
+    <!-- ==================== ទំព័រ ២ ==================== -->
+    <div class="a4-page dense-print" id="page2">
+      <div class="page-badge">សន្លឹកទី ២ / ៩</div>
+      <div class="sec-title">២. សិស្ស</div>
+      <div class="sub-title">២.(ក) សិស្សថ្មី សិស្សឡើងថ្នាក់ និងសិស្សត្រួតថ្នាក់ ក្នុងឆ្នាំសិក្សា២០២៦-២០២៧</div>
+      <div id="sec2aLower"></div>
+      <div class="sub-title">២.(ក) សិស្សថ្មី សិស្សឡើងថ្នាក់ និងសិស្សត្រួតថ្នាក់ ក្នុងឆ្នាំសិក្សា២០២៦-២០២៧ (បន្ដ)</div>
+      <div id="sec2aG10"></div>
+      <div id="sec2aG11"></div>
+      <div id="sec2aG12"></div>
+    </div>
+
+    <!-- ==================== ទំព័រ ៣ ==================== -->
+    <div class="a4-page dense-print" id="page3">
+      <div class="page-badge">សន្លឹកទី ៣ / ៩</div>
+      <div class="sub-title">២.(ខ) សិស្សពិការ សិស្សជួបការលំបាកផ្នែកសុខភាព និងសិស្សជួបការលំបាកតាមកម្រិតថ្នាក់</div>
+      <div id="sec2bContainer"></div>
+      <div class="note-box">
+        <div>* សំដៅលើចំនួនសិស្សសរុប (ដោយរាប់សិស្សម្នាក់តែ១ដងគត់ ទោះបីសិស្សនោះមានពិការភាពច្រើនប្រភេទក៏ដោយ)</div>
+        <div>** សំដៅលើចំនួនសិស្សសរុបតាមប្រភេទ (ដោយរាប់សិស្សម្នាក់បានច្រើនដង តាមប្រភេទពិការភាពជាក់ស្ដែងរបស់សិស្សនោះ ប្រសិនបើសិស្សម្នាក់នោះមានពិការភាពច្រើនប្រភេទ)</div>
+      </div>
+      <div class="sub-title">២.(គ) សិស្សតាមក្រុមអាយុ និងគ្រូ (ជនជាតិដើមភាគតិច) (ចំនួនសិស្សជនជាតិដើមភាគតិច ក្នុងចំណោមសិស្សសរុបទាំងអស់)</div>
+      <div id="sec2cContainer"></div>
+      <div class="sub-title red-text">២.(ឃ) សិស្សមធ្យមសិក្សា តាមកម្រិតថ្នាក់ ឆ្នាំសិក្សា ២០២៦-២០២៧ (ចំនួនសិស្សភៀសសឹក)</div>
+      <div id="sec2dContainer"></div>
+    </div>
+
+    <!-- ==================== ទំព័រ ៤ ==================== -->
+    <div class="a4-page dense-print" id="page4">
+      <div class="page-badge">សន្លឹកទី ៤ / ៩</div>
+      <div class="sub-title">២.(ង) ចំនួនសិស្ស និងលទ្ធផលប្រឡងក្នុងឆ្នាំសិក្សា២០២៥-២០២៦ និងសិស្សអាហារូបករណ៍</div>
+      <div id="sec2eContainer"></div>
+      <div class="sub-title">២.(ច) ចំនួនសិស្សចូលរៀនឡើងវិញ(សិស្ស បោះបង់)</div>
+      <div id="sec2fContainer"></div>
+      <div class="sub-title">២.(ឆ) លទ្ធផលសិក្សា របស់សិស្សក្នុងឆ្នាំសិក្សា២០២៥-២០២៦</div>
+      <div id="sec2gContainer"></div>
+      <div class="sec-title">៣. បន្ទប់រៀន និងថ្នាក់រៀន</div>
+      <div class="sub-title">៣.(ក) បន្ទប់រៀន</div>
+      <div id="sec3aContainer"></div>
+      <div class="sub-title">៣.(ខ១) ចំនួនថ្នាក់រៀន និងបន្ទប់រៀន</div>
+      <div id="sec3b1Container"></div>
+      <div class="sub-title">៣.(ខ២) ចំនួនថ្នាក់រៀន និងបន្ទប់រៀន(សម្រាប់ថ្នាក់វិជ្ជាជីវៈ)</div>
+      <div id="sec3b2Container"></div>
+    </div>
+
+    <!-- ==================== ទំព័រ ៥ ==================== -->
+    <div class="a4-page" id="page5">
+      <div class="page-badge">សន្លឹកទី ៥ / ៩</div>
+      <div class="sec-title">៤. បុគ្គលិកបង្រៀន និងបុគ្គលិកមិនបង្រៀន</div>
+      <div class="grid-2">
+        <div>
+          <div class="sub-title">៤.(ក) ចំនួនបុគ្គលិកអប់រំតាមប្រភេទក្របខ័ណ្ឌ (សណន លេខ ២៥៦)</div>
+          <div id="sec4aContainer"></div>
+        </div>
+        <div>
+          <div class="sub-title">៤.(ខ) ចំនួនបុគ្គលិកបង្រៀន/មិនបង្រៀនក្របខ័ណ្ឌទទួលមុខងារបន្ថែម</div>
+          <div id="sec4bContainer"></div>
+        </div>
+      </div>
+      <div class="sub-title red-text">៤.(គ) ចំនួនគ្រូបង្រៀន និងគ្រូកិច្ចព្រមព្រៀងការងារ តាមកម្រិតថ្នាក់</div>
+      <div id="sec4c1Container"></div>
+      <div class="sub-title">៤.(គ) ចំនួនបុគ្គលិកបង្រៀនតាមម៉ោងក្នុង ១សប្ដាហ៍</div>
+      <div id="sec4c2Container"></div>
+    </div>
+
+    <!-- ==================== ទំព័រ ៦ ==================== -->
+    <div class="a4-page" id="page6">
+      <div class="page-badge">សន្លឹកទី ៦ / ៩</div>
+      <div class="sub-title">៤.(ឃ) កម្រិតវប្បធម៌របស់បុគ្គលិកក្របខ័ណ្ឌ និងវគ្គបណ្ដុះបណ្ដាលគរុកោសល្យ</div>
+      <div id="sec4dContainer"></div>
+      <div class="sub-title" style="margin-top:10px;">៤.(ង) ចំនួនបុគ្គលិកក្របខ័ណ្ឌកំពុងបង្រៀនតាមមុខវិជ្ជា និងជំនាញដើម/ឯកទេស (គ្រូមួយនាក់រាប់បញ្ចូលក្នុងជំនាញដើម/ឯកទេសតែមួយ)</div>
+      <div id="sec4eContainer"></div>
+    </div>
+
+    <!-- ==================== ទំព័រ ៧ ==================== -->
+    <div class="a4-page" id="page7">
+      <div class="page-badge">សន្លឹកទី ៧ / ៩</div>
+      <div class="sec-title">៥. អគារ និងបរិក្ខារ</div>
+      <div class="sub-title">៥.(ក) ស្ថានភាពអគារ បន្ទប់ និងបរិក្ខារ</div>
+      <div id="sec5a1Container"></div>
+      <div id="sec5a2Container"></div>
+      <div class="grid-2" style="margin-top:4px;">
+        <div>
+          <div class="sub-title">៥.(ខ) ចំនួនសម្ភារៈ និងបរិក្ខារ</div>
+          <div id="sec5bContainer"></div>
+        </div>
+        <div>
+          <div class="sub-title">៥.(គ) ផ្ទៃដីសាលារៀន</div>
+          <div id="sec5cContainer"></div>
+        </div>
+      </div>
+      <div class="sub-title">៥.(ឃ) កន្លែងលាងដៃ</div>
+      <div id="sec5dContainer"></div>
+    </div>
+
+    <!-- ==================== ទំព័រ ៨ ==================== -->
+    <div class="a4-page dense-print" id="page8">
+      <div class="page-badge">សន្លឹកទី ៨ / ៩</div>
+      <div class="sub-title">៥.(ង) បង្គន់អនាម័យ (គិតជាបន្ទប់)</div>
+      <div id="sec5eContainer"></div>
+      <div class="sub-title">៥.(ច) ប្រភពទឹកសម្រាប់ប្រើប្រាស់</div>
+      <div id="sec5fContainer"></div>
+      <div class="sub-title">៥.(ឆ) សម្ភារៈបរិក្ខារ</div>
+      <div id="sec5gContainer"></div>
+      <div class="sub-title">៥.(ជ) ខ្សែសេវា អ៊ីនធើណេតសម្រាប់សាលារៀន</div>
+      <div id="sec5hContainer"></div>
+      <div class="sub-title">៥.(ឈ) សម្ភារៈកីឡា</div>
+      <div id="sec5i1Container"></div>
+    </div>
+
+    <!-- ==================== ទំព័រ ៩ ==================== -->
+    <div class="a4-page dense-print" id="page9">
+      <div class="page-badge">សន្លឹកទី ៩ / ៩</div>
+      <div class="sub-title">៥.(ឈ) អគារអន្តេវាសិកដ្ឋាន (សម្រាប់បុគ្គលិកអប់រំ និងសិស្ស)</div>
+      <div id="sec5i2Container"></div>
+      <div class="sub-title">៥.(ញ) អគារអ៊ីនធឺណិតសហគមន៍ ដែលស្ថិតក្នុងបរិវេនសាលារៀន</div>
+      <div id="sec5jContainer"></div>
+      <div class="sec-title">៦. ការចូលរួមរបស់សហគមន៍</div>
+      <div class="sub-title">៦.(ក) គណៈកម្មការគ្រប់គ្រងសាលារៀន</div>
+      <div id="sec6aContainer"></div>
+      <div class="sub-title">៦.(ខ) ហិរញ្ញប្បទានក្នុងឆ្នាំ ២០២៦</div>
+      <div id="sec6bContainer"></div>
+      <div class="sec-title">៧. ការចែកចាយថ្នាំព្រូនក្នុងឆ្នាំសិក្សា ២០២៥-២០២៦</div>
+      <div id="sec7Container"></div>
+
+      <!-- ផ្នែកហត្ថលេខាថេរ ដើម្បីបោះពុម្ពសរសេរដោយដៃ ដូចរូបភាព -->
+      <table class="sig-table">
+        <colgroup><col style="width:50%;"><col style="width:50%;"></colgroup>
+        <tr>
+          <td>
+            <div class="sig-inner">
+              <div class="sig-moul sig-left">សាលារៀនៈ</div>
+              <div class="sig-center">បានឃើញ និងឯកភាព</div>
+              <div class="sig-line">ថ្ងៃ<span class="sig-gap" style="width:66px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ<span class="sig-gap" style="width:52px;"></span>ព.ស២៥៧....</div>
+              <div class="sig-line">.............ថ្ងៃទី<span class="sig-gap" style="width:46px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ២០.....</div>
+              <div class="sig-center">ហត្ថលេខា និងត្រា</div>
+            </div>
+          </td>
+          <td>
+            <div class="sig-inner">
+              <div class="sig-top-flex">
+                <span class="sig-moul">បំពេញដោយៈ</span>
+                <span class="sig-moul" style="padding-right:58px;">លេខទូរស័ព្ទៈ</span>
+              </div>
+              <div class="sig-line">ថ្ងៃ<span class="sig-gap" style="width:66px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ<span class="sig-gap" style="width:52px;"></span>ព.ស២៥៧....</div>
+              <div class="sig-line">.............ថ្ងៃទី<span class="sig-gap" style="width:46px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ២០.....</div>
+              <div class="sig-center">ហត្ថលេខា និងឈ្មោះ</div>
+            </div>
+          </td>
+        </tr>
+        <tr class="sig-gap-row">
+          <td>
+            <div class="sig-inner">
+              <div class="sig-moul sig-left">ការិយាល័យអប់រំ យុវជន និងកីឡានៃរដ្ឋបាលក្រុង ស្រុក ខណ្ឌ៖</div>
+              <div class="sig-center">បានឃើញ និងឯកភាព</div>
+              <div class="sig-line">ថ្ងៃ<span class="sig-gap" style="width:66px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ<span class="sig-gap" style="width:52px;"></span>ព.ស២៥៧....</div>
+              <div class="sig-line">.............ថ្ងៃទី<span class="sig-gap" style="width:46px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ២០.....</div>
+              <div class="sig-center">ហត្ថលេខា និងឈ្មោះ</div>
+            </div>
+          </td>
+          <td>
+            <div class="sig-inner">
+              <div class="sig-moul sig-center">ផ្ទៀងផ្ទាត់ និងពិនិត្យដោយ៖</div>
+              <div class="sig-center">បានឃើញ និងពិនិត្យត្រឹមត្រូវ</div>
+              <div class="sig-line">ថ្ងៃ<span class="sig-gap" style="width:66px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ<span class="sig-gap" style="width:52px;"></span>ព.ស២៥៧....</div>
+              <div class="sig-line">.............ថ្ងៃទី<span class="sig-gap" style="width:46px;"></span>ខែ<span class="sig-gap" style="width:46px;"></span>ឆ្នាំ២០.....</div>
+              <div class="sig-center">ហត្ថលេខា និងឈ្មោះ</div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </form>
+
+  <script>
+    const khDigits = ['០','១','២','៣','៤','៥','៦','៧','៨','៩'];
+    const numCell = (name, extra = '') => `<td class="inp-cell"><input type="number" min="0" name="${name}" ${extra}></td>`;
+    const roCell = (name, cls = '') => `<td class="inp-cell"><input type="number" name="${name}" class="${cls}" readonly tabindex="-1"></td>`;
+    const txtCell = (name, ph = '') => `<td class="inp-cell"><input type="text" name="${name}" placeholder="${ph}"></td>`;
+    const radGrp = (name, opts, sep = '') => `<div class="circle-group">${opts.map((o,i) => `<label class="circle-opt"><input type="radio" name="${name}" value="${o.v}"><span>${o.t}</span></label>${sep && i<opts.length-1 ? `<span>${sep}</span>` : ''}`).join('')}</div>`;
+    const makeColgroup = (widths) => `<colgroup>${widths.map(w => `<col style="width:${w};">`).join('')}</colgroup>`;
+
+    // ១.(គ)
+    (function(){
+      let h = '';
+      for (let i=1; i<=6; i++) {
+        h += `<tr>
+          <td class="center">${khDigits[i]}.</td>
+          ${txtCell(`vd_${i}_name`)}
+          ${txtCell(`vd_${i}_dob`)}
+          <td>${radGrp(`vd_${i}_sex`,[{v:'1',t:'១.ប្រុស'},{v:'2',t:'២.ស្រី'}],'/')}</td>
+          ${txtCell(`vd_${i}_edu`)}
+        </tr>`;
+      }
+      document.getElementById('viceDirectorsBody').innerHTML = h;
+    })();
+
+    // ២.(ក)
+    function build2aTable(containerId, tableKey, ages, groups, totalGroupLabel, shadeRuleFn) {
+      const totalCols = (groups.length + 1) * 4;
+      const ageW = 5.5;
+      const colW = ((100 - ageW) / totalCols).toFixed(2) + '%';
+      const cg = makeColgroup([ageW + '%', ...Array(totalCols).fill(colW)]);
+
+      let h1 = '', h2 = '', h3 = '';
+      groups.forEach(g => {
+        h1 += `<th colspan="4" class="${g.red?'red-text':''}">${g.title}</th>`;
+        h2 += `<th colspan="2">${g.col1}</th><th colspan="2">${g.col2}</th>`;
+        h3 += `<th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th>`;
+      });
+      h1 += `<th colspan="4">${totalGroupLabel.title}</th>`;
+      h2 += `<th colspan="2">${totalGroupLabel.col1}</th><th colspan="2">${totalGroupLabel.col2}</th>`;
+      h3 += `<th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th>`;
+
+      let rowsHtml = '';
+      ages.forEach((age, rIdx) => {
+        let cells = '';
+        groups.forEach((g, gIdx) => {
+          for (let c=0; c<4; c++) {
+            if (shadeRuleFn(rIdx, gIdx, c)) cells += `<td class="shaded"></td>`;
+            else cells += numCell(`s2a_${tableKey}_r${rIdx}_g${gIdx}_c${c}`, `data-sum="${tableKey}_g${gIdx}_c${c}" data-rowsum="${tableKey}_r${rIdx}_p${c}"`);
+          }
+        });
+        for (let p=0; p<4; p++) cells += roCell(`s2a_${tableKey}_r${rIdx}_tot_${p}`, `auto-rowsum-${tableKey}_r${rIdx}_p${p}`);
+        rowsHtml += `<tr><td class="center bold">${age}</td>${cells}</tr>`;
+      });
+
+      let totCells = '';
+      groups.forEach((g, gIdx) => {
+        for (let c=0; c<4; c++) totCells += roCell(`s2a_${tableKey}_sum_g${gIdx}_c${c}`, `auto-colsum-${tableKey}_g${gIdx}_c${c}`);
+      });
+      for (let p=0; p<4; p++) totCells += roCell(`s2a_${tableKey}_grand_p${p}`, `auto-grand-${tableKey}_p${p}`);
+
+      document.getElementById(containerId).innerHTML = `
+        <table>${cg}
+          <thead><tr><th rowspan="3">អាយុ</th>${h1}</tr><tr>${h2}</tr><tr>${h3}</tr></thead>
+          <tbody>${rowsHtml}<tr class="total-row"><td class="center">សរុប</td>${totCells}</tr></tbody>
+        </table>`;
+    }
+
+    build2aTable('sec2aLower', 'lsec', ['១២','១៣','១៤','១៥','១៦','១៧','១៨','១៩+'],
+      [
+        {title:'ថ្នាក់ទី ៧', col1:'សិស្សថ្មី', col2:'សិស្សត្រួតថ្នាក់'},
+        {title:'ថ្នាក់ទី ៨', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់'},
+        {title:'ថ្នាក់ទី ៩', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់'}
+      ],
+      {title:'សរុបមធ្យមសិក្សាបឋមភូមិ', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់'},
+      (r, g, c) => (r===0 && !(g===0 && c<2)) || (r===1 && ((g===1 && c>=2)||g===2)) || (r===2 && g===2 && c>=2)
+    );
+
+    const upperAges = ['១៥','១៦','១៧','១៨','១៩','២០','២១+'];
+    build2aTable('sec2aG10', 'g10', upperAges,
+      [{title:'ថ្នាក់ទី ១០', col1:'សិស្សថ្មី', col2:'សិស្សត្រួតថ្នាក់'},{title:'ថ្នាក់ទី ១០ (វិជ្ជាជីវៈ)', col1:'សិស្សថ្មី', col2:'សិស្សត្រួតថ្នាក់', red:true}],
+      {title:'សរុបថ្នាក់ទី ១០', col1:'សិស្សថ្មី', col2:'សិស្សត្រួតថ្នាក់'},
+      (r, g, c) => (r === 0 && c >= 2)
+    );
+    build2aTable('sec2aG11', 'g11', upperAges,
+      [{title:'ថ្នាក់ទី ១១ (វិទ្យាសាស្ត្រ)', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់'},{title:'ថ្នាក់ទី ១១ (វិទ្យាសាស្ត្រសង្គម)', col1:'សិស្សថ្មី', col2:'សិស្សត្រួតថ្នាក់'},{title:'ថ្នាក់ទី ១១ (វិជ្ជាជីវៈ)', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់', red:true}],
+      {title:'សរុបថ្នាក់ទី ១១', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់'},
+      (r, g, c) => (r === 0) || (r === 1 && c >= 2)
+    );
+    build2aTable('sec2aG12', 'g12', upperAges,
+      [{title:'ថ្នាក់ទី ១២ (វិទ្យាសាស្ត្រ)', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់'},{title:'ថ្នាក់ទី ១២ (វិទ្យាសាស្ត្រសង្គម)', col1:'សិស្សថ្មី', col2:'សិស្សត្រួតថ្នាក់'},{title:'ថ្នាក់ទី ១២ (វិជ្ជាជីវៈ)', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់', red:true}],
+      {title:'សរុបថ្នាក់ទី ១២', col1:'សិស្សឡើងថ្នាក់', col2:'សិស្សត្រួតថ្នាក់'},
+      (r, g, c) => (r <= 1) || (r === 2 && c >= 2)
+    );
+
+    // ២.(ខ)
+    (function(){
+      const rows = [
+        {cat:'សិស្សពិការ', label:'ចំនួនសិស្សពិការ*', key:'dis_total', bold:true},
+        {cat:'ប្រភេទពិការ**', span:9, label:'-ពិបាកក្នុងការធ្វើចលនា', key:'dis_move'},
+        {label:'-ពិបាកក្នុងការស្ដាប់', key:'dis_hear'},
+        {label:'-ពិបាកក្នុងការនិយាយ', key:'dis_speak'},
+        {label:'-ពិបាកក្នុងការមើល', key:'dis_see'},
+        {label:'-ពិការសរីរាង្គខាងក្នុង', key:'dis_organ'},
+        {label:'-ពិការសតិបញ្ញា', key:'dis_intel'},
+        {label:'-ពិបាកខាងផ្លូវចិត្ត', key:'dis_mental'},
+        {label:'-ពិការផ្សេងៗ (ក្រៅពីខាងលើ)', key:'dis_other'},
+        {label:'-ពិការគរ ថ្លង់', key:'dis_deafmute'},
+        {cat:'សិស្សជួបការលំបាកផ្នែកសុខភាព', label:'ចំនួនជួបការលំបាកផ្នែកសុខភាព*', key:'hlt_total', bold:true},
+        {cat:'ប្រភេទការលំបាកផ្នែកសុខភាព**', span:2, label:'-ចំនួនសិស្សមានស្ថានភាពអាហារូបត្ថម្ភធ្ងន់ធ្ងរ', key:'hlt_mal'},
+        {label:'-សុខភាព/ជំងឺប្រចាំកាយ', key:'hlt_chron'},
+        {cat:'សិស្សជួបការលំបាក', label:'ចំនួនសិស្សជួបការលំបាក*', key:'vul_total', bold:true},
+        {cat:'ប្រភេទការលំបាក**', span:6, label:'-មកពីគ្រួសារផ្លាស់ប្ដូរទីលំនៅ', key:'vul_mig'},
+        {label:'-សិស្សកំព្រា', key:'vul_orp'},
+        {label:'-សិស្សរងគ្រោះដោយ HIV/AIDS', key:'vul_hiv'},
+        {label:'-សិស្សរងអំពើហិង្សាក្នុងគ្រួសារ(ផ្លូវកាយ ផ្លូវចិត្ត ផ្លូវភេទ និងការបោះបង់មិនអើពើ)', key:'vul_domv'},
+        {label:'-សិស្សរងការកេងប្រវ័ញ្ចពលកម្ម', key:'vul_labor'},
+        {label:'-សិស្សដែលមកពីគ្រួសារក្រីក្រ', key:'vul_poor'},
+        {cat:'', label:'សិស្សរងអំពើហិង្សាក្នុងសាលារៀន', key:'vul_schv'},
+        {cat:'ចំនួនកុមារទទួលបានកិច្ចអន្តរាគមន៍ និងប្រឹក្សាយោបល់', span:2, label:'-ចំនួនសិស្សទទួលបានកិច្ចអន្តរាគមន៍របស់សុខាភិបាល', key:'int_med'},
+        {label:'-ចំនួនសិស្សទទួលបានកិច្ចគាំពារ និងប្រឹក្សាយោបល់ របស់សុខាភិបាល', key:'int_couns'}
+      ];
+      const gs = ['៧','៨','៩','១០','១១','១២'];
+      const cg = makeColgroup(['12%','32%', ...Array(14).fill('4%')]);
+      let body = '';
+      rows.forEach(r => {
+        let cCell = r.cat !== undefined ? `<td ${r.span ? `rowspan="${r.span}"` : ''} class="bold">${r.cat}</td>` : '';
+        let cells = '';
+        gs.forEach((g, gi) => {
+          cells += numCell(`s2b_${r.key}_g${gi}_t`, `data-hsum="s2b_${r.key}_t"`) + numCell(`s2b_${r.key}_g${gi}_f`, `data-hsum="s2b_${r.key}_f"`);
+        });
+        cells += roCell(`s2b_${r.key}_tot`, `auto-hsum-s2b_${r.key}_t`) + roCell(`s2b_${r.key}_fem`, `auto-hsum-s2b_${r.key}_f`);
+        body += `<tr ${r.bold ? 'class="total-row"' : ''}>${cCell}<td>${r.label}</td>${cells}</tr>`;
+      });
+      document.getElementById('sec2bContainer').innerHTML = `
+        <table>${cg}
+          <thead><tr><th colspan="2" rowspan="2">បរិយាយ</th>${gs.map(g=>`<th colspan="2">ថ្នាក់ទី ${g}</th>`).join('')}<th colspan="2">សរុប</th></tr><tr>${[...gs,'s'].map(()=>'<th>សរុប</th><th>ស្រី</th>').join('')}</tr></thead>
+          <tbody>${body}</tbody>
+        </table>`;
+    })();
+
+    // ២.(គ)
+    (function(){
+      const cg = makeColgroup(['17%', ...Array(6).fill('5.5%'), '17%', ...Array(6).fill('5.5%')]);
+      const aL = ['សិស្ស (អាយុ ១២)','សិស្ស (អាយុ១២-១៤)','សិស្ស (អាយុ ១៥+)'];
+      const aR = ['សិស្ស (អាយុ ១៥)','សិស្ស (អាយុ ១៥-១៧)','សិស្ស (អាយុ ១៨+)'];
+      let rows = '';
+      for (let i=0; i<3; i++) {
+        rows += `<tr><td>${aL[i]}</td>${[7,8,9].map(g=>numCell(`s2c_g${g}_r${i}_t`)+numCell(`s2c_g${g}_r${i}_f`)).join('')}<td>${aR[i]}</td>${[10,11,12].map(g=>numCell(`s2c_g${g}_r${i}_t`)+numCell(`s2c_g${g}_r${i}_f`)).join('')}</tr>`;
+      }
+      document.getElementById('sec2cContainer').innerHTML = `
+        <table>${cg}
+          <thead>
+            <tr><th rowspan="2">ជនជាតិដើមភាគតិចតាមក្រុមអាយុ</th><th colspan="2">ថ្នាក់ទី ៧</th><th colspan="2">ថ្នាក់ទី ៨</th><th colspan="2">ថ្នាក់ទី ៩</th><th rowspan="2">ជនជាតិដើមភាគតិចតាមក្រុមអាយុ</th><th colspan="2">ថ្នាក់ទី ១០</th><th colspan="2">ថ្នាក់ទី ១១</th><th colspan="2">ថ្នាក់ទី ១២</th></tr>
+            <tr>${[1,2,3,4,5,6].map(()=>'<th>សរុប</th><th>ស្រី</th>').join('')}</tr>
+          </thead>
+          <tbody>
+            ${rows}
+            <tr><td rowspan="2" class="center bold">គ្រូបង្រៀន</td><td colspan="6" class="inp-cell"><div class="flex-cell"><span>សរុប៖</span><input type="number" min="0" name="s2c_tl_tot" placeholder=".........................."></div></td><td rowspan="2" class="center bold">គ្រូបង្រៀន</td><td colspan="6" class="inp-cell"><div class="flex-cell"><span>សរុប៖</span><input type="number" min="0" name="s2c_tu_tot" placeholder=".........................."></div></td></tr>
+            <tr><td colspan="6" class="inp-cell"><div class="flex-cell"><span>ស្រី៖</span><input type="number" min="0" name="s2c_tl_fem" placeholder=".........................."></div></td><td colspan="6" class="inp-cell"><div class="flex-cell"><span>ស្រី៖</span><input type="number" min="0" name="s2c_tu_fem" placeholder=".........................."></div></td></tr>
+            <tr><td rowspan="2" class="center bold">គ្រូមិនបង្រៀន</td><td colspan="6" class="inp-cell"><div class="flex-cell"><span>សរុប៖</span><input type="number" min="0" name="s2c_ntl_tot" placeholder=".........................."></div></td><td rowspan="2" class="center bold">គ្រូមិនបង្រៀន</td><td colspan="6" class="inp-cell"><div class="flex-cell"><span>សរុប៖</span><input type="number" min="0" name="s2c_ntu_tot" placeholder=".........................."></div></td></tr>
+            <tr><td colspan="6" class="inp-cell"><div class="flex-cell"><span>ស្រី៖</span><input type="number" min="0" name="s2c_ntl_fem" placeholder=".........................."></div></td><td colspan="6" class="inp-cell"><div class="flex-cell"><span>ស្រី៖</span><input type="number" min="0" name="s2c_ntu_fem" placeholder=".........................."></div></td></tr>
+          </tbody>
+        </table>`;
+    })();
+
+    // ២.(ឃ)
+    (function(){
+      const mk = (k, gs, tot) => {
+        const totalC = (gs.length + (tot?1:0)) * 4;
+        const w = (90 / totalC).toFixed(2) + '%';
+        const cg = makeColgroup(['10%', ...Array(totalC).fill(w)]);
+        let h1='', h2='', h3='', c='';
+        gs.forEach((g, gi) => {
+          h1 += `<th colspan="4" class="red-text">${g.t}</th>`;
+          h2 += `<th colspan="2" class="red-text">${g.c1}</th><th colspan="2" class="red-text">${g.c2}</th>`;
+          h3 += `<th class="red-text">សរុប</th><th class="red-text">ស្រី</th><th class="red-text">សរុប</th><th class="red-text">ស្រី</th>`;
+          for (let j=0; j<4; j++) c += numCell(`s2d_${k}_g${gi}_c${j}`, tot?`data-rowsum="s2d_${k}_p${j}"`:'');
+        });
+        if (tot) {
+          h1 += `<th colspan="4" class="red-text">${tot}</th>`;
+          h2 += `<th colspan="2" class="red-text">សិស្សឡើងថ្នាក់</th><th colspan="2" class="red-text">សិស្សត្រួតថ្នាក់</th>`;
+          h3 += `<th class="red-text">សរុប</th><th class="red-text">ស្រី</th><th class="red-text">សរុប</th><th class="red-text">ស្រី</th>`;
+          for (let j=0; j<4; j++) c += roCell(`s2d_${k}_tot_${j}`, `auto-rowsum-s2d_${k}_p${j}`);
+        }
+        return `<table>${cg}<thead><tr><th rowspan="3" class="red-text">សិស្ស<br>ភៀសសឹក</th>${h1}</tr><tr>${h2}</tr><tr>${h3}</tr></thead><tbody><tr><td class="center bold red-text">សរុប</td>${c}</tr></tbody></table>`;
+      };
+      document.getElementById('sec2dContainer').innerHTML =
+        mk('p1',[{t:'ថ្នាក់ទី ៧',c1:'សិស្សថ្មី',c2:'សិស្សត្រួតថ្នាក់'},{t:'ថ្នាក់ទី ៨',c1:'សិស្សឡើងថ្នាក់',c2:'សិស្សត្រួតថ្នាក់'},{t:'ថ្នាក់ទី ៩',c1:'សិស្សឡើងថ្នាក់',c2:'សិស្សត្រួតថ្នាក់'}],'សរុបសិស្សមធ្យមសិក្សាបឋមភូមិ') +
+        mk('p2',[{t:'ថ្នាក់ទី ១០',c1:'សិស្សថ្មី',c2:'សិស្សត្រួតថ្នាក់'},{t:'ថ្នាក់ទី ១១ (វិទ្យាសាស្ត្រ)',c1:'សិស្សឡើងថ្នាក់',c2:'សិស្សត្រួតថ្នាក់'},{t:'ថ្នាក់ទី ១១ (វិទ្យាសាស្ត្រសង្គម)',c1:'សិស្សឡើងថ្នាក់',c2:'សិស្សត្រួតថ្នាក់'}],null) +
+        mk('p3',[{t:'ថ្នាក់ទី ១២ (វិទ្យាសាស្ត្រ)',c1:'សិស្សឡើងថ្នាក់',c2:'សិស្សត្រួតថ្នាក់'},{t:'ថ្នាក់ទី ១២ (វិទ្យាសាស្ត្រសង្គម)',c1:'សិស្សឡើងថ្នាក់',c2:'សិស្សត្រួតថ្នាក់'}],'សរុបសិស្សមធ្យមសិក្សាទុតិយភូមិ');
+    })();
+
+    // ២.(ង), ២.(ច), ២.(ឆ)
+    (function(){
+      const r2e = ['ចំនួនសិស្សដើមឆ្នាំសិក្សា ២០២៥-២០២៦','ចំនួនសិស្សចុងឆ្នាំសិក្សា ២០២៥-២០២៦','សិស្សផ្ទេរមកពីសាលារៀនផ្សេង ២០២៦-២០២៧','សិស្សផ្ទេរចេញទៅសាលារៀនផ្សេង ២០២៥-២០២៦','ចំនួនសិស្សត្រូវបានឡើងថ្នាក់ និងជាប់សញ្ញាបត្រ២០២៥-២០២៦','ចំនួនសិស្សអាហារូបករណ៍សិក្សាឆ្នាំថ្មី'];
+      const gs = ['៧','៨','៩','១០','១១','១២'];
+      document.getElementById('sec2eContainer').innerHTML = `<table>${makeColgroup(['34%',...Array(12).fill('5.5%')])}<thead><tr><th rowspan="2">សិស្ស</th>${gs.map(g=>`<th colspan="2">ថ្នាក់ទី ${g}</th>`).join('')}</tr><tr>${gs.map(()=>'<th>សរុប</th><th>ស្រី</th>').join('')}</tr></thead><tbody>${r2e.map((r,ri)=>`<tr><td>${r}</td>${gs.map((g,gi)=>numCell(`s2e_r${ri}_g${gi}_t`)+numCell(`s2e_r${ri}_g${gi}_f`)).join('')}</tr>`).join('')}</tbody></table>`;
+
+      const r2f = ['ចំនួនសិស្សបានចូលរៀនឡើងវិញ','ចំនួនសិស្សក្នុងកម្មវិធីសមមូល'];
+      const g3 = ['៧','៨','៩'];
+      document.getElementById('sec2fContainer').innerHTML = `<table>${makeColgroup(['36%',...Array(8).fill('8%')])}<thead><tr><th rowspan="2">សិស្ស</th>${g3.map(g=>`<th colspan="2">ថ្នាក់ទី ${g}</th>`).join('')}<th colspan="2">សរុប</th></tr><tr>${[...g3,'s'].map(()=>'<th>សរុប</th><th>ស្រី</th>').join('')}</tr></thead><tbody>${r2f.map((r,ri)=>`<tr><td>${r}</td>${g3.map((g,gi)=>numCell(`s2f_r${ri}_g${gi}_t`,`data-hsum="s2f_r${ri}_t"`)+numCell(`s2f_r${ri}_g${gi}_f`,`data-hsum="s2f_r${ri}_f"`)).join('')}${roCell(`s2f_r${ri}_tot`,`auto-hsum-s2f_r${ri}_t`)}${roCell(`s2f_r${ri}_fem`,`auto-hsum-s2f_r${ri}_f`)}</tr>`).join('')}</tbody></table>`;
+
+      const c2g = ['ថ្នាក់ទី ៧','ថ្នាក់ទី ៨','ថ្នាក់ទី ៩','ថ្នាក់ទី ១០','ថ្នាក់ទី ១១(វិ.សាស្ត្រ)','ថ្នាក់ទី ១១(វិ.សង្គម)','ថ្នាក់ទី១២(វិ.សាស្ត្រ)','ថ្នាក់ទី ១២(វិ.សង្គម)'];
+      const gr = ['ល្អប្រសើរ(A)','ល្អណាស់(B)','ល្អ(C)','ល្អបង្គួរ(D)','មធ្យម(E)','មិនជាប់ចំណាត់ថ្នាក់(F)'];
+      document.getElementById('sec2gContainer').innerHTML = `<table>${makeColgroup(['17.2%',...Array(18).fill('4.6%')])}<thead><tr><th rowspan="2">លំដាប់និទ្ទេស</th>${c2g.map(c=>`<th colspan="2">${c}</th>`).join('')}<th colspan="2">សរុប</th></tr><tr>${[...c2g,'s'].map(()=>'<th>សរុប</th><th>ស្រី</th>').join('')}</tr></thead><tbody>${gr.map((g,ri)=>`<tr><td>${g}</td>${c2g.map((c,ci)=>numCell(`s2g_r${ri}_c${ci}_t`,`data-hsum="s2g_r${ri}_t"`)+numCell(`s2g_r${ri}_c${ci}_f`,`data-hsum="s2g_r${ri}_f"`)).join('')}${roCell(`s2g_r${ri}_tot`,`auto-hsum-s2g_r${ri}_t`)}${roCell(`s2g_r${ri}_fem`,`auto-hsum-s2g_r${ri}_f`)}</tr>`).join('')}</tbody></table>`;
+    })();
+
+    // ៣.(ក), ៣.(ខ១), ៣.(ខ២)
+    (function(){
+      const r3a = ['មធ្យមសិក្សាបឋមភូមិ','មធ្យមសិក្សាទុតិយភូមិ(ចំណេះទូទៅ)','មធ្យមសិក្សាបច្ចេកទេស'];
+      document.getElementById('sec3aContainer').innerHTML = `<table>${makeColgroup(['30%','12%','13%','12%','15%','18%'])}<thead><tr><th rowspan="2">ភូមិសិក្សា</th><th colspan="5">ចំនួនបន្ទប់ប្រើប្រាស់សម្រាប់បង្រៀន</th></tr><tr><th>សរុប</th><th>មានអគ្គីសនី</th><th>មានអំពូល</th><th>មានកង្ហារ/ម៉ាស៊ីនត្រជាក់</th><th>បំពាក់ឧបករណ៍ទំនើប(LCD ,Smart TV…)</th></tr></thead><tbody>${r3a.map((r,ri)=>`<tr><td>${r}</td>${[0,1,2,3,4].map(ci=>numCell(`s3a_r${ri}_c${ci}`)).join('')}</tr>`).join('')}</tbody></table>`;
+
+      const c3b1 = ['ថ្នាក់ទី ៧','ថ្នាក់ទី ៨','ថ្នាក់ទី ៩','ថ្នាក់ទី ១០','ថ្នាក់ទី ១១(វិ.សាស្ត្រ)','ថ្នាក់ទី ១១(វិ.សង្គម)','ថ្នាក់ទី ១២(វិ.សាស្ត្រ)','ថ្នាក់ទី ១២(វិ.សង្គម)'];
+      const r3b1 = [{t:'ចំនួនថ្នាក់រៀន'},{t:'ចំនួនបន្ទប់រៀន'},{t:'ចំនួនគ្រូបង្រៀន(STEM)'},{t:'ចំនួនគ្រូបង្រៀនបានឆ្លងកាត់វគ្គ(STEM)',red:true},{t:'ចំនួនគ្រូបង្រៀនមិនបានឆ្លងកាត់វគ្គ(STEM)',red:true}];
+      document.getElementById('sec3b1Container').innerHTML = `<table>${makeColgroup(['28%',...Array(9).fill('8%')])}<thead><tr><th>ថ្នាក់រៀន និងបន្ទប់រៀន</th>${c3b1.map(c=>`<th>${c}</th>`).join('')}<th>សរុប</th></tr></thead><tbody>${r3b1.map((r,ri)=>`<tr><td class="${r.red?'red-text':''}">${r.t}</td>${c3b1.map((c,ci)=>numCell(`s3b1_r${ri}_c${ci}`,`data-hsum="s3b1_r${ri}"`)).join('')}${roCell(`s3b1_r${ri}_tot`,`auto-hsum-s3b1_r${ri}`)}</tr>`).join('')}</tbody></table>`;
+
+      const c3b2 = ['ឆ្នាំទី១ (ថ្នាក់ទី ១០)','ឆ្នាំទី២ (ថ្នាក់ទី ១១)','ឆ្នាំទី៣ (ថ្នាក់ទី ១២)'];
+      const r3b2 = ['ចំនួនថ្នាក់រៀន','ចំនួនបន្ទប់រៀន','ចំនួនគ្រូបង្រៀនបច្ចេកទេស'];
+      document.getElementById('sec3b2Container').innerHTML = `<table>${makeColgroup(['36%','16%','16%','16%','16%'])}<thead><tr><th>ថ្នាក់រៀន និងបន្ទប់រៀន</th>${c3b2.map(c=>`<th>${c}</th>`).join('')}<th>សរុប</th></tr></thead><tbody>${r3b2.map((r,ri)=>`<tr><td>${r}</td>${c3b2.map((c,ci)=>numCell(`s3b2_r${ri}_c${ci}`,`data-hsum="s3b2_r${ri}"`)).join('')}${roCell(`s3b2_r${ri}_tot`,`auto-hsum-s3b2_r${ri}`)}</tr>`).join('')}</tbody></table>`;
+    })();
+
+    // ៤.(ក), ៤.(ខ), ៤.(គ)
+    (function(){
+      const k = ['ក','ខ','គ'];
+      const ex4a = ['គ្រូក្របខ័ណ្ឌមកពីកន្លែងផ្សេងកំពុងជួយបង្រៀន','ចំនួនគ្រូជាប់កិច្ចសន្យាកំពុងជួយបង្រៀន','ចំនួនបុគ្គលិកពិការភាព','ចំនួនបុគ្គលិកបង្រៀនដែលលើស','ចំនួនបុគ្គលិកបង្រៀនដែលខ្វះ','ចំនួនបុគ្គលិកបង្រៀនទទួលការបណ្តុះបណ្តាលថ្នាក់បរិយាបន្ន','បុគ្គលិកបង្រៀនថ្នាក់បច្ចេកទេស'];
+      document.getElementById('sec4aContainer').innerHTML = `<table>${makeColgroup(['24%','19%','19%','19%','19%'])}<thead><tr><th rowspan="2">ក្របខ័ណ្ឌ</th><th colspan="2">បុគ្គលិកបង្រៀន</th><th colspan="2">បុគ្គលិកមិនបង្រៀន</th></tr><tr><th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th></tr></thead><tbody>${k.map((l,i)=>`<tr><td class="center bold">${l}</td>${[0,1,2,3].map(c=>numCell(`s4a_r${i}_c${c}`,`data-sum="s4a_c${c}"`)).join('')}</tr>`).join('')}<tr class="total-row"><td class="center">សរុប</td>${[0,1,2,3].map(c=>roCell(`s4a_sum_${c}`,`auto-colsum-s4a_c${c}`)).join('')}</tr>${ex4a.map((lb,i)=>`<tr><td colspan="3">${lb}</td><td class="inp-cell"><div class="flex-cell"><span>សរុប៖</span><input type="number" min="0" name="s4a_ex${i}_t" placeholder="........"></div></td><td class="inp-cell"><div class="flex-cell"><span>ស្រី៖</span><input type="number" min="0" name="s4a_ex${i}_f" placeholder="........"></div></td></tr>`).join('')}</tbody></table>`;
+
+      const roles = ['លេខាធិការ','បណ្ណារក្ស (បណ្ណាល័យស្ដង់ដា)','គ្រូទទួលបន្ទុកកីឡា','គ្រូទទួលបន្ទុកបច្ចេកវិទ្យាព័ត៌មានវិទ្យា ICT','គ្រូទទួលបន្ទុកការងារយុវជន','គ្រូបង្រៀនអប់រំបំណិនជីវិត','គ្រូទទួលបន្ទុកការងារសុខភាពសិក្សា','បុគ្គលិកបង្រៀនដែលមានវិធីសាស្ត្រដាក់ពិន័យសិស្សតាមបែបវិជ្ជមាន'];
+      document.getElementById('sec4bContainer').innerHTML = `<table>${makeColgroup(['44%','14%','14%','14%','14%'])}<thead><tr><th rowspan="2">មុខងារ</th><th colspan="2">ចំនួនបុគ្គលិក</th><th colspan="2">បុគ្គលិកបានបណ្ដុះបណ្ដាល</th></tr><tr><th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th></tr></thead><tbody>${roles.map((r,i)=>`<tr><td>${r}</td>${[0,1,2,3].map(c=>numCell(`s4b_r${i}_c${c}`,`data-sum="s4b_c${c}"`)).join('')}</tr>`).join('')}<tr class="total-row"><td class="center">សរុប</td>${[0,1,2,3].map(c=>roCell(`s4b_sum_${c}`,`auto-colsum-s4b_c${c}`)).join('')}</tr><tr><td colspan="3">បុគ្គលិកបង្រៀនបានធ្វើបច្ចុប្បន្នកម្មកិច្ចតែងការបង្រៀនត្រឹមត្រូវ និងអនុវត្តទៀងទាត់</td><td class="inp-cell"><div class="flex-cell"><span>សរុប៖</span><input type="number" min="0" name="s4b_lp_t" placeholder="......"></div></td><td class="inp-cell"><div class="flex-cell"><span>ស្រី៖</span><input type="number" min="0" name="s4b_lp_f" placeholder="......"></div></td></tr></tbody></table>`;
+
+      const gs = ['៧','៨','៩','១០','១១','១២'];
+      const r4c1 = ['ជំរំភៀសសឹក','ក្របខ័ណ្ឌ','កិច្ចព្រមព្រៀងការងារ'];
+      document.getElementById('sec4c1Container').innerHTML = `<table>${makeColgroup(['22%',...Array(12).fill('6.5%')])}<thead><tr><th rowspan="2" class="red-text">ស្ថានភាពគ្រូបង្រៀន</th>${gs.map(g=>`<th colspan="2" class="red-text">ថ្នាក់ទី${g}</th>`).join('')}</tr><tr>${gs.map(()=>'<th class="red-text">សរុប</th><th class="red-text">ស្រី</th>').join('')}</tr></thead><tbody>${r4c1.map((r,ri)=>`<tr><td class="red-text">${r}</td>${gs.map((g,gi)=>numCell(`s4c1_r${ri}_g${gi}_t`,`data-sum="s4c1_g${gi}_t"`)+numCell(`s4c1_r${ri}_g${gi}_f`,`data-sum="s4c1_g${gi}_f"`)).join('')}</tr>`).join('')}<tr class="total-row"><td class="center red-text">សរុប</td>${gs.map((g,gi)=>roCell(`s4c1_sum_g${gi}_t`,`auto-colsum-s4c1_g${gi}_t`)+roCell(`s4c1_sum_g${gi}_f`,`auto-colsum-s4c1_g${gi}_f`)).join('')}</tr></tbody></table>`;
+
+      const hrs = ['≤ ១៤ ម៉ោង','១៥ ម៉ោង','១៦ ម៉ោង','១៧ ម៉ោង','≥ ១៨ ម៉ោង'];
+      const r4c2 = ['គ្រូបង្រៀននៅថ្នាក់មធ្យមសិក្សាបឋមភូមិ','គ្រូបង្រៀននៅថ្នាក់មធ្យមសិក្សាទុតិយភូមិ','គ្រូបង្រៀនទាំងពីរភូមិសិក្សា','គ្រូទទួលបន្ទុកថ្នាក់មធ្យមសិក្សាបឋមភូមិ','គ្រូទទួលបន្ទុកថ្នាក់មធ្យមសិក្សាទុតិយភូមិ'];
+      document.getElementById('sec4c2Container').innerHTML = `<table>${makeColgroup(['28%',...Array(12).fill('6%')])}<thead><tr><th rowspan="2">បុគ្គលិកបង្រៀន</th>${hrs.map(h=>`<th colspan="2">${h}</th>`).join('')}<th colspan="2">សរុប</th></tr><tr>${[...hrs,'s'].map(()=>'<th>សរុប</th><th>ស្រី</th>').join('')}</tr></thead><tbody>${r4c2.map((r,ri)=>`<tr><td>${r}</td>${hrs.map((h,hi)=>numCell(`s4c2_r${ri}_h${hi}_t`,`data-hsum="s4c2_r${ri}_t"`)+numCell(`s4c2_r${ri}_h${hi}_f`,`data-hsum="s4c2_r${ri}_f"`)).join('')}${roCell(`s4c2_r${ri}_tot`,`auto-hsum-s4c2_r${ri}_t`)}${roCell(`s4c2_r${ri}_fem`,`auto-hsum-s4c2_r${ri}_f`)}</tr>`).join('')}</tbody></table>`;
+    })();
+
+    // ៤.(ឃ), ៤.(ង)
+    (function(){
+      const lvs = ['ក្នុងបឋមសិក្សា','វិញ្ញាបនបត្របឋមសិក្សា','ក្នុងមធ្យមសិក្សាបឋមភូមិ','សញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ','ក្នុងមធ្យមសិក្សាទុតិយភូមិ','សញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ','ក្នុងមហាវិទ្យាល័យ','បរិញ្ញាបត្រ','បរិញ្ញាបត្រជាន់ខ្ពស់ (អនុបណ្ឌិត)','សញ្ញាបត្របណ្ឌិត'];
+      document.getElementById('sec4dContainer').innerHTML = `<table>${makeColgroup(['24%',...Array(14).fill('5.42%')])}<thead><tr><th rowspan="3">កម្រិតវប្បធម៌/ជំនាញ</th><th colspan="7">បុគ្គលិកបង្រៀន</th><th colspan="7">បុគ្គលិកមិនបង្រៀន</th></tr><tr><th colspan="3">សរុប</th><th colspan="3">ស្រី</th><th rowspan="2">មិនបានបណ្ដុះបណ្ដាលគរុកោសល្យ</th><th colspan="3">សរុប</th><th colspan="3">ស្រី</th><th rowspan="2">មិនបានបណ្ដុះបណ្ដាលគរុកោសល្យ</th></tr><tr><th>ក</th><th>ខ</th><th>គ</th><th>ក</th><th>ខ</th><th>គ</th><th>ក</th><th>ខ</th><th>គ</th><th>ក</th><th>ខ</th><th>គ</th></tr></thead><tbody>${lvs.map((l,ri)=>`<tr><td>${l}</td>${Array.from({length:14},(_,ci)=>numCell(`s4d_r${ri}_c${ci}`,`data-sum="s4d_c${ci}"`)).join('')}</tr>`).join('')}<tr class="total-row"><td class="center">សរុប</td>${Array.from({length:14},(_,ci)=>roCell(`s4d_sum_c${ci}`,`auto-colsum-s4d_c${ci}`)).join('')}</tr></tbody></table>`;
+
+      const subjs = ['ភាសាខ្មែរ','គណិតវិទ្យា','ភូមិវិទ្យា','ប្រវត្តិវិទ្យា','រូបវិទ្យា','គីមីវិទ្យា','ជីវវិទ្យា','ផែនដីវិទ្យា','សីលធម៌/ពលរដ្ឋវិជ្ជា','សេដ្ឋកិច្ច','អប់រំសុខភាព (កីឡា)','ភាសាបារាំង','ភាសាអង់គ្លេស','បច្ចេកវិទ្យា ICT','បំណិនជីវិតតាមមូលដ្ឋាន'];
+      document.getElementById('sec4eContainer').innerHTML = `<table>${makeColgroup(['44%','14%','14%','14%','14%'])}<thead><tr><th rowspan="2">មុខវិជ្ជា</th><th colspan="2">បង្រៀន</th><th colspan="2">ជំនាញដើម/ឯកទេស</th></tr><tr><th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th></tr></thead><tbody>${subjs.map((s,ri)=>`<tr><td>${s}</td>${[0,1,2,3].map(ci=>numCell(`s4e_r${ri}_c${ci}`,`data-sum="s4e_c${ci}"`)).join('')}</tr>`).join('')}<tr class="total-row"><td class="center">សរុប</td>${[0,1,2,3].map(ci=>roCell(`s4e_sum_c${ci}`,`auto-colsum-s4e_c${ci}`)).join('')}</tr></tbody></table>`;
+    })();
+
+    // ៥.(ក) - ៥.(ឈ)
+    (function(){
+      const bts = ['ធ្វើអំពីឥដ្ឋ / ស៊ីម៉ង់ត៍ (ថ្ម)','ធ្វើអំពីឈើ (ឈើ/ដែក)','ធ្វើអំពីឫស្សី / កូនឈើ'];
+      document.getElementById('sec5a1Container').innerHTML = `<table>${makeColgroup(['20%',...Array(11).fill('7.27%')])}<thead><tr><th rowspan="2">ប្រភេទសំណង់</th><th rowspan="2">ចំនួនអគារ</th><th rowspan="2">ចំនួនបន្ទប់</th><th colspan="5">ចំនួនបន្ទប់</th><th colspan="2">អាគារសាងសង់ថ្មី</th><th colspan="2">អាគារជួសជុលថ្មី</th></tr><tr><th>គ្មានកម្រាលល្អ</th><th>គ្មានដំបូលល្អ</th><th>គ្មានជញ្ជាំងល្អ</th><th>គ្មានបង្អួចល្អ</th><th>គ្មានទ្វារល្អ</th><th>ចំនួនអាគារ</th><th>ចំនួនបន្ទប់</th><th>ចំនួនអាគារ</th><th>ចំនួនបន្ទប់</th></tr></thead><tbody>${bts.map((t,ri)=>`<tr><td>${t}</td>${Array.from({length:11},(_,ci)=>numCell(`s5a1_r${ri}_c${ci}`,`data-sum="s5a1_c${ci}"`)).join('')}</tr>`).join('')}<tr class="total-row"><td class="center">សរុប</td>${Array.from({length:11},(_,ci)=>roCell(`s5a1_sum_c${ci}`,`auto-colsum-s5a1_c${ci}`)).join('')}</tr></tbody></table>`;
+
+      const rmL = ['ទីចាត់ការ','បណ្ណាល័យ','បន្ទប់អប់រំបំណិនជីវិត','មជ្ឈមណ្ឌលធនធាន','បន្ទប់រោងជាង','បន្ទប់កុំព្យូទ័រ','សួនកសិកម្ម(ជីវចម្រុះ)'];
+      const rmR = ['បន្ទប់ថែទាំសុខភាព','អន្តេវាសិកដ្ឋាន','បន្ទប់/ផ្ទះគ្រូស្នាក់នៅ','រោងបាយ','បន្ទប់ផ្សេងទៀត','ទីជម្រាលសម្រាប់កុមារ/គ្រូពិការ',''];
+      const stO = [{v:'1',t:'១.ល្អ'},{v:'2',t:'២.មធ្យម'},{v:'3',t:'៣.អន់'},{v:'4',t:'៤.មិនទាន់មាន'}];
+      document.getElementById('sec5a2Container').innerHTML = `<table>${makeColgroup(['18%','32%','18%','32%'])}<thead><tr><th>បន្ទប់ដោយឡែកសម្រាប់</th><th>ស្ថានភាព</th><th>បន្ទប់ដោយឡែកសម្រាប់</th><th>ស្ថានភាព</th></tr></thead><tbody>${rmL.map((l,i)=>`<tr><td>${l}</td><td>${radGrp(`s5a2_l${i}`,stO,'/')}</td><td>${rmR[i]}</td><td>${rmR[i]?radGrp(`s5a2_r${i}`,stO,'/'):''}</td></tr>`).join('')}</tbody></table>`;
+
+      const furn = ['តុសិស្សអង្គុយម្នាក់ៗ','តុសិស្សអង្គុយពីរនាក់','កៅអី/កៅអីវែងសម្រាប់សិស្សអង្គុយច្រើននាក់','កៅអីសម្រាប់គ្រូ','តុសម្រាប់គ្រូ','ក្ដារខៀន'];
+      document.getElementById('sec5bContainer').innerHTML = `<table>${makeColgroup(['72%','28%'])}<thead><tr><th>ស្ថានភាព</th><th>ចំនួន</th></tr></thead><tbody>${furn.map((f,i)=>`<tr><td>${f}</td>${numCell(`s5b_${i}`)}</tr>`).join('')}</tbody></table>`;
+
+      const land = ['ផ្ទៃដីសរុបជាកម្មសិទ្ធិរបស់សាលារៀន','- ទីធ្លាសាលារៀន (សម្រាប់រត់លេង និងកីឡា)','- ផ្ទៃក្រឡាបន្ទប់រៀន','- ផ្ទៃដីនៅសល់សម្រាប់សាងសង់','- ផ្ទៃក្រឡាសួនកសិកម្ម(ជីវចម្រុះ)'];
+      document.getElementById('sec5cContainer').innerHTML = `<table>${makeColgroup(['49%','17%','17%','17%'])}<thead><tr><th>ប្រភេទ</th><th>បណ្ដោយ</th><th>ទទឹង</th><th>(គិតជា ម២)</th></tr></thead><tbody>${land.map((l,i)=>`<tr><td>${l}</td>${numCell(`s5c_${i}_l`)}${numCell(`s5c_${i}_w`)}${numCell(`s5c_${i}_a`)}</tr>`).join('')}</tbody></table>`;
+
+      document.getElementById('sec5dContainer').innerHTML = `<table>${makeColgroup(['26%','37%','37%'])}<thead><tr><th>បរិយាយ</th><th>អត្ថិភាព</th><th>ស្ថានភាពទូទៅ</th></tr></thead><tbody>
+        <tr><td>កន្លែងលាងសម្អាតដៃ (អាចប្រើបានបន្ទាប់ពីប្រើបង្គន់)</td><td>${radGrp('s5d_hw1_ex',[{v:'1',t:'១.មាន'},{v:'2',t:'២.មិនមាន'}])}</td><td>${radGrp('s5d_hw1_st',[{v:'1',t:'១.មានសាប៊ូនិងទឹកថ្ងៃនេះ'},{v:'2',t:'២.មានតែទឹកថ្ងៃនេះ'},{v:'3',t:'៣. គ្មានសាប៊ូឬទឹកទេថ្ងៃនេះ'}])}</td></tr>
+        <tr><td>កន្លែងលាងសម្អាតដៃ</td><td>${radGrp('s5d_hw2_ex',[{v:'1',t:'១.មាន (សម្រាប់លាងម្នាក់ឯង)'},{v:'2',t:'២.មាន (សម្រាប់លាងជាក្រុម)'},{v:'3',t:'៣.មាន (ទាំងម្នាក់ឯង និងជាក្រុម)'},{v:'4',t:'៤.មិនមាន'}])}</td><td>${radGrp('s5d_hw2_st',[{v:'1',t:'១.មានសាប៊ូនិងទឹកថ្ងៃនេះ'},{v:'2',t:'២.មានតែទឹកថ្ងៃនេះ'},{v:'3',t:'៣.គ្មានសាប៊ូឬទឹកទេថ្ងៃនេះ'}])}</td></tr>
+        <tr><td>ការគ្រប់គ្រងអនាម័យពេលមានរដូវ</td><td>${radGrp('s5d_mhm_ex',[{v:'1',t:'១.មាន'},{v:'2',t:'២.មាន ខ្លះ'},{v:'3',t:'៣.មិនមាន'}])}</td><td>
+          <label class="check-opt"><input type="checkbox" name="s5d_mhm_1">១.មានសំឡីអនាម័យពេលត្រូវការបន្ទាន់</label><br>
+          <label class="check-opt"><input type="checkbox" name="s5d_mhm_2">២.មានធុងសំរាមនៅបង្គន់ស្រ្តី</label><br>
+          <label class="check-opt"><input type="checkbox" name="s5d_mhm_3">៣.មានកន្លែងលាងសម្អាតនៅបង្គន់ស្រ្តី</label>
+        </td></tr>
+      </tbody></table>`;
+
+      const tc = ['បង្គន់គ្រូប្រុស','បង្គន់គ្រូស្រី','បង្គន់គ្រូរួម','បង្គន់សិស្សប្រុស','បង្គន់សិស្សស្រី','បង្គន់សិស្សរួម','បង្គន់រួម','បង្គន់សិស្សពិការ'];
+      const tr = ['ចំនួនបង្គន់អនាម័យចាក់ទឹក/ចុចបង្ហូរទឹកសរុប','ចំនួនបង្គន់អនាម័យចាក់ទឹក/ចុច បង្ហូរទឹកដែលអាចប្រើបាន មានទឹក','ចំនួនបង្គន់អនាម័យផ្សេងទៀត...','ចំនួនកន្លែងនោមសិស្សប្រុស'];
+      document.getElementById('sec5eContainer').innerHTML = `<table>${makeColgroup(['28%',...Array(8).fill('9%')])}<thead><tr><th>ប្រភេទ</th>${tc.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${tr.map((r,ri)=>`<tr><td>${r}</td>${tc.map((c,ci)=>numCell(`s5e_r${ri}_c${ci}`)).join('')}</tr>`).join('')}</tbody></table>`;
+
+      const ws = ['បណ្តាញទុយោ','អណ្តូងស្នប់/អណ្តូងខួង','អណ្តូងជីក/ទឹកផុសចេញពីក្រោមមានការការពារ','ទឹកភ្លៀង','ទឹកពិសារដប','ទឹកទិញដឹកដោយទ្បានស៊ីទែន/រទេះរុញ','អណ្តូងជីក/ទឹកផុសចេញពីក្រោមមិនមានការការពារ','ទឹកបឹង / ស្រះ / ទន្លេ / ព្រែក /អូរ /ស្ទឹង'];
+      document.getElementById('sec5fContainer').innerHTML = `<table>${makeColgroup(['34%','22%','22%','22%'])}<thead><tr><th>ប្រភពទឹកចម្បង</th><th>១. ប្រើសម្រាប់ផឹក</th><th>២. អាចរកបាននៅថ្ងៃនេះនៅបរិវេណសាលារៀន</th><th>៣. ប្រើសម្រាប់គោលបំណងផ្សេង</th></tr></thead><tbody>${ws.map((w,i)=>`<tr><td>${w}</td><td>${radGrp(`s5f_w${i}_1`,[{v:'1',t:'១.មាន'},{v:'2',t:'២.មិនមាន'}],'/')}</td><td>${radGrp(`s5f_w${i}_2`,[{v:'1',t:'១.អាច'},{v:'2',t:'២.មិនអាច'}],'/')}</td><td>${radGrp(`s5f_w${i}_3`,[{v:'1',t:'១.បាទ'},{v:'2',t:'២.ទេ'}],'/')}</td></tr>`).join('')}</tbody></table>`;
+
+      document.getElementById('sec5gContainer').innerHTML = `<table>${makeColgroup(['12%','18%','17%','7%','13%','7%','18%','8%'])}<thead><tr><th>អគ្គិសនី</th><th>អត្ថិភាព</th><th>កុំព្យូទ័រ</th><th>ចំនួន</th><th>សម្ភារបរិក្ខារ</th><th>ចំនួន</th><th>សម្ភារបរិក្ខារ</th><th>ចំនួន</th></tr></thead><tbody>
+        <tr><td>បណ្ដាញអគ្គិសនី</td><td>${radGrp('s5g_elec',[{v:'1',t:'១.រដ្ឋ'},{v:'2',t:'២.ឯកជន'},{v:'3',t:'៣.រដ្ឋ និងឯកជន'},{v:'4',t:'៤.គ្មាន'}])}</td><td>កុំព្យូទ័រសរុប</td>${numCell('s5g_pc_tot')}<td>ម៉ាស៊ីនបោះពុម្ព</td>${numCell('s5g_printer')}<td>ម៉ាស៊ីនបញ្ចាំង LCD</td>${numCell('s5g_lcd')}</tr>
+        <tr><td>ថាមពលប្រើពន្លឺព្រះអាទិត្យ</td><td>${radGrp('s5g_solar',[{v:'1',t:'១.មាន'},{v:'2',t:'២.គ្មាន'}],'/')}</td><td>កុំព្យូទ័រប្រើប្រាស់បាន</td>${numCell('s5g_pc_ok')}<td>ម៉ាស៊ីនថតចម្លង</td>${numCell('s5g_copier')}<td>ផ្ទាំងក្រណាត់បញ្ចាំងស្លាយ</td>${numCell('s5g_screen')}</tr>
+        <tr><td>ម៉ាស៊ីនភ្លើង</td><td>${radGrp('s5g_gen',[{v:'1',t:'១.មាន'},{v:'2',t:'២.គ្មាន'}],'/')}</td><td>កុំព្យូទ័រសម្រាប់ការិយាល័យ</td>${numCell('s5g_pc_off')}<td>ម៉ាស៊ីន Scanner</td>${numCell('s5g_scan')}<td>ប្រអប់សង្គ្រោះបឋម និងសម្ភារៈបម្រុង</td>${numCell('s5g_firstaid')}</tr>
+        <tr><td colspan="2" class="shaded"></td><td>កុំព្យូទ័រសម្រាប់ការបង្រៀន និងរៀន</td>${numCell('s5g_pc_tch')}<td>ម៉ាស៊ីនដេរ</td>${numCell('s5g_sew')}<td>ខ្សែសេវា Internet</td>${numCell('s5g_inet_line')}</tr>
+      </tbody></table>`;
+
+      const inets = ['សេវា Internet WiFi','Mobile Phone Hotspot','អ៊ីនធើណេតតាមបន្ទប់សម្រាប់ការរៀន និងបង្រៀន','អ៊ីនធើណេតសម្រាប់ការងាររដ្ឋបាលគ្រូ','អ៊ីនធើណេតសម្រាប់បណ្ណាល័យ និងបន្ទប់ពិសោធន៍'];
+      document.getElementById('sec5hContainer').innerHTML = `<table>${makeColgroup(['44%','22%','34%'])}<thead><tr><th>សេវា Internet</th><th>ស្ថានភាព</th><th>ល្បឿន (internet speed)</th></tr></thead><tbody>
+        ${inets.map((n,i)=>`<tr><td>${n}</td><td>${radGrp(`s5h_i${i}_st`,[{v:'1',t:'មាន'},{v:'2',t:'មិនមាន'}],'/')}</td><td>${radGrp(`s5h_i${i}_sp`,[{v:'1',t:'ខ្សោយ'},{v:'2',t:'មធ្យម'},{v:'3',t:'ល្អ'}],'/')}</td></tr>`).join('')}
+        <tr><td>ប្រភេទសេវាអ៊ីនធើណេត (សូមគូសរង្វង់)</td><td colspan="2">${radGrp('s5h_type',[{v:'1',t:'១. Fiber optic'},{v:'2',t:'២. ADSL/DSL (over telephone lines)'},{v:'3',t:'៣. Fixed wireless (e.g. point-to-point or tower-based)'},{v:'4',t:'៤. Satellite'},{v:'5',t:'៥. ផ្សេងៗ'}])}</td></tr>
+        <tr><td>អ្នកទទួលបន្ទុកគ្រប់គ្រងសេវាអ៊ីនធើណេត (សូមគូសរង្វង់)</td><td colspan="2">${radGrp('s5h_mgr',[{v:'1',t:'១. រដ្ឋបាលសាលារៀន'},{v:'2',t:'២. ការិយាល័យ អ.យ.ក ក្រុង/ស្រុក/ខណ្ឌ'},{v:'3',t:'៣. មន្ទីរអ.យ.ក រាជធានី/ខេត្ត'},{v:'4',t:'៤. រដ្ឋបាលថ្នាក់កណ្តាល'},{v:'5',t:'៥. ផ្សេងៗ'}])}</td></tr>
+        <tr><td class="red-text">អគ្គិសនីសម្រាប់ការរៀន និងបង្រៀន</td><td colspan="2" class="red-text">${radGrp('s5h_elec_tl',[{v:'1',t:'១.មាន'},{v:'2',t:'២.គ្មាន'}],'/')}</td></tr>
+        <tr><td class="red-text">ថ្លៃចំណាយអគ្គីសនីប្រចាំខែ</td><td colspan="2" class="red-text"><span class="dot-wrap" data-dots=".............................."><input type="number" name="s5h_elec_cost" class="dot-field" placeholder=".............................."></span>(គិតជារៀល)</td></tr>
+      </tbody></table>`;
+
+      const spL=['បាល់ទះ','បាល់ទាត់','បាល់បោះ','ឡើងខ្សែពួរ'], spR=['ចោលដុំដែក','លោតកម្ពស់','លោតចម្ងាយ','រត់ចម្ងាយ'], yn=[{v:'1',t:'១.មាន'},{v:'2',t:'២.គ្មាន'}];
+      document.getElementById('sec5i1Container').innerHTML = `<table>${makeColgroup(['11%','13%','13%','13%','11%','13%','13%','13%'])}<thead><tr><th>ប្រភេទ</th><th>ទីធ្លា</th><th>សម្ភារ</th><th>ក្រុមកីឡា</th><th>ប្រភេទ</th><th>ទីធ្លា</th><th>សម្ភារ</th><th>ក្រុមកីឡា</th></tr></thead><tbody>${spL.map((l,i)=>`<tr><td>${l}</td><td>${radGrp(`s5i_l${i}_1`,yn,'/')}</td><td>${radGrp(`s5i_l${i}_2`,yn,'/')}</td><td>${radGrp(`s5i_l${i}_3`,yn,'/')}</td><td>${spR[i]}</td><td>${radGrp(`s5i_r${i}_1`,yn,'/')}</td><td>${radGrp(`s5i_r${i}_2`,yn,'/')}</td><td>${radGrp(`s5i_r${i}_3`,yn,'/')}</td></tr>`).join('')}</tbody></table>`;
+
+      const dU=['គណៈគ្រប់គ្រង','គ្រូក្របខ័ណ្ឌ','គ្រូតាមកិច្ចព្រមព្រៀងការងារ','សិស្ស'];
+      document.getElementById('sec5i2Container').innerHTML = `<table>${makeColgroup(['24%',...Array(8).fill('9.5%')])}<thead><tr><th rowspan="2">អ្នកប្រើប្រាស់</th><th colspan="2">ចំនួនអគារ</th><th colspan="2">ចំនួនបន្ទប់</th><th colspan="2">ចំនួនបន្ទប់បានប្រើស្នាក់នៅ</th><th colspan="2">ចំនួនមនុស្សស្នាក់នៅ</th></tr><tr><th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th><th>សរុប</th><th>ស្រី</th></tr></thead><tbody>${dU.map((u,ri)=>`<tr><td>${u}</td>${Array.from({length:8},(_,ci)=>numCell(`s5d2_r${ri}_c${ci}`,`data-sum="s5d2_c${ci}"`)).join('')}</tr>`).join('')}<tr class="total-row"><td class="center">សរុប</td>${Array.from({length:8},(_,ci)=>roCell(`s5d2_sum_c${ci}`,`auto-colsum-s5d2_c${ci}`)).join('')}</tr></tbody></table>`;
+
+      const cR=['អគារ','បន្ទប់','សិស្សដែលអាចប្រើអ៊ីនធឺណិតបាន'];
+      document.getElementById('sec5jContainer').innerHTML = `<table>${makeColgroup(['40%','28%','32%'])}<thead><tr><th>កន្លែង</th><th>ចំនួន</th><th>ស្ថានភាព</th></tr></thead><tbody>${cR.map((r,i)=>`<tr><td>${r}</td>${numCell(`s5j_r${i}_n`)}<td>${radGrp(`s5j_r${i}_st`,[{v:'1',t:'ខ្សោយ'},{v:'2',t:'មធ្យម'},{v:'3',t:'ល្អ'}],'/')}</td></tr>`).join('')}<tr><td>អ៊ីនធឺណិតជួយសម្រួលការងារសាលារៀន</td><td>${radGrp('s5j_eff',[{v:'1',t:'១. ពន្លឿនប្រសិទ្ធភាពការងារ'},{v:'2',t:'២. មិនពន្លឿនប្រសិទ្ធភាពការងារ'}])}</td><td>${radGrp('s5j_eff_st',[{v:'1',t:'ខ្សោយ'},{v:'2',t:'មធ្យម'},{v:'3',t:'ល្អ'}],'/')}</td></tr></tbody></table>`;
+    })();
+
+    // ៦ និង ៧
+    (function(){
+      const smc = [
+        {t:'ចំនួនគណៈកម្មការគ្រប់គ្រងសាលារៀន', l:'ចំនួនដងនៃអង្គប្រជុំក្នុងឆ្នាំកន្លងមក៖'},
+        {t:'សហគមន៍បានចូលរួមជួយគាំទ្រ មូលនិធិដំណើរការសាលារៀន', l:'ចំនួនដងនៃការចូលរួមគាំទ្រ៖'},
+        {t:'ចំនួននាយក នាយករងបានទទួលការហ្វឹកហាត់កម្មវិធីគ្រប់គ្រងសាលារៀនគំរូ', l:'ចំនួនដងនៃការចូលរួមហ្វឹកហាត់៖'},
+        {t:'សាលារៀនបានទទួលការចុះពិនិត្យតាមដាន និងផ្តល់ការគាំទ្រពីថ្នាក់ជាតិ', l:'ចំនួនដង ៖'},
+        {t:'សាលារៀនបានទទួលការចុះពិនិត្យតាមដាន និងផ្តល់ការគាំទ្រពីថ្នាក់ក្រោមជាតិ', l:'ចំនួនដង ៖'}
+      ];
+      const pln = ['ការរៀបចំផែនការសាលារៀនបានត្រឹមត្រូវ','សាលារៀនមានផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍ ៥ឆ្នាំ','សាលារៀនរៀបចំផែនការយុទ្ធសាស្ត្រថវិកា ៣ឆ្នាំ','សាលារៀនរៀបចំផែនកាប្រតិបត្តិប្រចាំឆ្នាំ និងផែនការថវិកាប្រចាំឆ្នាំ'];
+      document.getElementById('sec6aContainer').innerHTML = `
+        <table>${makeColgroup(['40%','16%','7%','7%','30%'])}
+          <thead><tr><th rowspan="2">បរិយាយ</th><th rowspan="2">អត្ថិភាព</th><th colspan="2">ចំនួនសមាជិក</th><th rowspan="2">សរុប</th></tr><tr><th>សរុប</th><th>ស្រី</th></tr></thead>
+          <tbody>${smc.map((r,i)=>`<tr><td>${r.t}</td><td>${radGrp(`s6a_ex${i}`,[{v:'1',t:'១.មាន'},{v:'2',t:'២.គ្មាន'}],'/')}</td>${numCell(`s6a_m${i}_t`)}${numCell(`s6a_m${i}_f`)}<td class="inp-cell"><div class="flex-cell"><span>${r.l}</span><input type="number" min="0" name="s6a_cnt${i}" style="max-width:45px;" placeholder="........"></div></td></tr>`).join('')}</tbody>
+        </table>
+        <table>${makeColgroup(['72%','28%'])}<thead><tr><th>បរិយាយ</th><th>អត្ថិភាព</th></tr></thead><tbody>${pln.map((p,i)=>`<tr><td>${p}</td><td>${radGrp(`s6a_p${i}`,[{v:'1',t:'១.មាន'},{v:'2',t:'២.គ្មាន'}],'/')}</td></tr>`).join('')}</tbody></table>`;
+
+      const fin = ['ថវិកាកម្មវិធី PB ២០២៦ ដែលបានទទួល (សម្រាប់ដំណើរការសាលារៀន)','ថវិការាជរដ្ឋាភិបាលសម្រាប់សាងសង់ (២០២៦)','សរុបចំណូលផលិតកម្មរបស់សាលារៀន','អំណោយពីសហគមន៍/សប្បុរសជនក្នុងប្រទេស','អំណោយសប្បុរសជនក្រៅប្រទេស','អំណោយពីអង្គការអន្តរជាតិ និងអង្គការមិនមែនរដ្ឋាភិបាល','បុណ្យផ្សេងៗ'];
+      document.getElementById('sec6bContainer').innerHTML = `<table>${makeColgroup(['65%','35%'])}<thead><tr><th>ប្រភេទ</th><th>ទទួលជាប្រាក់រៀល</th></tr></thead><tbody>${fin.map((f,i)=>`<tr><td>${f}</td>${numCell(`s6b_${i}`,'data-sum="s6b_tot"')}</tr>`).join('')}<tr class="total-row"><td class="center">សរុប</td>${roCell('s6b_sum','auto-colsum-s6b_tot')}</tr></tbody></table>`;
+
+      document.getElementById('sec7Container').innerHTML = `<table>${makeColgroup(['24%','19%','19%','19%','19%'])}<thead><tr><th rowspan="2">បានទទួលថ្នាំព្រូន</th><th colspan="2">ប្រសិនបើបាន, មានប៉ុន្មានគ្រាប់ដែលបានទទួលក្នុង១លើក</th><th colspan="2">មានសិស្សប៉ុន្មាននាក់ដែលបានទទួលក្នុង១លើក</th></tr><tr><th>លើកទី១</th><th>លើកទី២</th><th>លើកទី១</th><th>លើកទី២</th></tr></thead><tbody><tr><td>${radGrp('s7_got',[{v:'1',t:'១.បាន'},{v:'2',t:'២.មិនបាន'}],'/')}</td>${numCell('s7_p1')}${numCell('s7_p2')}${numCell('s7_s1')}${numCell('s7_s2')}</tr></tbody></table>`;
+    })();
+
+    const form = document.getElementById('ascfForm');
+    const saveStatus = document.getElementById('saveStatus');
+
+    function syncDotWraps() {
+      form.querySelectorAll('.dot-wrap').forEach(wrap => {
+        const inp = wrap.querySelector('.dot-field');
+        if (!inp) return;
+        const dots = wrap.getAttribute('data-dots') || '....';
+        wrap.setAttribute('data-display', inp.value ? inp.value : dots);
+      });
+    }
+
+    function recalculateAll() {
+      const colGroups = {};
+      form.querySelectorAll('[data-sum]').forEach(el => {
+        const k = el.dataset.sum;
+        colGroups[k] = (colGroups[k] || 0) + (Number(el.value) || 0);
+      });
+      Object.entries(colGroups).forEach(([k, val]) => {
+        const t = form.querySelector(`.auto-colsum-${k}`);
+        if (t) t.value = val || '';
+      });
+
+      const rowGroups = {};
+      form.querySelectorAll('[data-rowsum]').forEach(el => {
+        const k = el.dataset.rowsum;
+        rowGroups[k] = (rowGroups[k] || 0) + (Number(el.value) || 0);
+      });
+      Object.entries(rowGroups).forEach(([k, val]) => {
+        const t = form.querySelector(`.auto-rowsum-${k}`);
+        if (t) t.value = val || '';
+      });
+
+      ['lsec', 'g10', 'g11', 'g12'].forEach(tk => {
+        for (let p = 0; p < 4; p++) {
+          let sum = 0;
+          form.querySelectorAll(`[class*="auto-rowsum-${tk}_r"][class$="_p${p}"]`).forEach(el => sum += Number(el.value) || 0);
+          const gt = form.querySelector(`.auto-grand-${tk}_p${p}`);
+          if (gt) gt.value = sum || '';
+        }
+      });
+
+      const hGroups = {};
+      form.querySelectorAll('[data-hsum]').forEach(el => {
+        const k = el.dataset.hsum;
+        hGroups[k] = (hGroups[k] || 0) + (Number(el.value) || 0);
+      });
+      Object.entries(hGroups).forEach(([k, val]) => {
+        const t = form.querySelector(`.auto-hsum-${k}`);
+        if (t) t.value = val || '';
+      });
+    }
+
+    function serializeForm() {
+      const data = {};
+      form.querySelectorAll('input, select, textarea').forEach(el => {
+        if (!el.name || el.readOnly) return;
+        if (el.type === 'radio') { if (el.checked) data[el.name] = el.value; }
+        else if (el.type === 'checkbox') { data[el.name] = el.checked; }
+        else if (el.value !== '') { data[el.name] = el.value; }
+      });
+      return data;
+    }
+
+    function applyData(data) {
+      form.reset();
+      Object.entries(data).forEach(([name, val]) => {
+        form.querySelectorAll(`[name="${CSS.escape(name)}"]`).forEach(el => {
+          if (el.type === 'radio') el.checked = (el.value === String(val));
+          else if (el.type === 'checkbox') el.checked = Boolean(val);
+          else el.value = val;
+        });
+      });
+      recalculateAll();
+      syncDotWraps();
+    }
+
+    const STORAGE_KEY = 'ascf_sec_2026_2027_official';
+    function onFormUpdate() {
+      recalculateAll();
+      syncDotWraps();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeForm()));
+      saveStatus.textContent = 'បានរក្សាទុក ✓';
+    }
+    form.addEventListener('input', onFormUpdate);
+    form.addEventListener('change', onFormUpdate);
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) { try { applyData(JSON.parse(saved)); } catch(e){} }
+      syncDotWraps();
+    });
+
+    function exportJSON() {
+      const data = serializeForm();
+      const code = data.school_code || data.sch_name_now || 'school';
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ASCF_SEC_2026-27_${code}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          applyData(data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeForm()));
+          alert('នាំចូលទិន្នន័យបានជោគជ័យ!');
+        } catch (err) { alert('ឯកសារ JSON មិនត្រឹមត្រូវ!'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetAll() {
+      if (confirm('តើអ្នកពិតជាចង់សម្អាតទិន្នន័យទាំងអស់មែនទេ?')) {
+        form.reset();
+        localStorage.removeItem(STORAGE_KEY);
+        recalculateAll();
+        syncDotWraps();
+        saveStatus.textContent = 'បានសម្អាត';
+      }
+    }
+
+    function toggleGuide() {
+      document.getElementById('guidePages').classList.toggle('active');
+    }
+
+    function jumpTo(id) {
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>

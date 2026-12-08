@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យសិស្ស - វិទ្យាល័យ ស្រែណូយ</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet" crossorigin="anonymous">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"
+            onerror="this.onerror=null;this.src='https://unpkg.com/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';"></script>
+
+    <style>
+        :root {
+            --primary: #1e40af;
+            --success: #15803d;
+            --danger: #b91c1c;
+            --amber: #d97706;
+            --bg: #eef2f6;
+            --font-moul: 'Khmer OS Muol Light', 'Khmer OS Muol', 'Moul', serif;
+            --font-body: 'Khmer OS Siemreap', 'Siemreap', 'Khmer OS Content', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: #111;
+            font-size: 13px;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #fff;
+            border-bottom: 1px solid #cbd5e1;
+            padding: 10px 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            font-family: var(--font-moul);
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            font-family: var(--font-body);
+            font-size: 13px;
+            padding: 7px 14px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 15px 40px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            padding: 20px;
+        }
+
+        .sheet-section { display: none; }
+        .sheet-section.active { display: block; }
+
+        .sheet-title {
+            font-family: var(--font-moul);
+            font-size: 15px;
+            text-align: center;
+            margin: 0 0 8px;
+            color: #0f172a;
+        }
+
+        .sheet-meta-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            font-size: 12.5px;
+            color: #334155;
+        }
+
+        .meta-input {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            padding: 3px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            width: 115px;
+            text-align: center;
+        }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+        }
+
+        .stat-pill strong { color: var(--primary); }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .filters, .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-ctrl, .select-ctrl {
+            font-family: var(--font-body);
+            font-size: 13px;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            background: #fff;
+        }
+
+        .input-ctrl:focus, .select-ctrl:focus { border-color: var(--primary); }
+
+        .btn {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            padding: 7px 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-amber { background: var(--amber); }
+        .btn-teal { background: #0f766e; }
+        .btn-red { background: #dc2626; }
+        .btn-purple { background: #7c3aed; }
+        .btn-dark { background: #1e293b; }
+        .btn-gray { background: #64748b; }
+        .btn-xs { padding: 3px 8px; font-size: 11.5px; }
+
+        .table-wrap {
+            overflow-x: auto;
+            max-height: 68vh;
+            border: 1px solid #94a3b8;
+        }
+
+        table.excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        table.excel-table th, table.excel-table td {
+            border: 1px solid #94a3b8;
+            padding: 6px 8px;
+            white-space: nowrap;
+        }
+
+        table.excel-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-weight: bold;
+            text-align: center;
+            color: #000;
+        }
+
+        .bg-sheet1 thead th { background-color: #C5E0B4; }
+        .bg-sheet2 thead th { background-color: #A9D18E; }
+
+        table.excel-table tbody tr:nth-child(even) { background-color: #f8fafc; }
+        table.excel-table tbody tr:hover { background-color: #e0f2fe; }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+
+        .badge-ok {
+            background: #dcfce7;
+            color: #166534;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 11.5px;
+        }
+
+        .badge-wait {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 11.5px;
+        }
+
+        .note-cell-input {
+            font-family: var(--font-body);
+            font-size: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            padding: 2px 5px;
+            width: 120px;
+            border-radius: 4px;
+        }
+        .note-cell-input:hover, .note-cell-input:focus {
+            border-color: #94a3b8;
+            background: #fff;
+            outline: none;
+        }
+
+        /* Modal ទាញចូល Excel ទាំង ២ តារាង */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 560px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+        }
+
+        .modal-title {
+            font-family: var(--font-moul);
+            font-size: 14px;
+            color: var(--primary);
+            margin: 0 0 14px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .import-drop {
+            border: 1.5px dashed #94a3b8;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .import-drop label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #1e293b;
+        }
+
+        .import-drop input[type="file"] {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            width: 100%;
+        }
+
+        .import-hint {
+            font-size: 11.5px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 16px;
+            margin: 10px 0 16px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+        }
+
+        /* ទម្រង់លិខិតបញ្ជាក់ A4 */
+        .cert-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .page-wrapper {
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #fff;
+            padding: 15mm 18mm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            color: #000;
+            font-family: var(--font-body);
+            font-size: 11pt;
+            line-height: 2.0;
+        }
+
+        .moul { font-family: var(--font-moul); font-weight: normal; }
+        .top-motto { text-align: center; line-height: 1.85; }
+        .top-motto .kingdom { font-size: 12pt; }
+        .top-motto .nation { font-size: 11pt; }
+
+        .header-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 6px;
+        }
+
+        .org-info { font-size: 11pt; line-height: 1.85; width: 65%; }
+
+        .photo-box {
+            width: 30mm;
+            height: 38mm;
+            border: 1px solid #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 10pt;
+            cursor: pointer;
+            overflow: hidden;
+            background: #fafafa;
+        }
+
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .photo-box.has-photo img { display: block; }
+        .photo-box.has-photo .photo-placeholder { display: none; }
+
+        .title-section { text-align: center; margin-top: -12px; margin-bottom: 10px; }
+        .title-section h1 { font-size: 12pt; margin: 0; line-height: 1.8; }
+        .kbach-divider { display: flex; justify-content: center; margin: 2px 0 6px; }
+        .sub-authority { text-align: center; font-size: 11pt; line-height: 1.9; margin-bottom: 8px; }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 6px;
+            margin-bottom: 2px;
+        }
+
+        .indent-address { padding-left: 65px; }
+        .field-wrap { display: inline-flex; flex: 1; min-width: 70px; }
+        .field-wrap.w-xs { flex: 0 0 55px; min-width: 55px; }
+        .field-wrap.w-sm { flex: 0 0 95px; min-width: 95px; }
+        .field-wrap.w-md { flex: 0 0 155px; min-width: 155px; }
+        .field-wrap.w-lg { flex: 1.5; min-width: 180px; }
+
+        .fill-input {
+            width: 100%;
+            font-family: var(--font-body);
+            font-size: 11pt;
+            color: #00008b;
+            background: rgba(239, 246, 255, 0.55);
+            border: none;
+            border-bottom: 1px dotted #000;
+            padding: 0 4px;
+            height: 28px;
+            line-height: 28px;
+            outline: none;
+        }
+
+        .fill-display {
+            display: none;
+            width: 100%;
+            min-height: 25px;
+            border-bottom: 1px dotted #000;
+            padding: 0 4px;
+            color: #000;
+            line-height: 1.9;
+        }
+
+        .export-mode .fill-input { display: none !important; }
+        .export-mode .fill-display { display: inline-block !important; }
+        .export-mode .no-export { display: none !important; }
+
+        .closing-sentence { text-indent: 45px; margin: 10px 0 12px; text-align: justify; }
+        .signature-block { display: flex; justify-content: flex-end; margin: 8px 0 20px; }
+        .signature-inner { text-align: center; width: 64%; font-size: 11pt; line-height: 1.9; }
+        .director-title { font-family: var(--font-moul); font-size: 11pt; margin: 4px 0 58px; }
+        .notes-section { margin-top: 15px; font-size: 10pt; line-height: 1.85; }
+        .notes-title { font-weight: bold; text-decoration: underline; margin-bottom: 2px; }
+        .notes-list { list-style: none; padding: 0; margin: 0; }
+        .notes-list li { padding-left: 14px; position: relative; }
+        .notes-list li::before { content: "-"; position: absolute; left: 0; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .toast.show { opacity: 1; }
+
+        @page { margin: 8mm; }
+        @media print {
+            body { background: #fff; }
+            .topbar, .controls, .stats-bar, .cert-toolbar, .no-print, .modal-backdrop { display: none !important; }
+            .container { margin: 0; padding: 0; max-width: none; }
+            .card { box-shadow: none; padding: 0; }
+            .table-wrap { max-height: none; overflow: visible; border: none; }
+            .sheet-section.active .col-action { display: none !important; }
+            .meta-input { border: none; background: transparent; }
+            .note-cell-input { border: none; }
+            .page { box-shadow: none; margin: 0; padding: 12mm 16mm; }
+            .fill-input { background: transparent !important; color: #000 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand">វិទ្យាល័យ ស្រែណូយ - ប្រព័ន្ធទិន្នន័យសិស្ស</div>
+    <div class="tabs">
+        <button class="tab-btn active" id="tabBtn1" onclick="switchTab('tab1', this)">📋 ចុះឈ្មោះចូលរៀន (១២០)</button>
+        <button class="tab-btn" id="tabBtn2" onclick="switchTab('tab2', this)">💰 អនុវត្តលក្ខខណ្ឌ (១០៤)</button>
+        <button class="tab-btn" id="tabBtn3" onclick="switchTab('tab3', this)">📄 លិខិតបញ្ជាក់</button>
+        <button class="btn btn-amber" onclick="openImportModal()">📤 ទាញចូល Excel ទាំង ២</button>
+        <button class="btn btn-dark" onclick="exportBothSheetsExcel()">📥 ទាញយក Excel ទាំង ២</button>
+    </div>
+</div>
+
+<!-- ធាតុ Input លាក់សម្រាប់ទាញចូលតាមតារាងនីមួយៗ -->
+<input type="file" id="quickImport1" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleQuickImport(1, event)">
+<input type="file" id="quickImport2" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleQuickImport(2, event)">
+
+<div class="container">
+    <!-- ផ្ទាំងទី ១៖ បញ្ជីចុះឈ្មោះចូលរៀន -->
+    <div id="tab1" class="sheet-section active">
+        <div class="card">
+            <h2 class="sheet-title">បញ្ជីឈ្មោះសិស្សចុះឈ្មោះចូលរៀននៅវិទ្យាល័យ ស្រែណូយ</h2>
+            <div class="sheet-meta-bar">
+                <span>ថ្ងៃបច្ចុប្បន្នភាព៖ <input type="text" class="meta-input" id="meta1Date" value="19-11-2026" onchange="saveMeta()"></span>
+                <span>គិតចាប់ពីថ្ងៃទី៖ <input type="text" class="meta-input" id="meta1From" value="01-12-2024" onchange="saveMeta()"></span>
+                <span>ដល់ថ្ងៃទី៖ <input type="text" class="meta-input" id="meta1To" value="12/24/2024" onchange="saveMeta()"></span>
+            </div>
+
+            <div class="stats-bar" id="stats1"></div>
+
+            <div class="controls">
+                <div class="filters">
+                    <input type="text" class="input-ctrl" id="search1" placeholder="🔍 ស្វែងរកឈ្មោះ, លេខបណ្ណ, ភូមិ..." oninput="renderSheet1()">
+                    <select class="select-ctrl" id="gradeFilter1" onchange="renderSheet1()">
+                        <option value="">-- គ្រប់ថ្នាក់ (ថ្មី) --</option>
+                        <option value="7">ថ្នាក់ទី 7</option>
+                        <option value="8">ថ្នាក់ទី 8</option>
+                        <option value="9">ថ្នាក់ទី 9</option>
+                        <option value="10">ថ្នាក់ទី 10</option>
+                        <option value="11">ថ្នាក់ទី 11</option>
+                        <option value="12">ថ្នាក់ទី 12</option>
+                    </select>
+                    <select class="select-ctrl" id="statusFilter1" onchange="renderSheet1()">
+                        <option value="">-- គ្រប់បច្ចុប្បន្នភាព --</option>
+                        <option value="បានបច្ចុប្បន្នភាព">បានបច្ចុប្បន្នភាព</option>
+                        <option value="មិនទាន់">មិនទាន់</option>
+                    </select>
+                </div>
+                <div class="actions-row">
+                    <button class="btn btn-amber" onclick="document.getElementById('quickImport1').click()">📤 ទាញចូល Excel</button>
+                    <button class="btn btn-success" onclick="exportTemplateExcel(1)">📊 ទាញយក Excel</button>
+                    <button class="btn btn-teal" onclick="window.print()">🖨️ បោះពុម្ព</button>
+                    <button class="btn btn-gray" onclick="resetDefaultData(1)" title="ត្រឡប់មកទិន្នន័យដើមវិញ">↺ ដើម</button>
+                </div>
+            </div>
+
+            <div class="table-wrap bg-sheet1">
+                <table class="excel-table">
+                    <thead>
+                        <tr>
+                            <th>ល.រ</th>
+                            <th>លេខបណ្ណសមធម៌</th>
+                            <th>កោត្តនាម-នាម</th>
+                            <th>ភេទ</th>
+                            <th>ថ្ងៃ-កំណើត</th>
+                            <th>ឈ្មោះសាលា (ចាស់)</th>
+                            <th>ថ្នាក់ទី (ចាស់)</th>
+                            <th>ឈ្មោះសាលា (ថ្មី)</th>
+                            <th>ថ្នាក់ទី (ថ្មី)</th>
+                            <th>បច្ចុប្បន្នភាព</th>
+                            <th>ថ្ងៃខែ-បច្ចុប្បន្នភាព</th>
+                            <th>រាជធានី/ខេត្ត</th>
+                            <th>ក្រុង/ស្រុក/ខណ្ឌ</th>
+                            <th>ឃុំ/សង្កាត់</th>
+                            <th>ភូមិ</th>
+                            <th class="col-action">សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody1"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ផ្ទាំងទី ២៖ ទិន្នន័យអនុវត្តលក្ខខណ្ឌ -->
+    <div id="tab2" class="sheet-section">
+        <div class="card">
+            <h2 class="sheet-title">ទិន្នន័យអនុវត្តលក្ខខណ្ឌនៅវិទ្យាល័យ ស្រែណូយ</h2>
+            <div class="sheet-meta-bar">
+                <span><input type="text" class="meta-input" id="meta2Month" value="ប្រចាំខែ 11-2026" style="width:160px;" onchange="saveMeta()"></span>
+            </div>
+
+            <div class="stats-bar" id="stats2"></div>
+
+            <div class="controls">
+                <div class="filters">
+                    <input type="text" class="input-ctrl" id="search2" placeholder="🔍 ស្វែងរកឈ្មោះ ឬលេខបណ្ណ..." oninput="renderSheet2()">
+                    <select class="select-ctrl" id="gradeFilter2" onchange="renderSheet2()">
+                        <option value="">-- គ្រប់ថ្នាក់ --</option>
+                        <option value="7">ថ្នាក់ទី 7</option>
+                        <option value="8">ថ្នាក់ទី 8</option>
+                        <option value="9">ថ្នាក់ទី 9</option>
+                        <option value="10">ថ្នាក់ទី 10</option>
+                        <option value="11">ថ្នាក់ទី 11</option>
+                        <option value="12">ថ្នាក់ទី 12</option>
+                    </select>
+                </div>
+                <div class="actions-row">
+                    <button class="btn btn-amber" onclick="document.getElementById('quickImport2').click()">📤 ទាញចូល Excel</button>
+                    <button class="btn btn-success" onclick="exportTemplateExcel(2)">📊 ទាញយក Excel</button>
+                    <button class="btn btn-teal" onclick="window.print()">🖨️ បោះពុម្ព</button>
+                    <button class="btn btn-gray" onclick="resetDefaultData(2)" title="ត្រឡប់មកទិន្នន័យដើមវិញ">↺ ដើម</button>
+                </div>
+            </div>
+
+            <div class="table-wrap bg-sheet2">
+                <table class="excel-table">
+                    <thead>
+                        <tr>
+                            <th>ល.រ</th>
+                            <th>លេខបណ្ណសមធម៌</th>
+                            <th>កោត្តនាម-នាម</th>
+                            <th>ភេទ</th>
+                            <th>ថ្ងៃ-កំណើត</th>
+                            <th>ថ្នាក់ទី</th>
+                            <th>ស្ថានភាព</th>
+                            <th>ទឹកលុយ</th>
+                            <th>កំណត់សម្គាល់</th>
+                            <th class="col-action">សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody2"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ផ្ទាំងទី ៣៖ លិខិតបញ្ជាក់ការចុះឈ្មោះចូលរៀន -->
+    <div id="tab3" class="sheet-section">
+        <div class="cert-toolbar">
+            <button class="btn btn-teal" onclick="window.print()">🖨️ បោះពុម្ពលិខិត</button>
+            <button class="btn btn-red" onclick="exportCertPDF()">📄 ទាញយក PDF</button>
+            <button class="btn btn-purple" onclick="exportCertJPG()">🖼️ ទាញយក JPG</button>
+        </div>
+
+        <div class="page-wrapper">
+            <div class="page" id="certificate-page">
+                <div class="top-motto moul">
+                    <div class="kingdom">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="nation">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                </div>
+
+                <div class="header-grid">
+                    <div class="org-info">
+                        <div>រដ្ឋបាលស្រុក វ៉ារិន</div>
+                        <div>វិទ្យាល័យ ស្រែណូយ</div>
+                    </div>
+                    <div class="photo-box" id="photoBox" onclick="document.getElementById('photoInput').click()">
+                        <img id="photoPreview" alt="រូបថត">
+                        <div class="photo-placeholder">
+                            <div>រូបថត</div>
+                            <div>៤ x ៦</div>
+                        </div>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+                </div>
+
+                <div class="title-section">
+                    <h1 class="moul">លិខិតបញ្ជាក់ការចុះឈ្មោះចូលរៀន</h1>
+                    <div class="kbach-divider">
+                        <svg width="150" height="14" viewBox="0 0 150 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 7 Q35 7 58 7" stroke="#000" stroke-width="1"/>
+                            <circle cx="62" cy="7" r="1.6" fill="#000"/>
+                            <path d="M75 1.5 L81 7 L75 12.5 L69 7 Z" fill="#000"/>
+                            <circle cx="88" cy="7" r="1.6" fill="#000"/>
+                            <path d="M92 7 Q115 7 145 7" stroke="#000" stroke-width="1"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="sub-authority">
+                    <div class="moul" style="font-size:11pt;">នាយក វិទ្យាល័យស្រែណូយ</div>
+                    <div>សូមបញ្ជាក់ថា៖</div>
+                </div>
+
+                <div class="form-row">
+                    <span>សិស្សឈ្មោះ៖</span>
+                    <div class="field-wrap w-lg"><input type="text" class="fill-input" id="c_name"><span class="fill-display"></span></div>
+                    <span>ភេទ៖</span>
+                    <div class="field-wrap w-sm"><input type="text" class="fill-input" id="c_gender"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>ថ្ងៃខែឆ្នាំកំណើត៖ ថ្ងៃទី</span>
+                    <div class="field-wrap w-xs"><input type="text" class="fill-input" id="c_day"><span class="fill-display"></span></div>
+                    <span>ខែ</span>
+                    <div class="field-wrap w-md"><input type="text" class="fill-input" id="c_month"><span class="fill-display"></span></div>
+                    <span>ឆ្នាំ</span>
+                    <div class="field-wrap w-sm"><input type="text" class="fill-input" id="c_year"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>ទីលំនៅ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;៖ ភូមិ</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_pobV"><span class="fill-display"></span></div>
+                    <span>ឃុំ/សង្កាត់</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_pobC"><span class="fill-display"></span></div>
+                    <span>ក្រុង/ស្រុក/ខណ្ឌ</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_pobD"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row indent-address">
+                    <span>រាជធានី/ខេត្ត</span>
+                    <div class="field-wrap w-md"><input type="text" class="fill-input" id="c_pobP"><span class="fill-display"></span></div>
+                    <span>។</span>
+                </div>
+
+                <div class="form-row">
+                    <span>ឪពុកឈ្មោះ៖</span>
+                    <div class="field-wrap w-lg"><input type="text" class="fill-input" id="c_fName"><span class="fill-display"></span></div>
+                    <span>មុខរបរ</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_fJob"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>ម្តាយឈ្មោះ៖</span>
+                    <div class="field-wrap w-lg"><input type="text" class="fill-input" id="c_mName"><span class="fill-display"></span></div>
+                    <span>មុខរបរ</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_mJob"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>ទីលំនៅបច្ចុប្បន្ន៖ ភូមិ</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_curV"><span class="fill-display"></span></div>
+                    <span>ឃុំ/សង្កាត់</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_curC"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>ក្រុង/ស្រុក/ខណ្ឌ</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_curD"><span class="fill-display"></span></div>
+                    <span>រាជធានី/ខេត្ត</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_curP"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>អ្នកអាណាព្យាបាលឈ្មោះ៖</span>
+                    <div class="field-wrap w-md"><input type="text" class="fill-input" id="c_gName"><span class="fill-display"></span></div>
+                    <span>មុខរបរ</span>
+                    <div class="field-wrap w-sm"><input type="text" class="fill-input" id="c_gJob"><span class="fill-display"></span></div>
+                    <span>ត្រូវជា</span>
+                    <div class="field-wrap w-sm"><input type="text" class="fill-input" id="c_gRel"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>ពិតជាសិស្សរៀនថ្នាក់ទី</span>
+                    <div class="field-wrap w-xs"><input type="text" class="fill-input" id="c_grade"><span class="fill-display"></span></div>
+                    <span>(</span>
+                    <div class="field-wrap w-xs"><input type="text" class="fill-input" id="c_sec"><span class="fill-display"></span></div>
+                    <span>)</span>
+                    <span>នៃ</span>
+                    <div class="field-wrap"><input type="text" class="fill-input" id="c_school" value="វិទ្យាល័យ ស្រែណូយ"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="form-row">
+                    <span>ក្នុងឆ្នាំសិក្សា២០២៦-២០២៧ បានចុះឈ្មោះចូលរៀនពិតប្រាកដមែន ដែលមាន៖ បណ្ណសមធម៌ក្រីក្រ</span>
+                    <div class="field-wrap w-md"><input type="text" class="fill-input" id="c_card" placeholder="លេខបណ្ណ"><span class="fill-display"></span></div>
+                </div>
+
+                <div class="closing-sentence">
+                    លិខិតបញ្ជាក់នេះ ផ្តល់ជូនសាមីខ្លួនយកទៅប្រើប្រាស់ផ្លូវការ តាមដែលអាចប្រើបាន។
+                </div>
+
+                <div class="signature-block">
+                    <div class="signature-inner">
+                        <div>ថ្ងៃពុធ ៩រោច ខែអស្សុជ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០</div>
+                        <div>ធ្វើនៅ ស្រែណូយ, ថ្ងៃទី០៤ ខែវិច្ឆិកា ឆ្នាំ២០២៦</div>
+                        <div class="director-title">នាយកសាលា</div>
+                    </div>
+                </div>
+
+                <div class="notes-section">
+                    <div class="notes-title">កំណត់សម្គាល់</div>
+                    <ul class="notes-list">
+                        <li>លិខិតនេះប្រើបាន ល្គឹកណា គ្មានការកោសលុប</li>
+                        <li>លិខិតនេះ ពុំចេញជូនជាលើកទី២ទេ</li>
+                        <li>សាមីជនអាចថតចម្លងតាមច្បាប់ដើម សម្រាប់ប្រើប្រាស់ផ្ទាល់ខ្លួន។</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ទាញចូល Excel ទាំង ២ តារាង -->
+<div class="modal-backdrop" id="importModal">
+    <div class="modal-box">
+        <h3 class="modal-title">📤 ទាញចូលទិន្នន័យពី Excel (.xlsx / .xls / .csv)</h3>
+
+        <div class="import-drop">
+            <label>១. ជ្រើសរើស File បញ្ជីចុះឈ្មោះចូលរៀន (តារាងទី ១)</label>
+            <input type="file" id="modalFile1" accept=".xlsx,.xls,.csv">
+            <div class="import-hint">ឬជ្រើសរើស File តែមួយដែលមាន ២ Sheets ទាំងពីរនៅទីនេះក៏បាន។</div>
+        </div>
+
+        <div class="import-drop">
+            <label>២. ជ្រើសរើស File ទិន្នន័យអនុវត្តលក្ខខណ្ឌ (តារាងទី ២)</label>
+            <input type="file" id="modalFile2" accept=".xlsx,.xls,.csv">
+            <div class="import-hint">ទុកទំនេរប្រសិនបើអ្នកចង់ទាញចូលតែតារាងទី ១ ឬប្រើ File មាន ២ Sheets។</div>
+        </div>
+
+        <div class="radio-group">
+            <label><input type="radio" name="importMode" value="replace" checked> ជំនួសទិន្នន័យចាស់ទាំងស្រុង</label>
+            <label><input type="radio" name="importMode" value="append"> បន្ថែមបន្តលើទិន្នន័យចាស់</label>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-gray" onclick="closeImportModal()">បោះបង់</button>
+            <button class="btn btn-primary" onclick="processModalImport()">✅ ចាប់ផ្ដើមទាញចូល</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DEFAULT_SHEET1_DATA = [
+[1,"4411296175","ធឹន វ៉ា់ន់ធៀន","ប្រុស","21-05-2014","បឋមសិក្សាអភិវឌ្ឍន៍","5","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","កំពង់ស្ពឺ","សំរោងទង","ខ្ទុំក្រាំង","ឯកភាព"],
+[2,"8369732873","ចាន់ លីលី","ស្រី","19-07-2011","បឋមសិក្សាទួលគ្រួស","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","សៀមរាប","ស្លក្រាម","បន្ទាយចាស់"],
+[3,"1437532342","ម៉ៅ សុម៉ាលី","ស្រី","06-01-2015","បឋមសិក្សាទួលគ្រួស","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","បន្ទាយស្រី","ឃុនរាម","ទួលគ្រួស"],
+[4,"5282181344","សុខ រតនះ","ប្រុស","07-09-2012","បឋមសិក្សាទួលគ្រួស","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ខ្នារផ្ទោល"],
+[5,"2373156580","ជឿន សុម៉ារ៉ានី","ស្រី","06-06-2011","អនុវិទ្យាល័យ ជប់រំដេង","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","ស្វាយលើ","កន្ទួត","ជប់រំដេង"],
+[6,"9036520825","គា សុខខុំ","ស្រី","04-09-2014","បឋមសិក្សាស្រែពោធិ៍","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែពោធិ៍"],
+[7,"4598727631","ខុន សុីណាត","ស្រី","21-03-2014","បឋមសិក្សាល្វា","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ល្វា"],
+[8,"5480536348","ឃា សុឃាម","ប្រុស","12-01-2013","បឋមសិក្សាល្វា","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","គោកវត្ដ"],
+[9,"3764910730","សីហា វិឆ័យ","ប្រុស","08-08-2013","បឋមសិក្សាល្វា","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[10,"5388784935","អឿន ថាន","ស្រី","05-02-2014","បឋមសិក្សាល្វា","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ល្វា"],
+[11,"7375721136","ញ៉ា ចាន់រៈ","ស្រី","07-03-2014","បឋមសិក្សាស្រែសមុទ្រ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[12,"4463468971","ត្រឺស មករា","ស្រី","14-01-2014","បឋមសិក្សាស្រែសមុទ្រ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[13,"9887159052","ប្រិច មករា","ប្រុស","05-01-2013","បឋមសិក្សាស្រែសមុទ្រ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[14,"6924782570","វាត់ សាវីនា","ស្រី","20-03-2012","បឋមសិក្សាស្រែសមុទ្រ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[15,"3024762510","សាំង ម៉ៃអុីញ","ប្រុស","09-01-2015","បឋមសិក្សាស្រែសមុទ្រ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[16,"3036364285","អាន ឯក","ប្រុស","13-06-2013","បឋមសិក្សាស្រែសមុទ្រ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[17,"7698855424","ញ៉ាញ់ អមរា","ស្រី","04-01-2013","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[18,"8817708661","តោន ដាណែត","ស្រី","11-07-2015","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[19,"4893007898","ធិន ស្រីនីត","ស្រី","25-04-2013","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[20,"3239800285","ធឿន ចាន់ថា","ប្រុស","02-09-2012","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","រលំរុនថ្មី"],
+[21,"2863597796","ភាត់ រ៉ាឌី","ស្រី","09-06-2011","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[22,"2955520862","មី នីហ្សា","ស្រី","19-12-2013","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","មិនទាន់","","សៀមរាប","បន្ទាយស្រី","ឃុនរាម","ទួលគ្រួស"],
+[23,"3094556114","រតនៈ ភារុណ","ប្រុស","09-01-2013","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","បន្ទាយស្រី","ឃុនរាម","ទួលគ្រួស"],
+[24,"3957863315","ល័ក្ខ ស្រីម៉ុន","ស្រី","26-04-2014","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","រលំរុនថ្មី"],
+[25,"4181665540","លី រតនា","ប្រុស","28-11-2011","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[26,"6922540503","លឹម មករា","ប្រុស","11-01-2014","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[27,"5056357281","សាន ស្រីលីន","ស្រី","03-10-2013","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[28,"5954896590","សុខ គាវ","ស្រី","08-05-2013","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[29,"2623156049","សុិ សុវណ្ណារត្ន័","ស្រី","31-12-2012","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[30,"4732476373","សួត សុខនីន","ប្រុស","27-07-2013","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[31,"2464423128","ហៃ រស្មី","ស្រី","11-08-2015","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","រុនតាឯកតេជោសែន","រុនតាឯក","តានី"],
+[32,"9003012050","ឡា ថៃលីន","ស្រី","18-05-2014","វិទ្យាល័យ ស្រែណូយ","7","វិទ្យាល័យ ស្រែណូយ","7","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[33,"1679945595","គីម សុឃា","ស្រី","16-10-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[34,"4180296178","ឃន សុខខុន","ប្រុស","03-03-2011","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[35,"5480536348","ឃា មេរះ","ស្រី","25-11-2011","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","9","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","គោកវត្ដ"],
+[36,"7534155381","ឃួន ស្រីឃា","ស្រី","01-01-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","9","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","ពួក","ដូនកែវ","តាស្នេហ៍"],
+[37,"8372056494","ចាន់ ស្រីនេត","ស្រី","06-04-2013","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[38,"5401636971","ជៀន ស្រីទូច","ស្រី","27-09-2011","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[39,"3552192344","ដឿន ស្រីវីន","ស្រី","16-07-2011","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ព្រៃខ្នុល"],
+[40,"3792116076","ពៅ លីនយ៉ា","ស្រី","16-12-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","9","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[41,"4005480573","មឿន ហយ","ប្រុស","12-06-2010","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","បន្ទាយស្រី","ឃុនរាម","ឈូកស"],
+[42,"3510012822","យឿម សៀវហុង","ស្រី","03-03-2011","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[43,"5358533406","រុន ណារី","ស្រី","29-01-2013","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[44,"3803663627","លាង គីមហៀង","ស្រី","01-01-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","ស្វាយលើ","កន្ទួត","សែនជ័យ"],
+[45,"6922540503","លឹម ឆេង","ប្រុស","27-10-2010","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[46,"2865386828","សរ លីដា","ស្រី","13-10-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[47,"1383259146","សាំ ពាន","ប្រុស","01-01-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","9","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","បន្ទាយស្រី","ខ្នារសណ្ដាយ","ទួលក្រឡាញ់"],
+[48,"9788634410","សុកអុន រ៉ូហ្សា","ស្រី","28-04-2011","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","ស្វាយលើ","កន្ទួត","សែនជ័យ"],
+[49,"3831059896","សុឹម ស្រីសូម","ស្រី","20-09-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","9","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","គោកវត្ដ"],
+[50,"2888636674","សែន សុធារី","ស្រី","14-08-2010","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","9","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[51,"6581074887","ស្រួច ស្រីនេត","ស្រី","05-05-2011","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[52,"6281103045","ហៀន ស៊ីម៉ា","ស្រី","18-12-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[53,"7353111999","ហៃ សុគន្ធមេសា","ស្រី","21-04-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","8","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ព្រៃខ្នុល"],
+[54,"3609956334","ឡោះ ណាវី","ស្រី","16-04-2012","វិទ្យាល័យ ស្រែណូយ","8","វិទ្យាល័យ ស្រែណូយ","9","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[55,"1737721525","កុត អូលាង","ស្រី","17-02-2009","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ព្រៃខ្នុល"],
+[56,"9468696110","ង៉ែត តុលា","ប្រុស","15-10-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[57,"9090624088","ញ៉ន ស្រីតូច","ស្រី","11-06-2008","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[58,"1121726550","ដា មករា","ប្រុស","07-01-2008","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[59,"1121726550","ដា លីសា","ស្រី","04-04-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[60,"8360129199","ឌី ចាន់ដា","ស្រី","15-04-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[61,"8789693651","តាក់ ណារ៉ុង","ស្រី","20-02-2011","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[62,"1737172008","តាក់ រតនា","ប្រុស","25-03-2011","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","17-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ព្រៃខ្នុល"],
+[63,"8817708661","តោន វត្តី","ស្រី","12-08-2011","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[64,"4683719648","ផុន មករា","ប្រុស","07-01-2012","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[65,"8937036972","រិៈ សៅរឿង","ស្រី","03-05-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[66,"1334621101","លីម តុងលី","ស្រី","02-07-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ខ្នារផ្ទោល"],
+[67,"8414517000","សារឿន ផល្លា","ស្រី","03-09-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែពោធិ៍"],
+[68,"8565192332","សិន សុណារ៉ា","ប្រុស","27-02-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[69,"3993651837","សើរ ចំរ៉ុង","ប្រុស","03-07-2009","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[70,"3993651837","សើរ ណារី","ស្រី","02-08-2011","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[71,"5331880592","ស្គន់ ចាន់ណា","ប្រុស","19-06-2011","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","17-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[72,"9003012050","ឡា ចាន់សុី","ស្រី","28-11-2011","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[73,"2783087678","ឡាង សីហា","ស្រី","04-09-2008","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","9","មិនទាន់","","សៀមរាប","ជីក្រែង","ល្វែងឫស្សី","រំជៃច្រុះ"],
+[74,"3609956334","ឡោះ ចម្រើន","ប្រុស","14-10-2010","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[75,"3596731442","អិក មាលា","ស្រី","01-02-2012","វិទ្យាល័យ ស្រែណូយ","9","វិទ្យាល័យ ស្រែណូយ","10","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ព្រៃខ្នុល"],
+[76,"4598727631","ខុន ណាម","ប្រុស","31-08-2009","វិទ្យាល័យ ស្រែណូយ","10","វិទ្យាល័យ ស្រែណូយ","10","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ល្វា"],
+[77,"4893007898","ធិន ថាយ","ប្រុស","17-01-2011","វិទ្យាល័យ ស្រែណូយ","10","វិទ្យាល័យ ស្រែណូយ","11","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[78,"6931529612","ប៉ុន ពេជ្រ","ប្រុស","01-01-2009","វិទ្យាល័យ ស្រែណូយ","10","វិទ្យាល័យ ស្រែណូយ","10","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[79,"6931529612","ប៉ុន រស្មី","ស្រី","26-04-2010","វិទ្យាល័យ ស្រែណូយ","10","វិទ្យាល័យ ស្រែណូយ","11","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[80,"8273120889","ប៉ូ ចាន់សាវី","ស្រី","28-02-2011","វិទ្យាល័យ ស្រែណូយ","10","វិទ្យាល័យ ស្រែណូយ","11","បានបច្ចុប្បន្នភាព","17-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[81,"6239742924","មុិក ស្រីពៅ","ស្រី","04-02-2008","វិទ្យាល័យ ស្រែណូយ","10","វិទ្យាល័យ ស្រែណូយ","10","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[82,"5334187696","អឿន សំណាង","ស្រី","15-11-2009","វិទ្យាល័យ ស្រែណូយ","10","វិទ្យាល័យ ស្រែណូយ","10","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","រលំរុនថ្មី"],
+[83,"4750971003","ឃន ឆៃវ៉ាន","ស្រី","02-02-2008","វិទ្យាល័យ ស្រែណូយ","11","វិទ្យាល័យ ស្រែណូយ","11","មិនទាន់","","សៀមរាប","បន្ទាយស្រី","ឃុនរាម","ត្រពាំងថ្ម"],
+[84,"9918813278","ចយ ចាន់ទី","ស្រី","10-09-2009","វិទ្យាល័យ ស្រែណូយ","11","វិទ្យាល័យ ស្រែណូយ","12","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ខ្នារផ្ទោល"],
+[85,"7092063681","ឈាន ដាលីន","ស្រី","01-01-2009","វិទ្យាល័យ ស្រែណូយ","11","វិទ្យាល័យ ស្រែណូយ","12","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","ស្វាយលើ","កន្ទួត","សែនជ័យ"],
+[86,"2863597796","ភាត់ ជាតិ","ប្រុស","24-11-2008","វិទ្យាល័យ ស្រែណូយ","11","វិទ្យាល័យ ស្រែណូយ","12","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[87,"3609956334","ឡោះ វណ្ណៈ","ប្រុស","15-07-2009","វិទ្យាល័យ ស្រែណូយ","11","វិទ្យាល័យ ស្រែណូយ","11","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[88,"4598727631","ខុន ស្រស់","ស្រី","13-05-2008","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ល្វា"],
+[89,"1679945595","គីម សុខឃីម","ស្រី","06-10-2007","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[90,"4180296178","ឃន សុខលីន","ស្រី","02-02-2008","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[91,"9918813278","ចយ ដានី","ស្រី","19-12-2007","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ខ្នារផ្ទោល"],
+[92,"9090624088","ញ៉ន សៀវ","ស្រី","01-10-2005","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[93,"1122846699","តេះ សុថារ៉ារី","ស្រី","09-11-2008","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ព្រៃខ្នុល"],
+[94,"8273120889","ប៉ូ ប៉ៃ","ប្រុស","15-01-2006","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[95,"1371351078","ម៉ុន ណារី","ស្រី","05-03-2008","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[96,"2470384053","ស្រិក សូលិកា","ស្រី","15-01-2009","វិទ្យាល័យ ស្រែណូយ","12","វិទ្យាល័យ ស្រែណូយ","12","មិនទាន់","","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[97,"8621671629","យ៉ាន់ រំដួល","ស្រី","05-05-2015","បឋមសិក្សាព្រៃខ្នុរ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[98,"4648854830","អ៊ាន់ សុលីម","ស្រី","30-11-2013","បឋមសិក្សាព្រៃខ្នុរ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","រលំរុនថ្មី"],
+[99,"7500687272","ចំរើន ចាន់រុី","ស្រី","08-09-2012","បឋមសិក្សាអណ្តូងចាន់","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[100,"2877567899","ភិន ស្រីណែត","ស្រី","12-12-2014","បឋមសិក្សាអណ្តូងចាន់","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[101,"9978102309","រើន ប្រុសលក្ខ័","ប្រុស","11-01-2013","បឋមសិក្សាអណ្តូងចាន់","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[102,"9942834740","ស៊្រុន លីណា","ស្រី","21-12-2014","បឋមសិក្សាអណ្តូងចាន់","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","អូររំចេក"],
+[103,"8462422873","ហាន បញ្ញាពេជ្រ","ប្រុស","21-11-2012","បឋមសិក្សាអណ្តូងចាន់","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[104,"1337253756","ហេង រក្សា","ប្រុស","13-09-2012","បឋមសិក្សាអណ្តូងចាន់","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែសមុទ្រ"],
+[105,"5287408699","ទឺង សូនីតា","ស្រី","20-09-2014","ឋមសិក្សារលំរុនថ្មី","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","រលំរុនថ្មី"],
+[106,"8539800058","សឿន សាណែត","ស្រី","02-10-2015","ឋមសិក្សារលំរុនថ្មី","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","រលំរុនថ្មី"],
+[107,"4250973213","ប្រុស សីលា","ប្រុស","04-09-2012","បឋមសិក្សាត្រពាំងក្រសាំង","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","ស្វាយលើ","កន្ទួត","សែនជ័យ"],
+[108,"9323738432","ផន ស៊ីនួន","ស្រី","22-09-2013","បឋមសិក្សាត្រពាំងក្រសាំង","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","18-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[109,"1371351078","ម៉ុន វុទ្ធី","ប្រុស","15-04-2014","បឋមសិក្សាត្រពាំងក្រសាំង","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ត្រពាំងក្រសាំង"],
+[110,"8588350063","ចាន់ សួស្ដី","ស្រី","13-03-2014","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[111,"1561189214","ឆន ចាន់រ៉ុង","ស្រី","13-09-2010","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[112,"3892305460","ជ្រូក លីហ្សា","ស្រី","31-05-2014","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[113,"3994466483","ឈន វីរះ","ប្រុស","13-08-2009","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[114,"8817708661","តោន ចន្តារ៉ូ","ប្រុស","10-07-2013","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[115,"9531988979","ផាត ធារី","ស្រី","19-07-2015","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[116,"1478090931","ពេញ ដាលីស","ស្រី","15-07-2014","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[117,"6078590296","រុំ ដាលីន","ស្រី","16-08-2014","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[118,"8817708661","លី ពិសី","ស្រី","13-04-2014","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","ស្រែណូយ"],
+[119,"2888636674","សែន សុភារះ","ប្រុស","19-05-2013","បឋមស្រែណូយ","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","សៀមរាប","វ៉ារិន","ស្រែណូយ","វត្ដ"],
+[120,"2604181844","ដែន ស្រីដាវ","ស្រី","16-09-2014","បឋម ស្រែកណ្ដាល","6","វិទ្យាល័យ ស្រែណូយ","7","បានបច្ចុប្បន្នភាព","19-11-2026","ឧត្ដរមានជ័យ","ត្រពាំងប្រាសាទ","ត្រពាំងប្រាសាទ","ស្រែកណ្តាល"]
+];
+
+const DEFAULT_SHEET2_DATA = [
+[1,"4598727631","ខុន សុីណាត","ស្រី","21-03-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[2,"9036520825","គា សុខខុំ","ស្រី","04-09-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[3,"5480536348","ឃា សុឃាម","ប្រុស","12-01-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[4,"7500687272","ចំរើន ចាន់រុី","ស្រី","08-09-2012","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[5,"8369732873","ចាន់ លីលី","ស្រី","19-07-2011","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[6,"8588350063","ចាន់ សួស្ដី","ស្រី","13-03-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[7,"1561189214","ឆន ចាន់រ៉ុង","ស្រី","13-09-2010","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[8,"2725440789","ឆាយ ពូឈីត","ស្រី","26-03-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[9,"3892305460","ជ្រូក លីហ្សា","ស្រី","31-05-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[10,"3994466483","ឈន វីរះ","ប្រុស","13-08-2009","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[11,"3753202877","ញ៉យ អម្តរា","ស្រី","11-10-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[12,"7375721136","ញ៉ា ចាន់រៈ","ស្រី","07-03-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[13,"2604181844","ដែន ស្រីដាវ","ស្រី","16-09-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[14,"4262176761","ឌុង សុខហេង","ប្រុស","18-12-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[15,"2531081987","ណាត សុវណ្ណារ៉ា","ប្រុស","08-12-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[16,"8817708661","តោន ចន្តារ៉ូ","ប្រុស","10-07-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[17,"4463468971","ត្រឺស មករា","ស្រី","14-01-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[18,"3045863403","ថត ថាន់ណា","ប្រុស","04-04-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[19,"5287408699","ទឺង សូនីតា","ស្រី","20-09-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[20,"5175746803","ទូច ស្រីដាវ","ស្រី","30-08-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[21,"4411296175","ធឹន វ៉ា់ន់ធៀន","ប្រុស","21-05-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[22,"1278391269","ប៉ន ចាន់រ៉ា","ប្រុស","24-03-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[23,"9887159052","ប្រិច មករា","ប្រុស","05-01-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[24,"4250973213","ប្រុស សីលា","ប្រុស","04-09-2012","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[25,"9323738432","ផន ស៊ីនួន","ស្រី","22-09-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[26,"9531988979","ផាត ធារី","ស្រី","19-07-2015","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[27,"9041519313","ពាន់ កញ្ញា","ស្រី","08-09-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[28,"1478090931","ពេញ ដាលីស","ស្រី","15-07-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[29,"8565192332","ព្រំ ចិន្តា","ស្រី","10-03-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[30,"2877567899","ភិន ស្រីណែត","ស្រី","12-12-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[31,"1371351078","ម៉ុន វុទ្ធី","ប្រុស","15-04-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[32,"4959330979","ម៉ើយ អាលីហ្សា","ស្រី","12-01-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[33,"1437532342","ម៉ៅ សុម៉ាលី","ស្រី","06-01-2015","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[34,"8621671629","យ៉ាន់ រំដួល","ស្រី","05-05-2015","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[35,"6078590296","រុំ ដាលីន","ស្រី","16-08-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[36,"9978102309","រើន ប្រុសលក្ខ័","ប្រុស","11-01-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[37,"3957863315","ល័ក្ខ ស្រីម៉ុន","ស្រី","26-04-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[38,"8817708661","លី ពិសី","ស្រី","13-04-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[39,"6924782570","វាត់ សាវីនា","ស្រី","20-03-2012","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[40,"3024762510","សាំង ម៉ៃអុីញ","ប្រុស","09-01-2015","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[41,"3764910730","សីហា វិឆ័យ","ប្រុស","08-08-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[42,"5282181344","សុខ រតនះ","ប្រុស","07-09-2012","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[43,"2149768186","សុជាតិ ស៊ាងហៃ","ស្រី","27-05-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[44,"8539800058","សឿន សាណែត","ស្រី","02-10-2015","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[45,"2888636674","សែន សុភារះ","ប្រុស","19-05-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[46,"9942834740","ស៊្រុន លីណា","ស្រី","21-12-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[47,"8462422873","ហាន បញ្ញាពេជ្រ","ប្រុស","21-11-2012","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[48,"6281103045","ហៀន វណ្ណា","ប្រុស","28-11-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[49,"1337253756","ហេង រក្សា","ប្រុស","13-09-2012","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[50,"4648854830","អ៊ាន់ សុលីម","ស្រី","30-11-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[51,"3036364285","អាន ឯក","ប្រុស","13-06-2013","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[52,"5388784935","អឿន ថាន","ស្រី","05-02-2014","7","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[53,"3097437418","ខាន ផ្កាព្រឹក","ស្រី","03-02-2014","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[54,"8372056494","ចាន់ ស្រីនេត","ស្រី","06-04-2013","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[55,"3000932120","ណាក់ សុីណា","ស្រី","10-10-2012","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[56,"8817708661","តោន ដាណែត","ស្រី","11-07-2015","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[57,"4893007898","ធិន ស្រីនីត","ស្រី","25-04-2013","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[58,"2647736139","បុត្រ គឹមហួរ","ប្រុស","01-06-2012","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[59,"2863597796","ភាត់ រ៉ាឌី","ស្រី","09-06-2011","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[60,"3094556114","រតនៈ ភារុណ","ប្រុស","09-01-2013","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[61,"5954896590","សុខ គាវ","ស្រី","08-05-2013","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[62,"2623156049","សុិ សុវណ្ណារត្ន័","ស្រី","31-12-2012","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[63,"4732476373","សួត សុខនីន","ប្រុស","27-07-2013","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[64,"5862592816","សួន វិមានសុខសាន្ត","ស្រី","20-05-2014","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[65,"2464423128","ហៃ រស្មី","ស្រី","11-08-2015","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[66,"5904769426","ឡាន់ សុខាត់","ប្រុស","08-09-2013","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[67,"3326330505","ឡៅ ណាណេត","ស្រី","27-12-2013","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[68,"4465977451","អឿន សុខគាង","ប្រុស","22-08-2012","8","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[69,"8092801659","ការ សុភ័ត្រ្តា","ស្រី","09-08-2012","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[70,"5480536348","ឃា មេរះ","ស្រី","25-11-2011","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[71,"7534155381","ឃួន ស្រីខួច","ស្រី","01-01-2011","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[72,"7534155381","ឃួន ស្រីឃា","ស្រី","01-01-2012","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[73,"8708977882","ថាល់ សុស្រីពេជ្រ","ស្រី","11-02-2012","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[74,"3792116076","ពៅ លីនយ៉ា","ស្រី","16-12-2012","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[75,"1383259146","សាំ ពាន","ប្រុស","01-01-2012","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[76,"3831059896","សុឹម ស្រីសូម","ស្រី","20-09-2012","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[77,"2888636674","សែន សុធារី","ស្រី","14-08-2010","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[78,"3609956334","ឡោះ ណាវី","ស្រី","16-04-2012","9","គ្រប់លក្ខខណ្ឌ","20,000",""],
+[79,"9468696110","ង៉ែត តុលា","ប្រុស","15-10-2010","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[80,"2373156580","ជឿន សុម៉ារ៉ានី","ស្រី","06-06-2011","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[81,"1121726550","ដា លីសា","ស្រី","04-04-2010","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[82,"3000932120","ណាក់ សុវណ្ណា","ប្រុស","02-01-2009","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[83,"8621671629","ណុច រត្តនា","ស្រី","06-05-2010","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[84,"8789693651","តាក់ ណារ៉ុង","ស្រី","20-02-2011","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[85,"1737172008","តាក់ រតនា","ប្រុស","25-03-2011","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[86,"8817708661","តោន វត្តី","ស្រី","12-08-2011","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[87,"4683719648","ផុន មករា","ប្រុស","07-01-2012","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[88,"4226587183","លីម លីណា","ស្រី","24-07-2012","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[89,"8565192332","សិន សុណារ៉ា","ប្រុស","27-02-2010","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[90,"3993651837","សើរ ណារី","ស្រី","02-08-2011","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[91,"5331880592","ស្គន់ ចាន់ណា","ប្រុស","19-06-2011","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[92,"9003012050","ឡា ចាន់សុី","ស្រី","28-11-2011","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[93,"3609956334","ឡោះ ចម្រើន","ប្រុស","14-10-2010","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[94,"3596731442","អិក មាលា","ស្រី","01-02-2012","10","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[95,"4893007898","ធិន ថាយ","ប្រុស","17-01-2011","11","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[96,"6931529612","ប៉ុន រស្មី","ស្រី","26-04-2010","11","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[97,"8273120889","ប៉ូ ចាន់សាវី","ស្រី","28-02-2011","11","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[98,"2394247034","ម៉ក់ សុម៉ាវតី","ស្រី","19-02-2009","11","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[99,"9918813278","ចយ ចាន់ទី","ស្រី","10-09-2009","12","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[100,"7092063681","ឈាន ដាលីន","ស្រី","01-01-2009","12","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[101,"5485410221","ធឿន ស្រីលាប","ស្រី","04-02-2009","12","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[102,"2863597796","ភាត់ ជាតិ","ប្រុស","24-11-2008","12","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[103,"4142518252","ស៊ុន សារ៉ន","ស្រី","30-12-2010","12","គ្រប់លក្ខខណ្ឌ","30,000",""],
+[104,"1329130571","សៅ សុខាន់","ស្រី","04-02-2010","12","គ្រប់លក្ខខណ្ឌ","30,000",""]
+];
+
+const LS_KEY_S1 = 'srenoy_sheet1_data_v1';
+const LS_KEY_S2 = 'srenoy_sheet2_data_v1';
+const LS_KEY_META = 'srenoy_meta_v1';
+
+let SHEET1_DATA = loadStored(LS_KEY_S1, DEFAULT_SHEET1_DATA);
+let SHEET2_DATA = loadStored(LS_KEY_S2, DEFAULT_SHEET2_DATA);
+
+const KH_MONTHS = {
+    '01':'មករា','02':'កុម្ភៈ','03':'មីនា','04':'មេសា','05':'ឧសភា','06':'មិថុនា',
+    '07':'កក្កដា','08':'សីហា','09':'កញ្ញា','10':'តុលា','11':'វិច្ឆិកា','12':'ធ្នូ'
+};
+const toKhNum = s => String(s).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
+
+function loadStored(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+        }
+    } catch (e) {}
+    return fallback.map(r => [...r]);
+}
+
+function saveData() {
+    try {
+        localStorage.setItem(LS_KEY_S1, JSON.stringify(SHEET1_DATA));
+        localStorage.setItem(LS_KEY_S2, JSON.stringify(SHEET2_DATA));
+    } catch (e) {}
+}
+
+function saveMeta() {
+    try {
+        localStorage.setItem(LS_KEY_META, JSON.stringify({
+            meta1Date: document.getElementById('meta1Date').value,
+            meta1From: document.getElementById('meta1From').value,
+            meta1To: document.getElementById('meta1To').value,
+            meta2Month: document.getElementById('meta2Month').value
+        }));
+    } catch (e) {}
+}
+
+function loadMeta() {
+    try {
+        const m = JSON.parse(localStorage.getItem(LS_KEY_META));
+        if (!m) return;
+        if (m.meta1Date) document.getElementById('meta1Date').value = m.meta1Date;
+        if (m.meta1From) document.getElementById('meta1From').value = m.meta1From;
+        if (m.meta1To) document.getElementById('meta1To').value = m.meta1To;
+        if (m.meta2Month) document.getElementById('meta2Month').value = m.meta2Month;
+    } catch (e) {}
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function resetDefaultData(sheetNum) {
+    if (!confirm('តើអ្នកចង់ស្ដារទិន្នន័យតារាងទី ' + sheetNum + ' ត្រឡប់ទៅទិន្នន័យដើមវិញមែនទេ?')) return;
+    if (sheetNum === 1) {
+        SHEET1_DATA = DEFAULT_SHEET1_DATA.map(r => [...r]);
+        localStorage.removeItem(LS_KEY_S1);
+        renderSheet1();
+    } else {
+        SHEET2_DATA = DEFAULT_SHEET2_DATA.map(r => [...r]);
+        localStorage.removeItem(LS_KEY_S2);
+        renderSheet2();
+    }
+    showToast('បានស្ដារទិន្នន័យដើមរួចរាល់!');
+}
+
+function switchTab(id, btn) {
+    document.querySelectorAll('.sheet-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (btn) btn.classList.add('active');
+}
+
+function getFiltered1() {
+    const q = document.getElementById('search1').value.trim().toLowerCase();
+    const g = document.getElementById('gradeFilter1').value;
+    const st = document.getElementById('statusFilter1').value;
+    return SHEET1_DATA.filter(r => {
+        const matchQ = !q || r.join(' ').toLowerCase().includes(q);
+        const matchG = !g || String(r[8]) === g;
+        const matchS = !st || r[9] === st;
+        return matchQ && matchG && matchS;
+    });
+}
+
+function renderSheet1() {
+    document.getElementById('tabBtn1').textContent = `📋 ចុះឈ្មោះចូលរៀន (${toKhNum(SHEET1_DATA.length)})`;
+    const rows = getFiltered1();
+    const female = rows.filter(r => r[3] === 'ស្រី').length;
+    const updated = rows.filter(r => r[9] === 'បានបច្ចុប្បន្នភាព').length;
+    document.getElementById('stats1').innerHTML = `
+        <div class="stat-pill">សរុបបង្ហាញ៖ <strong>${rows.length}</strong> នាក់</div>
+        <div class="stat-pill">ស្រី៖ <strong>${female}</strong> នាក់ | ប្រុស៖ <strong>${rows.length - female}</strong> នាក់</div>
+        <div class="stat-pill">បានបច្ចុប្បន្នភាព៖ <strong>${updated}</strong> នាក់ | មិនទាន់៖ <strong>${rows.length - updated}</strong> នាក់</div>
+    `;
+
+    document.getElementById('tbody1').innerHTML = rows.map((r, i) => `
+        <tr>
+            <td class="text-center">${r[0]}</td>
+            <td class="text-center">${r[1]}</td>
+            <td><strong>${r[2]}</strong></td>
+            <td class="text-center">${r[3]}</td>
+            <td class="text-center">${r[4]}</td>
+            <td>${r[5]}</td>
+            <td class="text-center">${r[6]}</td>
+            <td>${r[7]}</td>
+            <td class="text-center">${r[8]}</td>
+            <td class="text-center"><span class="${r[9]==='បានបច្ចុប្បន្នភាព'?'badge-ok':'badge-wait'}">${r[9]}</span></td>
+            <td class="text-center">${r[10] || '-'}</td>
+            <td>${r[11]}</td>
+            <td>${r[12]}</td>
+            <td>${r[13]}</td>
+            <td>${r[14]}</td>
+            <td class="col-action text-center">
+                <button class="btn btn-primary btn-xs" onclick="openCertFromSheet1(${i})">📄 ចេញលិខិត</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function getFiltered2() {
+    const q = document.getElementById('search2').value.trim().toLowerCase();
+    const g = document.getElementById('gradeFilter2').value;
+    return SHEET2_DATA.filter(r => {
+        const matchQ = !q || r.join(' ').toLowerCase().includes(q);
+        const matchG = !g || String(r[5]) === g;
+        return matchQ && matchG;
+    });
+}
+
+function updateNote2(filteredIdx, val) {
+    const filtered = getFiltered2();
+    const target = filtered[filteredIdx];
+    if (target) {
+        target[8] = val;
+        saveData();
+    }
+}
+
+function renderSheet2() {
+    document.getElementById('tabBtn2').textContent = `💰 អនុវត្តលក្ខខណ្ឌ (${toKhNum(SHEET2_DATA.length)})`;
+    const rows = getFiltered2();
+    const female = rows.filter(r => r[3] === 'ស្រី').length;
+    const totalMoney = rows.reduce((sum, r) => sum + (parseInt(String(r[7]).replace(/,/g, ''), 10) || 0), 0);
+
+    document.getElementById('stats2').innerHTML = `
+        <div class="stat-pill">សរុបបង្ហាញ៖ <strong>${rows.length}</strong> នាក់</div>
+        <div class="stat-pill">ស្រី៖ <strong>${female}</strong> នាក់ | ប្រុស៖ <strong>${rows.length - female}</strong> នាក់</div>
+        <div class="stat-pill">ទឹកលុយសរុប៖ <strong>${totalMoney.toLocaleString('en-US')} ៛</strong></div>
+    `;
+
+    document.getElementById('tbody2').innerHTML = rows.map((r, i) => `
+        <tr>
+            <td class="text-center">${r[0]}</td>
+            <td class="text-center">${r[1]}</td>
+            <td><strong>${r[2]}</strong></td>
+            <td class="text-center">${r[3]}</td>
+            <td class="text-center">${r[4]}</td>
+            <td class="text-center">${r[5]}</td>
+            <td class="text-center"><span class="badge-ok">${r[6]}</span></td>
+            <td class="text-right">${r[7]}</td>
+            <td><input type="text" class="note-cell-input" value="${String(r[8] || '').replace(/"/g, '&quot;')}" oninput="updateNote2(${i}, this.value)" placeholder="..."></td>
+            <td class="col-action text-center">
+                <button class="btn btn-primary btn-xs" onclick="openCertFromSheet2(${i})">📄 ចេញលិខិត</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+/* =========================================================
+   មុខងារទាញចូល Excel (Import .xlsx / .xls / .csv) ទាំងពីរតារាង
+   ========================================================= */
+function readCellValue(ws, r, c, mode) {
+    const cell = ws[XLSX.utils.encode_cell({ r, c })];
+    if (!cell) return '';
+
+    if (mode === 'date') {
+        if (cell.t === 'n' && cell.v > 20000 && cell.v < 90000 && XLSX.SSF && XLSX.SSF.parse_date_code) {
+            const d = XLSX.SSF.parse_date_code(cell.v);
+            if (d) {
+                const dd = String(d.d).padStart(2, '0');
+                const mm = String(d.m).padStart(2, '0');
+                return `${dd}-${mm}-${d.y}`;
+            }
+        }
+        if (cell.v instanceof Date) {
+            const dd = String(cell.v.getDate()).padStart(2, '0');
+            const mm = String(cell.v.getMonth() + 1).padStart(2, '0');
+            return `${dd}-${mm}-${cell.v.getFullYear()}`;
+        }
+        return String(cell.w || cell.v || '').trim();
+    }
+
+    if (mode === 'card') {
+        if (cell.t === 'n') return String(Math.round(cell.v));
+        return String(cell.v ?? cell.w ?? '').trim();
+    }
+
+    if (mode === 'money') {
+        const num = typeof cell.v === 'number'
+            ? cell.v
+            : parseInt(String(cell.w || cell.v || '').replace(/[^\d]/g, ''), 10);
+        return isNaN(num) ? String(cell.w || cell.v || '').trim() : num.toLocaleString('en-US');
+    }
+
+    return String(cell.w ?? cell.v ?? '').trim();
+}
+
+function findHeaderRow(ws, maxRow, maxCol) {
+    for (let r = 0; r <= Math.min(maxRow, 12); r++) {
+        let rowTexts = [];
+        for (let c = 0; c <= Math.min(maxCol, 20); c++) {
+            const val = readCellValue(ws, r, c, 'text');
+            if (val) rowTexts.push(val);
+        }
+        const joined = rowTexts.join(' ');
+        if (joined.includes('លេខបណ្ណសមធម៌') || joined.includes('កោត្តនាម-នាម') || (joined.includes('ល.រ') && joined.includes('ភេទ'))) {
+            return r;
+        }
+    }
+    return -1;
+}
+
+function detectSheetType(ws) {
+    const ref = ws['!ref'];
+    if (!ref) return null;
+    const range = XLSX.utils.decode_range(ref);
+    const hr = findHeaderRow(ws, range.e.r, range.e.c);
+    if (hr < 0) return null;
+    let headers = [];
+    for (let c = 0; c <= range.e.c; c++) {
+        headers.push(readCellValue(ws, hr, c, 'text'));
+    }
+    const joined = headers.join('|');
+    if (joined.includes('ឈ្មោះសាលា') || joined.includes('បច្ចុប្បន្នភាព') || joined.includes('រាជធានី/ខេត្ត')) return 1;
+    if (joined.includes('ទឹកលុយ') || joined.includes('ស្ថានភាព')) return 2;
+    return headers.length >= 12 ? 1 : 2;
+}
+
+function parseWorksheetForTable(ws, targetTable) {
+    const ref = ws['!ref'];
+    if (!ref) return { rows: [], meta: {} };
+    const range = XLSX.utils.decode_range(ref);
+    let headerRow = findHeaderRow(ws, range.e.r, range.e.c);
+    if (headerRow < 0) headerRow = 0;
+
+    // រកឈ្មោះក្បាលជួរឈរ
+    const colMap = {};
+    for (let c = 0; c <= range.e.c; c++) {
+        const h = readCellValue(ws, headerRow, c, 'text').replace(/\s+/g, '');
+        if (h) colMap[h] = c;
+    }
+
+    const findCol = (keywords, fallbackIdx) => {
+        for (const [h, c] of Object.entries(colMap)) {
+            if (keywords.some(k => h.includes(k))) return c;
+        }
+        return fallbackIdx;
+    };
+
+    const meta = {};
+    // ទាញយក Metadata ពីជួរខាងលើក្បាលតារាង
+    for (let r = 0; r < headerRow; r++) {
+        for (let c = 0; c <= range.e.c; c++) {
+            const txt = readCellValue(ws, r, c, 'text');
+            if (targetTable === 1) {
+                if (txt.includes('គិតចាប់ពីថ្ងៃទី')) {
+                    meta.meta1Date = readCellValue(ws, r, c - 1, 'date') || meta.meta1Date;
+                    meta.meta1From = readCellValue(ws, r, c + 1, 'date');
+                }
+                if (txt.includes('ដល់ថ្ងៃទី')) {
+                    meta.meta1To = readCellValue(ws, r, c + 1, 'date');
+                }
+            } else {
+                if (txt.includes('ប្រចាំខែ')) {
+                    meta.meta2Month = txt;
+                }
+            }
+        }
+    }
+
+    const rows = [];
+    if (targetTable === 1) {
+        const cNo = findCol(['ល.រ'], 0);
+        const cCard = findCol(['បណ្ណសមធម៌'], 1);
+        const cName = findCol(['កោត្តនាម', 'ឈ្មោះសិស្ស'], 2);
+        const cGender = findCol(['ភេទ'], 3);
+        const cDob = findCol(['កំណើត'], 4);
+        const cOldSch = findCol(['សាលា(ចាស់)'], 5);
+        const cOldGr = findCol(['ថ្នាក់ទី(ចាស់)'], 6);
+        const cNewSch = findCol(['សាលា(ថ្មី)'], 7);
+        const cNewGr = findCol(['ថ្នាក់ទី(ថ្មី)'], 8);
+        const cStat = findCol(['បច្ចុប្បន្នភាព'], 9);
+        const cUpdDate = findCol(['ថ្ងៃខែ-បច្ចុប្បន្នភាព', 'ថ្ងៃខែ'], 10);
+        const cProv = findCol(['រាជធានី', 'ខេត្ត'], 11);
+        const cDist = findCol(['ក្រុង', 'ស្រុក'], 12);
+        const cComm = findCol(['ឃុំ', 'សង្កាត់'], 13);
+        const cVill = findCol(['ភូមិ'], 14);
+
+        for (let r = headerRow + 1; r <= range.e.r; r++) {
+            const name = readCellValue(ws, r, cName, 'text');
+            const card = readCellValue(ws, r, cCard, 'card');
+            if (!name && !card) continue;
+            const noRaw = readCellValue(ws, r, cNo, 'text');
+            rows.push([
+                parseInt(noRaw, 10) || (rows.length + 1),
+                card,
+                name,
+                readCellValue(ws, r, cGender, 'text'),
+                readCellValue(ws, r, cDob, 'date'),
+                readCellValue(ws, r, cOldSch, 'text'),
+                readCellValue(ws, r, cOldGr, 'text'),
+                readCellValue(ws, r, cNewSch, 'text'),
+                readCellValue(ws, r, cNewGr, 'text'),
+                readCellValue(ws, r, cStat, 'text'),
+                readCellValue(ws, r, cUpdDate, 'date'),
+                readCellValue(ws, r, cProv, 'text'),
+                readCellValue(ws, r, cDist, 'text'),
+                readCellValue(ws, r, cComm, 'text'),
+                readCellValue(ws, r, cVill, 'text')
+            ]);
+        }
+    } else {
+        const cNo = findCol(['ល.រ'], 0);
+        const cCard = findCol(['បណ្ណសមធម៌'], 1);
+        const cName = findCol(['កោត្តនាម', 'ឈ្មោះសិស្ស'], 2);
+        const cGender = findCol(['ភេទ'], 3);
+        const cDob = findCol(['កំណើត'], 4);
+        const cGrade = findCol(['ថ្នាក់ទី'], 5);
+        const cStat = findCol(['ស្ថានភាព'], 6);
+        const cMoney = findCol(['ទឹកលុយ'], 7);
+        const cNote = findCol(['កំណត់សម្គាល់'], 8);
+
+        for (let r = headerRow + 1; r <= range.e.r; r++) {
+            const name = readCellValue(ws, r, cName, 'text');
+            const card = readCellValue(ws, r, cCard, 'card');
+            if (!name && !card) continue;
+            const noRaw = readCellValue(ws, r, cNo, 'text');
+            rows.push([
+                parseInt(noRaw, 10) || (rows.length + 1),
+                card,
+                name,
+                readCellValue(ws, r, cGender, 'text'),
+                readCellValue(ws, r, cDob, 'date'),
+                readCellValue(ws, r, cGrade, 'text'),
+                readCellValue(ws, r, cStat, 'text'),
+                readCellValue(ws, r, cMoney, 'money'),
+                readCellValue(ws, r, cNote, 'text')
+            ]);
+        }
+    }
+    return { rows, meta };
+}
+
+function applyImportedData(targetTable, parsed, mode) {
+    if (!parsed.rows.length) return 0;
+    if (targetTable === 1) {
+        if (mode === 'append') {
+            const startNo = SHEET1_DATA.length;
+            parsed.rows.forEach((r, idx) => { r[0] = startNo + idx + 1; SHEET1_DATA.push(r); });
+        } else {
+            SHEET1_DATA = parsed.rows;
+        }
+        if (parsed.meta.meta1Date) document.getElementById('meta1Date').value = parsed.meta.meta1Date;
+        if (parsed.meta.meta1From) document.getElementById('meta1From').value = parsed.meta.meta1From;
+        if (parsed.meta.meta1To) document.getElementById('meta1To').value = parsed.meta.meta1To;
+        renderSheet1();
+    } else {
+        if (mode === 'append') {
+            const startNo = SHEET2_DATA.length;
+            parsed.rows.forEach((r, idx) => { r[0] = startNo + idx + 1; SHEET2_DATA.push(r); });
+        } else {
+            SHEET2_DATA = parsed.rows;
+        }
+        if (parsed.meta.meta2Month) document.getElementById('meta2Month').value = parsed.meta.meta2Month;
+        renderSheet2();
+    }
+    saveData();
+    saveMeta();
+    return parsed.rows.length;
+}
+
+function readWorkbookFile(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const wb = XLSX.read(data, { type: 'array', cellDates: false });
+                resolve(wb);
+            } catch (err) {
+                reject(err);
+            }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+    });
+}
+
+// ទាញចូល ១ ចុចតាមផ្ទាំងនីមួយៗ
+async function handleQuickImport(targetTable, event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!window.XLSX) {
+        alert('សូមភ្ជាប់អ៊ីនធឺណិតដើម្បីផ្ទុកកម្មវិធីអាន Excel (.xlsx)');
+        return;
+    }
+
+    try {
+        const wb = await readWorkbookFile(file);
+        // រក Sheet ដែលត្រូវនឹងតារាង ឬយក Sheet ទី ១
+        let chosenSheetName = wb.SheetNames[0];
+        for (const name of wb.SheetNames) {
+            if (detectSheetType(wb.Sheets[name]) === targetTable) {
+                chosenSheetName = name;
+                break;
+            }
+        }
+        const parsed = parseWorksheetForTable(wb.Sheets[chosenSheetName], targetTable);
+        if (parsed.rows.length === 0) {
+            alert('មិនអាចរកឃើញទិន្នន័យសិស្សក្នុង File Excel នេះទេ! សូមពិនិត្យទម្រង់តារាងម្ដងទៀត។');
+            return;
+        }
+        const count = applyImportedData(targetTable, parsed, 'replace');
+        showToast(`បានទាញចូលតារាងទី ${targetTable} ចំនួន ${count} នាក់ដោយជោគជ័យ!`);
+    } catch (err) {
+        console.error(err);
+        alert('មានបញ្ហាក្នុងការអាន File Excel៖ ' + err.message);
+    }
+}
+
+// Modal ទាញចូលទាំង ២ តារាង
+function openImportModal() {
+    document.getElementById('modalFile1').value = '';
+    document.getElementById('modalFile2').value = '';
+    document.getElementById('importModal').classList.add('open');
+}
+
+function closeImportModal() {
+    document.getElementById('importModal').classList.remove('open');
+}
+
+async function processModalImport() {
+    if (!window.XLSX) {
+        alert('សូមភ្ជាប់អ៊ីនធឺណិតដើម្បីផ្ទុកកម្មវិធីអាន Excel');
+        return;
+    }
+
+    const file1 = document.getElementById('modalFile1').files[0];
+    const file2 = document.getElementById('modalFile2').files[0];
+    if (!file1 && !file2) {
+        alert('សូមជ្រើសរើស File Excel យ៉ាងតិច ១ ជាមុនសិន!');
+        return;
+    }
+
+    const mode = document.querySelector('input[name="importMode"]:checked').value;
+    let msgParts = [];
+
+    try {
+        if (file1) {
+            const wb1 = await readWorkbookFile(file1);
+            // ប្រសិនបើមានតែ File ១ ប៉ុន្តែមាន ២ Sheets
+            if (!file2 && wb1.SheetNames.length >= 2) {
+                wb1.SheetNames.forEach((sName, idx) => {
+                    const ws = wb1.Sheets[sName];
+                    const detected = detectSheetType(ws) || (idx === 0 ? 1 : 2);
+                    const parsed = parseWorksheetForTable(ws, detected);
+                    if (parsed.rows.length > 0) {
+                        const c = applyImportedData(detected, parsed, mode);
+                        msgParts.push(`តារាងទី ${detected}: ${c} នាក់`);
+                    }
+                });
+            } else {
+                const ws = wb1.Sheets[wb1.SheetNames[0]];
+                const parsed = parseWorksheetForTable(ws, 1);
+                const c = applyImportedData(1, parsed, mode);
+                msgParts.push(`តារាងទី ១: ${c} នាក់`);
+            }
+        }
+
+        if (file2) {
+            const wb2 = await readWorkbookFile(file2);
+            let sName = wb2.SheetNames[0];
+            for (const n of wb2.SheetNames) {
+                if (detectSheetType(wb2.Sheets[n]) === 2) { sName = n; break; }
+            }
+            const parsed = parseWorksheetForTable(wb2.Sheets[sName], 2);
+            const c = applyImportedData(2, parsed, mode);
+            msgParts.push(`តារាងទី ២: ${c} នាក់`);
+        }
+
+        closeImportModal();
+        if (msgParts.length > 0) {
+            showToast('✅ ទាញចូលជោគជ័យ (' + msgParts.join(' | ') + ')');
+        } else {
+            alert('មិនមានទិន្នន័យត្រូវបានទាញចូលទេ សូមពិនិត្យ File ម្ដងទៀត។');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('មានបញ្ហាក្នុងការទាញចូល Excel៖ ' + err.message);
+    }
+}
+
+/* =========================================================
+   មុខងារបង្កើត Excel តាមគម្រូដើម (Export)
+   ========================================================= */
+const THIN_BORDER = {
+    top: { style: "thin", color: { rgb: "000000" } },
+    bottom: { style: "thin", color: { rgb: "000000" } },
+    left: { style: "thin", color: { rgb: "000000" } },
+    right: { style: "thin", color: { rgb: "000000" } }
+};
+
+function buildSheet1Template(rows) {
+    const ws = {};
+    const dateNow = document.getElementById('meta1Date').value.trim() || '19-11-2026';
+    const dateFrom = document.getElementById('meta1From').value.trim() || '01-12-2024';
+    const dateTo = document.getElementById('meta1To').value.trim() || '12/24/2024';
+
+    const titleStyle = {
+        font: { name: "Khmer OS Muol Light", sz: 12, color: { rgb: "000000" } },
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+    const metaStyle = {
+        font: { name: "Khmer OS Siemreap", sz: 10, bold: true, color: { rgb: "000000" } },
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+    const headerStyle = {
+        font: { name: "Khmer OS Siemreap", sz: 10, bold: true, color: { rgb: "000000" } },
+        fill: { patternType: "solid", fgColor: { rgb: "C5E0B4" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: THIN_BORDER
+    };
+
+    ws[XLSX.utils.encode_cell({ r: 1, c: 0 })] = {
+        v: "បញ្ជីឈ្មោះសិស្សចុះឈ្មោះចូលរៀននៅវិទ្យាល័យ ស្រែណូយ",
+        t: "s",
+        s: titleStyle
+    };
+
+    [[10, dateNow], [11, "គិតចាប់ពីថ្ងៃទី៖"], [12, dateFrom], [13, "ដល់ថ្ងៃទី៖"], [14, dateTo]].forEach(([c, val]) => {
+        ws[XLSX.utils.encode_cell({ r: 2, c })] = { v: val, t: "s", s: metaStyle };
+    });
+
+    const headers = [
+        "ល.រ", "លេខបណ្ណសមធម៌", "កោត្តនាម-នាម", "ភេទ", "ថ្ងៃ-កំណើត",
+        "ឈ្មោះសាលា (ចាស់)", "ថ្នាក់ទី (ចាស់)", "ឈ្មោះសាលា (ថ្មី)", "ថ្នាក់ទី (ថ្មី)",
+        "បច្ចុប្បន្នភាព", "ថ្ងៃខែ-បច្ចុប្បន្នភាព", "រាជធានី/ខេត្ត", "ក្រុង/ស្រុក/ខណ្ឌ", "ឃុំ/សង្កាត់", "ភូមិ"
+    ];
+    headers.forEach((h, c) => {
+        ws[XLSX.utils.encode_cell({ r: 3, c })] = { v: h, t: "s", s: headerStyle };
+    });
+
+    const centerCols = new Set([0, 1, 3, 4, 6, 8, 9, 10]);
+    const textFmtCols = new Set([0, 1, 6, 8]);
+    rows.forEach((row, idx) => {
+        const r = 4 + idx;
+        row.forEach((val, c) => {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            const cellStyle = {
+                font: { name: "Khmer OS Siemreap", sz: 10, color: { rgb: "000000" } },
+                alignment: { horizontal: centerCols.has(c) ? "center" : "left", vertical: "center" },
+                border: THIN_BORDER
+            };
+            const cell = { v: String(val ?? ""), t: "s", s: cellStyle };
+            if (textFmtCols.has(c)) cell.z = "@";
+            ws[addr] = cell;
+        });
+    });
+
+    ws["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 3 + rows.length, c: 14 } });
+    ws["!merges"] = [{ s: { r: 1, c: 0 }, e: { r: 1, c: 14 } }];
+    ws["!cols"] = [
+        { wch: 6 }, { wch: 15 }, { wch: 20 }, { wch: 8 }, { wch: 13 },
+        { wch: 24 }, { wch: 12 }, { wch: 22 }, { wch: 12 },
+        { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 15 }, { wch: 16 }
+    ];
+    ws["!rows"] = [{ hpt: 15 }, { hpt: 28 }, { hpt: 22 }, { hpt: 28 }];
+    return ws;
+}
+
+function buildSheet2Template(rows) {
+    const ws = {};
+    const monthTitle = document.getElementById('meta2Month').value.trim() || 'ប្រចាំខែ 11-2026';
+
+    const titleStyle = {
+        font: { name: "Khmer OS Muol Light", sz: 12, color: { rgb: "000000" } },
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+    const subTitleStyle = {
+        font: { name: "Khmer OS Siemreap", sz: 11, bold: true, color: { rgb: "000000" } },
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+    const headerStyle = {
+        font: { name: "Khmer OS Siemreap", sz: 10, bold: true, color: { rgb: "000000" } },
+        fill: { patternType: "solid", fgColor: { rgb: "A9D18E" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: THIN_BORDER
+    };
+
+    ws[XLSX.utils.encode_cell({ r: 1, c: 0 })] = {
+        v: "ទិន្នន័យអនុវត្តលក្ខខណ្ឌនៅវិទ្យាល័យ ស្រែណូយ",
+        t: "s",
+        s: titleStyle
+    };
+
+    ws[XLSX.utils.encode_cell({ r: 2, c: 0 })] = {
+        v: monthTitle,
+        t: "s",
+        s: subTitleStyle
+    };
+
+    const headers = ["ល.រ", "លេខបណ្ណសមធម៌", "កោត្តនាម-នាម", "ភេទ", "ថ្ងៃ-កំណើត", "ថ្នាក់ទី", "ស្ថានភាព", "ទឹកលុយ", "កំណត់សម្គាល់"];
+    headers.forEach((h, c) => {
+        const cell = { v: h, t: "s", s: headerStyle };
+        if (c === 7) cell.z = "#,##0";
+        ws[XLSX.utils.encode_cell({ r: 3, c })] = cell;
+    });
+
+    rows.forEach((row, idx) => {
+        const r = 4 + idx;
+        row.forEach((val, c) => {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            let horiz = "left";
+            if ([0, 1, 3, 4, 5, 6].includes(c)) horiz = "center";
+            if (c === 7) horiz = "right";
+
+            const cellStyle = {
+                font: { name: "Khmer OS Siemreap", sz: 10, color: { rgb: "000000" } },
+                alignment: { horizontal: horiz, vertical: "center" },
+                border: THIN_BORDER
+            };
+
+            if (c === 7) {
+                const numVal = parseInt(String(val).replace(/,/g, ''), 10) || 0;
+                ws[addr] = { v: numVal, t: "n", z: "#,##0", s: cellStyle };
+            } else {
+                const cell = { v: String(val ?? ""), t: "s", s: cellStyle };
+                if ([0, 1, 5].includes(c)) cell.z = "@";
+                ws[addr] = cell;
+            }
+        });
+    });
+
+    ws["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 3 + rows.length, c: 8 } });
+    ws["!merges"] = [
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } }
+    ];
+    ws["!cols"] = [
+        { wch: 7 }, { wch: 16 }, { wch: 22 }, { wch: 8 }, { wch: 13 },
+        { wch: 10 }, { wch: 18 }, { wch: 13 }, { wch: 18 }
+    ];
+    ws["!rows"] = [{ hpt: 15 }, { hpt: 28 }, { hpt: 22 }, { hpt: 26 }];
+    return ws;
+}
+
+function exportTemplateExcel(sheetNum) {
+    if (!window.XLSX) {
+        alert('សូមភ្ជាប់អ៊ីនធឺណិតដើម្បីផ្ទុកកម្មវិធីបង្កើត Excel (.xlsx)');
+        return;
+    }
+    const wb = XLSX.utils.book_new();
+    if (sheetNum === 1) {
+        XLSX.utils.book_append_sheet(wb, buildSheet1Template(getFiltered1()), "ចុះឈ្មោះចូលរៀន");
+        const d = document.getElementById('meta1Date').value.trim() || '19-11-2026';
+        XLSX.writeFile(wb, `17140306902-annual_reg-${d}.xlsx`);
+    } else {
+        XLSX.utils.book_append_sheet(wb, buildSheet2Template(getFiltered2()), "Sheet1");
+        XLSX.writeFile(wb, `ទិន្នន័យអនុវត្តលក្ខខណ្ឌ_វិទ្យាល័យស្រែណូយ.xlsx`);
+    }
+}
+
+function exportBothSheetsExcel() {
+    if (!window.XLSX) {
+        alert('សូមភ្ជាប់អ៊ីនធឺណិតដើម្បីផ្ទុកកម្មវិធីបង្កើត Excel (.xlsx)');
+        return;
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, buildSheet1Template(getFiltered1()), "ចុះឈ្មោះចូលរៀន");
+    XLSX.utils.book_append_sheet(wb, buildSheet2Template(getFiltered2()), "អនុវត្តលក្ខខណ្ឌ");
+    XLSX.writeFile(wb, `ទិន្នន័យសិស្ស_វិទ្យាល័យស្រែណូយ.xlsx`);
+}
+
+/* =========================================================
+   លិខិតបញ្ជាក់ការចុះឈ្មោះចូលរៀន
+   ========================================================= */
+function fillCertificate(card, name, gender, dob, grade, school, province, district, commune, village) {
+    const parts = (dob || '').split(/[-/]/);
+    document.getElementById('c_name').value = name || '';
+    document.getElementById('c_gender').value = gender || '';
+    document.getElementById('c_day').value = parts[0] ? toKhNum(parts[0]) : '';
+    document.getElementById('c_month').value = KH_MONTHS[parts[1]] || parts[1] || '';
+    document.getElementById('c_year').value = parts[2] ? toKhNum(parts[2]) : '';
+    document.getElementById('c_pobV').value = village || '';
+    document.getElementById('c_pobC').value = commune || '';
+    document.getElementById('c_pobD').value = district || '';
+    document.getElementById('c_pobP').value = province || '';
+    document.getElementById('c_curV').value = village || '';
+    document.getElementById('c_curC').value = commune || '';
+    document.getElementById('c_curD').value = district || '';
+    document.getElementById('c_curP').value = province || '';
+    document.getElementById('c_grade').value = grade ? toKhNum(grade) : '';
+    document.getElementById('c_school').value = school || 'វិទ្យាល័យ ស្រែណូយ';
+    document.getElementById('c_card').value = card || '';
+
+    switchTab('tab3', document.getElementById('tabBtn3'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openCertFromSheet1(filteredIdx) {
+    const r = getFiltered1()[filteredIdx];
+    if (!r) return;
+    fillCertificate(r[1], r[2], r[3], r[4], r[8], r[7], r[11], r[12], r[13], r[14]);
+}
+
+function openCertFromSheet2(filteredIdx) {
+    const r = getFiltered2()[filteredIdx];
+    if (!r) return;
+    const match = SHEET1_DATA.find(x => x[1] === r[1] && x[2] === r[2]) || SHEET1_DATA.find(x => x[1] === r[1]);
+    fillCertificate(
+        r[1], r[2], r[3], r[4], r[5], 'វិទ្យាល័យ ស្រែណូយ',
+        match ? match[11] : '', match ? match[12] : '', match ? match[13] : '', match ? match[14] : ''
+    );
+}
+
+function handlePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+        document.getElementById('photoPreview').src = ev.target.result;
+        document.getElementById('photoBox').classList.add('has-photo');
+    };
+    reader.readAsDataURL(file);
+}
+
+async function captureCert() {
+    const page = document.getElementById('certificate-page');
+    page.querySelectorAll('.field-wrap').forEach(w => {
+        const inp = w.querySelector('.fill-input');
+        const disp = w.querySelector('.fill-display');
+        if (inp && disp) disp.textContent = inp.value ? inp.value : '\u00A0';
+    });
+    page.classList.add('export-mode');
+    await document.fonts.ready;
+    try {
+        return await html2canvas(page, { scale: 2.2, useCORS: true, backgroundColor: '#ffffff' });
+    } finally {
+        page.classList.remove('export-mode');
+    }
+}
+
+async function exportCertJPG() {
+    const canvas = await captureCert();
+    const name = document.getElementById('c_name').value.trim() || 'សិស្ស';
+    const a = document.createElement('a');
+    a.download = `លិខិតបញ្ជាក់_${name}.jpg`;
+    a.href = canvas.toDataURL('image/jpeg', 0.95);
+    a.click();
+}
+
+async function exportCertPDF() {
+    const canvas = await captureCert();
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+    const name = document.getElementById('c_name').value.trim() || 'សិស្ស';
+    pdf.save(`លិខិតបញ្ជាក់_${name}.pdf`);
+}
+
+loadMeta();
+renderSheet1();
+renderSheet2();
+</script>
+</body>
+</html>

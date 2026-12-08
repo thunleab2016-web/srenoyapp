@@ -1,0 +1,11 @@
+{
+  "name": "ប្រព័ន្ធគ្រប់គ្រងវត្តមាន សុំច្បាប់ និងបេសកកម្ម v6 - វិទ្យាល័យ ស្រែណូយ",
+  "description": "ប្រព័ន្ធគ្រប់គ្រងវត្តមាន ម៉ោងធ្វើការ ពាក្យសុំច្បាប់ បេសកកម្ម គ្រូបន្ទុកថ្នាក់ អធិការកិច្ច និងរដ្ឋបាលសាលា កំណែអាប់ដែត v6 វិទ្យាល័យ ស្រែណូយ",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>បញ្ជីសារពើភណ្ឌទ្រព្យសម្បត្តិរដ្ឋ - សាលារៀន</title>
+    
+    <!-- Google Fonts for Official Khmer Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Typography Classes */
+        .font-moul { font-family: 'Moul', serif; }
+        .font-body { font-family: 'Battambang', 'Siemreap', sans-serif; }
+
+        body {
+            font-family: 'Battambang', 'Siemreap', sans-serif;
+            background-color: #e5e7eb;
+            color: #000000;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* A4 Paper Sheets */
+        .sheet-wrapper {
+            display: none;
+            justify-content: center;
+            padding: 24px 12px 60px 12px;
+            overflow-x: auto;
+        }
+        .sheet-wrapper.active {
+            display: flex;
+        }
+
+        .paper {
+            background: #ffffff;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            box-sizing: border-box;
+            position: relative;
+            color: #000;
+            flex-shrink: 0;
+        }
+
+        .paper-portrait {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 15mm 15mm 15mm;
+        }
+
+        .paper-landscape {
+            width: 297mm;
+            min-height: 210mm;
+            padding: 12mm 12mm 12mm 12mm;
+        }
+
+        /* Official Document Tables */
+        table.official-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        table.official-table th,
+        table.official-table td {
+            border: 1px solid #000000;
+            padding: 4px 5px;
+            vertical-align: middle;
+        }
+        table.official-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* Editable Inputs inside Documents */
+        .doc-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px dotted #4b5563;
+            font-family: inherit;
+            font-size: inherit;
+            color: #000;
+            padding: 1px 4px;
+            outline: none;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .doc-input:hover, .doc-input:focus {
+            background-color: #fef9c3;
+            border-bottom-color: #2563eb;
+        }
+
+        .cell-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: inherit;
+            color: #000;
+            padding: 2px;
+            outline: none;
+            resize: none;
+        }
+        .cell-input:hover, .cell-input:focus {
+            background-color: #fef9c3;
+        }
+
+        /* Custom Official Checkbox */
+        .doc-checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .doc-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border: 1.5px solid #000;
+            background: #fff;
+            display: inline-grid;
+            place-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .doc-checkbox::before {
+            content: "✓";
+            font-size: 12px;
+            font-weight: bold;
+            color: #000;
+            transform: scale(0);
+            transition: 0.1s transform ease-in-out;
+            line-height: 1;
+        }
+        .doc-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        /* Cover Page Decorative Double Border */
+        .cover-outer-border {
+            border: 4px double #000;
+            padding: 6px;
+            height: 100%;
+            min-height: 265mm;
+            display: flex;
+            flex-direction: column;
+        }
+        .cover-inner-border {
+            border: 1px solid #000;
+            padding: 24px 28px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Tab Scrollbar Styling */
+        .tabs-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+        .tabs-scroll::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 3px;
+        }
+
+        /* Delete row button */
+        .row-del-btn {
+            opacity: 0.35;
+            transition: opacity 0.15s;
+        }
+        tr:hover .row-del-btn, tbody:hover .row-del-btn {
+            opacity: 1;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .sheet-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            .paper {
+                box-shadow: none !important;
+                margin: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .paper:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            body.print-all .sheet-wrapper {
+                display: block !important;
+            }
+            .doc-input, .cell-input {
+                background: transparent !important;
+            }
+            .doc-input::placeholder, .cell-input::placeholder {
+                color: transparent !important;
+            }
+            .print-hide-col {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-body">
+
+    <!-- Top Sticky Toolbar (Hidden on Print) -->
+    <header class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+        <!-- Main Controls Bar -->
+        <div class="max-w-full mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-moul text-sm shadow">
+                    បស
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold leading-tight">បញ្ជីសារពើភណ្ឌទ្រព្យសម្បត្តិរដ្ឋ (សាលារៀន)</h1>
+                    <p class="text-[11px] text-slate-300 flex items-center gap-2">
+                        <span>ក្រសួងអប់រំ យុវជន និងកីឡា</span>
+                        <span id="save-status" class="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+                            • រួចរាល់
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <button id="btn-add-row" onclick="addRowToCurrentSheet()" class="hidden items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-medium transition shadow-sm">
+                    <span>＋</span> បន្ថែមជួរ
+                </button>
+                <button onclick="saveAllData(true)" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium transition shadow-sm">
+                    <span>💾</span> រក្សាទុកទិន្នន័យ
+                </button>
+                <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-medium transition shadow-sm">
+                    <span>🗑️</span> លុបទិន្នន័យ
+                </button>
+                <div class="h-5 w-px bg-slate-700 hidden sm:block"></div>
+                <button onclick="printCurrentSheet()" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-medium transition shadow-sm">
+                    <span>🖨️</span> បោះពុម្ពសន្លឹកនេះ
+                </button>
+                <button onclick="printAllSheets()" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg font-medium transition shadow-sm border border-slate-600">
+                    <span>📚</span> បោះពុម្ពទាំងអស់
+                </button>
+            </div>
+        </div>
+
+        <!-- Sheet Tabs Bar -->
+        <nav class="bg-slate-800 border-t border-slate-700 px-3 pt-1.5 flex items-center gap-1 overflow-x-auto tabs-scroll" id="sheet-tabs">
+            <!-- Tabs rendered by JS -->
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 1: 1-គម្របមុខ (Cover Page - A4 Portrait)                        -->
+    <!-- ===================================================================== -->
+    <section id="sheet-1" class="sheet-wrapper active" data-orientation="portrait">
+        <div class="paper paper-portrait">
+            <div class="cover-outer-border">
+                <div class="cover-inner-border">
+                    <!-- Top Header -->
+                    <div>
+                        <div class="text-center mb-6">
+                            <div class="font-moul text-lg tracking-wide">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                            <div class="font-moul text-base mt-1.5">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                            <!-- Decorative Khmer Divider -->
+                            <div class="flex justify-center items-center mt-2">
+                                <svg width="160" height="18" viewBox="0 0 160 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5 9H55M105 9H155" stroke="#000" stroke-width="1.2"/>
+                                    <path d="M80 2L87 9L80 16L73 9L80 2Z" stroke="#000" stroke-width="1.2" fill="#fff"/>
+                                    <circle cx="80" cy="9" r="2.2" fill="#000"/>
+                                    <circle cx="64" cy="9" r="2" fill="#000"/>
+                                    <circle cx="96" cy="9" r="2" fill="#000"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Top Left School Hierarchy -->
+                        <div class="text-left space-y-2.5 text-sm mt-8">
+                            <div class="flex items-baseline gap-1">
+                                <span class="font-bold whitespace-nowrap">មន្ទីរអប់រំ យុវជន និងកីឡាខេត្ត</span>
+                                <input type="text" data-key="s1_province" class="doc-input w-64" placeholder="................................................">
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span class="font-bold whitespace-nowrap">ការិយាល័យអប់រំ យុវជន និងកីឡា</span>
+                                <input type="text" data-key="s1_district" class="doc-input w-60" placeholder="................................................">
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span class="font-bold whitespace-nowrap">សាលា</span>
+                                <input type="text" data-key="s1_school" class="doc-input w-80" placeholder="................................................................">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Center Main Title -->
+                    <div class="text-center my-16">
+                        <div class="font-moul text-2xl sm:text-[26px] leading-relaxed tracking-wide">
+                            បញ្ជីសារពើភណ្ឌទ្រព្យសម្បត្តិរដ្ឋ
+                        </div>
+                        <div class="mt-8 flex justify-center items-baseline gap-2 text-xl font-moul">
+                            <span>ឆ្នាំ</span>
+                            <input type="text" data-key="s1_year" value="២០២៦" class="doc-input font-moul text-xl text-center w-32">
+                        </div>
+                    </div>
+
+                    <!-- Bottom Ornament & Info -->
+                    <div class="text-center pb-4">
+                        <div class="flex justify-center items-center mb-6">
+                            <svg width="240" height="24" viewBox="0 0 240 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M10 12H90M150 12H230" stroke="#000" stroke-width="1.2"/>
+                                <path d="M25 16H85M155 16H215" stroke="#000" stroke-width="0.7"/>
+                                <path d="M120 3L130 12L120 21L110 12L120 3Z" stroke="#000" stroke-width="1.3"/>
+                                <path d="M100 12L106 7L112 12L106 17L100 12Z" stroke="#000" stroke-width="1"/>
+                                <path d="M128 12L134 7L140 12L134 17L128 12Z" stroke="#000" stroke-width="1"/>
+                                <circle cx="120" cy="12" r="2.5" fill="#000"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm font-bold flex justify-center items-baseline gap-2">
+                            <span>រៀបចំដោយ៖</span>
+                            <input type="text" data-key="s1_footer_school" class="doc-input w-72 text-center" placeholder="ឈ្មោះសាលា / អង្គភាពប្រើប្រាស់">
+                        </div>
+                        <div class="text-xs mt-2 flex justify-center items-baseline gap-1">
+                            <span>ឆ្នាំសិក្សា / ឆ្នាំប្រតិទិន៖</span>
+                            <input type="text" data-key="s1_footer_year" value="២០២៦" class="doc-input w-24 text-center">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 2: 2-បញ្ជីឈ្មោះអង្គភាព (A4 Portrait)                             -->
+    <!-- ===================================================================== -->
+    <section id="sheet-2" class="sheet-wrapper" data-orientation="portrait">
+        <div class="paper paper-portrait">
+            <div class="text-center mb-4">
+                <div class="font-moul text-base">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="font-moul text-sm mt-1">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+            </div>
+
+            <div class="text-left space-y-1.5 text-xs mb-5">
+                <div class="flex items-baseline gap-1">
+                    <span class="font-bold whitespace-nowrap">មន្ទីរអប់រំ យុវជន និងកីឡាខេត្ត</span>
+                    <input type="text" data-key="s2_province" class="doc-input w-56" placeholder="....................................">
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="font-bold whitespace-nowrap">ការិយាល័យអប់រំ យុវជន និងកីឡា</span>
+                    <input type="text" data-key="s2_district" class="doc-input w-52" placeholder="....................................">
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="font-bold whitespace-nowrap">សាលា</span>
+                    <input type="text" data-key="s2_school" class="doc-input w-64" placeholder="................................................">
+                </div>
+            </div>
+
+            <h2 class="text-center font-moul text-sm mb-4 leading-relaxed">
+                បញ្ជីឈ្មោះអង្គភាពប្រើប្រាស់ និងការិយាល័យ ឬផ្នែកចំណុះរបស់អង្គភាពប្រើប្រាស់
+            </h2>
+
+            <table class="official-table" id="table-sheet-2">
+                <thead>
+                    <tr>
+                        <th colspan="3">អង្គភាពប្រើប្រាស់</th>
+                        <th colspan="2">ការិយាល័យ ឬផ្នែក</th>
+                        <th rowspan="2" class="w-8 print-hide-col no-print">លុប</th>
+                    </tr>
+                    <tr>
+                        <th class="w-16">លេខ (៣)</th>
+                        <th>ឈ្មោះការិយាល័យប្រើប្រាស់ (៤)</th>
+                        <th class="w-20">ប្រភេទ (៥)</th>
+                        <th class="w-16">ល.រ (៦)</th>
+                        <th>ឈ្មោះ (៧)</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-sheet-2">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 3: 4-តារាងដី និងអគារ (A4 Landscape)                            -->
+    <!-- ===================================================================== -->
+    <section id="sheet-3" class="sheet-wrapper" data-orientation="landscape">
+        <div class="paper paper-landscape">
+            <h2 class="text-center font-moul text-base mb-3">តារាង ដី និងអគារ</h2>
+
+            <!-- Standard Landscape Header -->
+            <div class="text-xs space-y-1.5 mb-3">
+                <div class="flex justify-between items-baseline flex-wrap gap-2">
+                    <div>
+                        <span class="font-bold">អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ ៖</span> ក្រសួងអប់រំ យុវជន និងកីឡា
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold">សន្លឹកលេខ(១)៖</span>
+                        <input type="text" data-key="s3_page1" class="doc-input w-12 text-center">
+                        <span>/ (២)៖</span>
+                        <input type="text" data-key="s3_page2" class="doc-input w-12 text-center">
+                    </div>
+                </div>
+                <div class="flex items-baseline flex-wrap gap-x-6 gap-y-1">
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold">អង្គភាពប្រើប្រាស់ ៖</span>
+                        <span>មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត</span>
+                        <input type="text" data-key="s3_province" class="doc-input w-48">
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold">ប្រភេទ (៤)៖</span>
+                        <input type="text" data-key="s3_type" value="រប" class="doc-input w-16 text-center">
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="font-bold">ការិយាល័យប្រើប្រាស់ ៖</span>
+                    <span>ការិយាល័យអប់រំ យុវជន និងកីឡា</span>
+                    <input type="text" data-key="s3_district" class="doc-input w-56">
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="font-bold">សាលា ៖</span>
+                    <input type="text" data-key="s3_school" class="doc-input w-72">
+                </div>
+            </div>
+
+            <table class="official-table text-[11px]" id="table-sheet-3">
+                <thead>
+                    <tr>
+                        <th colspan="9">ដី</th>
+                        <th colspan="4">អគារ</th>
+                        <th rowspan="2" class="w-7 print-hide-col no-print">លុប</th>
+                    </tr>
+                    <tr>
+                        <th class="w-9">ល.រ<br>(៣)</th>
+                        <th class="w-20">ការប្រើប្រាស់<br>(៤)(ក)</th>
+                        <th class="w-16">ផ្ទៃក្រឡា<br>(ម២)(៥)</th>
+                        <th class="w-20">លេខសុរិយោដី<br>(៦)</th>
+                        <th class="w-24">តម្លៃសរុបដី<br>(រៀល) (៧)</th>
+                        <th class="w-16">ផ្សេងៗ<br>(៨)(ខ)</th>
+                        <th class="w-14">ទំនេរ<br>(៩)(គ)</th>
+                        <th class="w-44">ទីតាំង<br>(១០)</th>
+                        <th class="w-14">ចំនួនអគារនៅលើដី<br>(១១)</th>
+                        <th class="w-14">លេខរៀងអគារ<br>(១២)</th>
+                        <th class="w-20">ការប្រើប្រាស់<br>(១៣)(ឃ)</th>
+                        <th class="w-24">តម្លៃសរុបអគារ<br>រៀល(១៤)</th>
+                        <th class="w-14">ទំនេរ<br>(១៥)(ង)</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-sheet-3">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 4: 5-សលាកប័ត្រលម្អិតអំពីដី (A4 Portrait)                         -->
+    <!-- ===================================================================== -->
+    <section id="sheet-4" class="sheet-wrapper" data-orientation="portrait">
+        <div class="paper paper-portrait text-[13px] leading-relaxed">
+            <!-- Standard 4-line Header -->
+            <div class="text-xs space-y-1.5 mb-4">
+                <div><span class="font-bold">អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ ៖</span> ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+                <div class="flex items-baseline flex-wrap gap-x-4">
+                    <span><span class="font-bold">អង្គភាពប្រើប្រាស់ ៖</span> មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត</span>
+                    <input type="text" data-key="s4_province" class="doc-input w-40">
+                    <span class="font-bold">ប្រភេទ ៖</span>
+                    <input type="text" data-key="s4_type" value="រប" class="doc-input w-12 text-center">
+                </div>
+                <div>
+                    <span class="font-bold">ការិយាល័យប្រើប្រាស់ ៖</span> ការិយាល័យអប់រំ យុវជន និងកីឡា
+                    <input type="text" data-key="s4_district" class="doc-input w-48">
+                </div>
+                <div>
+                    <span class="font-bold">សាលា ៖</span>
+                    <input type="text" data-key="s4_school" class="doc-input w-64">
+                </div>
+            </div>
+
+            <h2 class="text-center font-moul text-base mb-5">សលាកបត្រលម្អិតអំពីដី</h2>
+
+            <div class="space-y-3.5">
+                <!-- (3) Usage -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <span class="font-bold">ការប្រើប្រាស់ ( ☑ ) (៣) :</span>
+                    <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_use_urban_built" class="doc-checkbox"> ដីក្រុងសង់រួច</label>
+                    <span>,</span>
+                    <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_use_urban_unbuilt" class="doc-checkbox"> ដីក្រុងមិនទាន់សង់</label>
+                    <span>,</span>
+                    <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_use_rural_agri" class="doc-checkbox"> ដីជនបទសម្រាប់ប្រើប្រាស់ផ្នែកកសិកម្ម</label>
+                </div>
+
+                <!-- (4) Number of buildings -->
+                <div class="flex items-baseline gap-2">
+                    <span class="font-bold">ចំនួនអគារនៅលើដី(៤) :</span>
+                    <input type="text" data-key="s4_bldg_count" class="doc-input w-36">
+                </div>
+
+                <!-- (5) Location -->
+                <div class="space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-bold whitespace-nowrap">ទីតាំង -ខេត្តឬក្រុង(៥) :</span>
+                            <input type="text" data-key="s4_loc_prov" class="doc-input flex-1">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-bold whitespace-nowrap">-ស្រុកឬខណ្ឌ :</span>
+                            <input type="text" data-key="s4_loc_dist" class="doc-input flex-1">
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">-អាសយដ្ឋានពិតប្រាកដ :</span>
+                        <input type="text" data-key="s4_loc_addr" class="doc-input flex-1">
+                    </div>
+                </div>
+
+                <!-- (8) & (9) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">ប្រើប្រាស់ចាប់ពីថ្ងៃ(កាលបរិច្ឆេទ)(៨) :</span>
+                        <input type="text" data-key="s4_start_date" class="doc-input flex-1" placeholder="ថ្ងៃ/ខែ/ឆ្នាំ">
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">លេខចុះបញ្ជីសុរិយោដី (៩) :</span>
+                        <input type="text" data-key="s4_cadastral_no" class="doc-input flex-1">
+                    </div>
+                </div>
+
+                <!-- (12) Checkboxes Grid -->
+                <div class="border border-black p-3 space-y-2.5 bg-slate-50/40">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">ទីតាំងព័ទ្ធរបង(១២) :</span>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_fence_yes" class="doc-checkbox"> មាន</label>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_fence_no" class="doc-checkbox"> គ្មាន</label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">លិចទឹក :</span>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_flood_yes" class="doc-checkbox"> មាន</label>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_flood_no" class="doc-checkbox"> គ្មាន</label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">ផ្លូវថ្នល់ចូលដល់ទីតាំង :</span>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_road_yes" class="doc-checkbox"> មាន</label>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_road_no" class="doc-checkbox"> គ្មាន</label>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-dashed border-gray-400">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">មានទឹកគ្រប់គ្រាន់ :</span>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_water_yes" class="doc-checkbox"> មាន</label>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_water_no" class="doc-checkbox"> គ្មាន</label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">មានអគ្គិសនីគ្រប់គ្រាន់ :</span>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_elec_yes" class="doc-checkbox"> មាន</label>
+                            <label class="doc-checkbox-label"><input type="checkbox" data-key="s4_elec_no" class="doc-checkbox"> គ្មាន</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- (13) Vacant -->
+                <div class="flex items-baseline gap-2">
+                    <span class="font-bold">ទំនេរ(១៣) :</span>
+                    <input type="text" data-key="s4_vacant" class="doc-input flex-1">
+                </div>
+
+                <!-- (14) Borders -->
+                <div class="space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-bold whitespace-nowrap">(១៤) ព្រំប្រទល់ខាងកើត :</span>
+                            <input type="text" data-key="s4_border_east" class="doc-input flex-1">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-bold whitespace-nowrap">ព្រំប្រទល់ខាងលិច :</span>
+                            <input type="text" data-key="s4_border_west" class="doc-input flex-1">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-bold whitespace-nowrap">ព្រំប្រទល់ខាងជើង :</span>
+                            <input type="text" data-key="s4_border_north" class="doc-input flex-1">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-bold whitespace-nowrap">ព្រំប្រទល់ខាងត្បូង :</span>
+                            <input type="text" data-key="s4_border_south" class="doc-input flex-1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- (15) Lease Information -->
+                <div class="pt-2">
+                    <div class="font-bold mb-2">ប្រសិនបើមានកិច្ចសន្យាជួលដីឬអគារសង់នៅលើដីត្រូវផ្តល់ព័ត៌មានដូចខាងក្រោម(១៥) ៖</div>
+                    <div class="pl-4 space-y-2">
+                        <div class="flex items-baseline gap-2">
+                            <span class="whitespace-nowrap">- កម្មវត្ថុចុះកិច្ចសន្យារបស់អ្នកជួល :</span>
+                            <input type="text" data-key="s4_lease_purpose" class="doc-input flex-1">
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="whitespace-nowrap">- ឈ្មោះអ្នកជួល :</span>
+                            <input type="text" data-key="s4_lease_name" class="doc-input flex-1">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="flex items-baseline gap-2">
+                                <span class="whitespace-nowrap">- រយៈពេលជួល :</span>
+                                <input type="text" data-key="s4_lease_duration" class="doc-input flex-1">
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <span class="whitespace-nowrap">- កាលបរិច្ឆេទចុះហត្ថលេខា :</span>
+                                <input type="text" data-key="s4_lease_date" class="doc-input flex-1">
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="whitespace-nowrap">- តម្លៃឈ្នួលប្រចាំឆ្នាំ :</span>
+                            <input type="text" data-key="s4_lease_price" class="doc-input w-64">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- (16) Other Information -->
+                <div class="pt-2">
+                    <div class="font-bold mb-1.5">
+                        ព័ត៌មានផ្សេងៗទៀត (បញ្ជាក់ៈបើមានវិវាទកម្មលើច្បាប់កម្មសិទ្ធិ ការកាន់កាប់ខុសច្បាប់លើដីឬអគាររបស់សហគ្រាសជួលរួចហើយ ឬសេចក្តីផ្សេងៗដែលចាំបាច់) (១៦) :
+                    </div>
+                    <textarea data-key="s4_other_info" rows="4" class="w-full border border-black p-2 text-xs focus:bg-yellow-50 outline-none resize-y" placeholder="សរសេរព័ត៌មានបន្ថែមនៅទីនេះ..."></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 5: 6-សលាកប័ត្រលម្អិតអំពីអគារ (A4 Portrait)                       -->
+    <!-- ===================================================================== -->
+    <section id="sheet-5" class="sheet-wrapper" data-orientation="portrait">
+        <div class="paper paper-portrait text-[13px] leading-relaxed">
+            <!-- Standard 4-line Header -->
+            <div class="text-xs space-y-1.5 mb-4">
+                <div><span class="font-bold">អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ ៖</span> ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+                <div class="flex items-baseline flex-wrap gap-x-4">
+                    <span><span class="font-bold">អង្គភាពប្រើប្រាស់ ៖</span> មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត</span>
+                    <input type="text" data-key="s5_province" class="doc-input w-40">
+                    <span class="font-bold">ប្រភេទ ៖</span>
+                    <input type="text" data-key="s5_type" value="រប" class="doc-input w-12 text-center">
+                </div>
+                <div>
+                    <span class="font-bold">ការិយាល័យប្រើប្រាស់ ៖</span> ការិយាល័យអប់រំ យុវជន និងកីឡា
+                    <input type="text" data-key="s5_district" class="doc-input w-48">
+                </div>
+                <div>
+                    <span class="font-bold">សាលា ៖</span>
+                    <input type="text" data-key="s5_school" class="doc-input w-64">
+                </div>
+            </div>
+
+            <!-- Title with Inline Inputs -->
+            <div class="text-center font-moul text-sm mb-5 leading-loose">
+                សលាកបត្រលម្អិតនៃអគារសង់លើដីលេខ(១)៖
+                <input type="text" data-key="s5_land_no" class="doc-input font-body font-bold text-center w-16">
+                &nbsp; អគារលេខ(២)៖
+                <input type="text" data-key="s5_bldg_no1" class="doc-input font-body font-bold text-center w-14">
+                / (៣)៖
+                <input type="text" data-key="s5_bldg_no2" class="doc-input font-body font-bold text-center w-14">
+            </div>
+
+            <div class="space-y-4">
+                <!-- (4) Usage -->
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-1.5">
+                    <span class="font-bold">ការប្រើប្រាស់ (គូស √ )(៤) ៖</span>
+                    <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_use_office" class="doc-checkbox"> ការិយាល័យ</label>
+                    <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_use_tech" class="doc-checkbox"> អគារបច្ចេកទេស</label>
+                    <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_use_res" class="doc-checkbox"> លំនៅដ្ឋាន</label>
+                </div>
+
+                <!-- Two-Column Layout (Location vs Dimensions) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-black p-3">
+                    <!-- Left Column -->
+                    <div class="space-y-2 sm:border-r sm:border-black sm:pr-3">
+                        <div class="font-bold underline">ទីតាំង</div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="whitespace-nowrap">-ខេត្តឬក្រុង(៥) :</span>
+                            <input type="text" data-key="s5_loc_prov" class="doc-input flex-1">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="whitespace-nowrap">-ក្រុង-ស្រុក-ខ័ណ្ឌ :</span>
+                            <input type="text" data-key="s5_loc_dist" class="doc-input flex-1">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="whitespace-nowrap">អាសយដ្ឋានពិតប្រាកដ :</span>
+                            <input type="text" data-key="s5_loc_addr" class="doc-input flex-1">
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-2">
+                        <div class="font-bold underline">ទំហំ និងតម្លៃ</div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="whitespace-nowrap">-ទទឹង(ម៉ែត្រ)(៦) :</span>
+                            <input type="text" id="s5_width" data-key="s5_width" oninput="calcBuildingArea()" class="doc-input flex-1 text-right" placeholder="0">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="whitespace-nowrap">-បណ្តោយ(ម៉ែត្រ) :</span>
+                            <input type="text" id="s5_length" data-key="s5_length" oninput="calcBuildingArea()" class="doc-input flex-1 text-right" placeholder="0">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="whitespace-nowrap font-bold">ផ្ទៃក្រឡា(ម៉ែត្រក្រឡា)(៧) :</span>
+                            <input type="text" id="s5_area" data-key="s5_area" class="doc-input flex-1 text-right font-bold" placeholder="0">
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="whitespace-nowrap font-bold">តម្លៃអគារសរុប (រៀល) (៨) :</span>
+                            <input type="text" data-key="s5_total_value" class="doc-input flex-1 text-right">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- (9) & (10) -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <span class="font-bold">ប្រភេទសំណង់ (គូស √ )(៩) :</span>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_mat_stone" class="doc-checkbox"> ធ្វើអំពីថ្ម</label>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_mat_wood" class="doc-checkbox"> ធ្វើអំពីឈើ</label>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_mat_mix" class="doc-checkbox"> ធ្វើចំរុះ</label>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">លេខចុះបញ្ជីសុរិយោដី(១០) :</span>
+                        <input type="text" data-key="s5_cadastral" class="doc-input w-36">
+                    </div>
+                </div>
+
+                <!-- (11) & (12) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">កាលបរិច្ឆេទសាងសង់(១១) ៖</span>
+                        <input type="text" data-key="s5_build_start" class="doc-input flex-1">
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">កាលបរិច្ឆេទបញ្ចប់ការសាងសង់(១២) ៖</span>
+                        <input type="text" data-key="s5_build_end" class="doc-input flex-1">
+                    </div>
+                </div>
+
+                <!-- (13), (14), (15) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">កាលបរិច្ឆេទប្រើប្រាស់(១៣) ៖</span>
+                        <input type="text" data-key="s5_use_date" class="doc-input flex-1">
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">ចំនួនជាន់(១៤) ៖</span>
+                        <input type="text" data-key="s5_floors" class="doc-input flex-1">
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold whitespace-nowrap">បរិយាយជាន់(១៥) ៖</span>
+                        <input type="text" data-key="s5_floor_desc" class="doc-input flex-1">
+                    </div>
+                </div>
+
+                <!-- (16) Utilities -->
+                <div class="border border-black p-3 flex flex-wrap items-center justify-between gap-3 bg-slate-50/40">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold">មានទឹក (១៦)៖</span>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_water_yes" class="doc-checkbox"> មាន</label>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_water_no" class="doc-checkbox"> គ្មាន</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold">ទូរស័ព្ទ ៖</span>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_phone_yes" class="doc-checkbox"> មាន</label>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_phone_no" class="doc-checkbox"> គ្មាន</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold">អគ្គិសនី ៖</span>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_elec_yes" class="doc-checkbox"> មាន</label>
+                        <label class="doc-checkbox-label"><input type="checkbox" data-key="s5_elec_no" class="doc-checkbox"> គ្មាន</label>
+                    </div>
+                </div>
+
+                <!-- (18) General Condition Matrix -->
+                <div class="pt-2">
+                    <div class="font-bold mb-2">ស្ថានភាពទូទៅ (១៨)៖</div>
+                    <table class="official-table max-w-lg">
+                        <thead>
+                            <tr>
+                                <th class="w-48">(គំនូស √)</th>
+                                <th class="w-24">ល្អ</th>
+                                <th class="w-24">មធ្យម</th>
+                                <th class="w-24">អន់</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-bold px-3 py-2">មានតែជញ្ជាំង</td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_wall_good" class="doc-checkbox"></td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_wall_med" class="doc-checkbox"></td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_wall_poor" class="doc-checkbox"></td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold px-3 py-2">ដំបូល</td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_roof_good" class="doc-checkbox"></td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_roof_med" class="doc-checkbox"></td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_roof_poor" class="doc-checkbox"></td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold px-3 py-2">រៀបចំខាងក្នុង</td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_int_good" class="doc-checkbox"></td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_int_med" class="doc-checkbox"></td>
+                                <td class="text-center"><input type="checkbox" data-key="s5_cond_int_poor" class="doc-checkbox"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 6: 7-តារាងបច្ចេកទេសនិងឧស្សាហកម្ម (A4 Landscape)                 -->
+    <!-- ===================================================================== -->
+    <section id="sheet-6" class="sheet-wrapper" data-orientation="landscape">
+        <div class="paper paper-landscape">
+            <h2 class="text-center font-moul text-base mb-3">តារាងបរិក្ខារបច្ចេកទេស និងឧស្សាហកម្ម</h2>
+
+            <div class="text-xs space-y-1.5 mb-3">
+                <div class="flex justify-between items-baseline flex-wrap gap-2">
+                    <div><span class="font-bold">អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ ៖</span> ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold">សន្លឹកលេខ(១)៖</span>
+                        <input type="text" data-key="s6_page1" class="doc-input w-12 text-center">
+                        <span>/ (២)៖</span>
+                        <input type="text" data-key="s6_page2" class="doc-input w-12 text-center">
+                    </div>
+                </div>
+                <div class="flex items-baseline flex-wrap gap-x-6 gap-y-1">
+                    <div><span class="font-bold">អង្គភាពប្រើប្រាស់ ៖</span> មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត <input type="text" data-key="s6_province" class="doc-input w-48"></div>
+                    <div><span class="font-bold">ប្រភេទ ៖</span> <input type="text" data-key="s6_type" value="រប" class="doc-input w-14 text-center"></div>
+                </div>
+                <div><span class="font-bold">ការិយាល័យប្រើប្រាស់ ៖</span> ការិយាល័យអប់រំ យុវជន និងកីឡា <input type="text" data-key="s6_district" class="doc-input w-56"></div>
+                <div><span class="font-bold">សាលា ៖</span> <input type="text" data-key="s6_school" class="doc-input w-72"></div>
+            </div>
+
+            <table class="official-table" id="table-sheet-6">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="w-10">ល.រ<br>(៣)</th>
+                        <th rowspan="2">បរិយាយ<br>(៤)</th>
+                        <th rowspan="2" class="w-36">ឈ្មោះអ្នកផលិត<br>(៥)</th>
+                        <th rowspan="2" class="w-28">ថ្ងៃខែឆ្នាំប្រើប្រាស់<br>(៦)</th>
+                        <th rowspan="2" class="w-28">តម្លៃ (រៀល)<br>(៧)</th>
+                        <th rowspan="2" class="w-24">ស្ថានភាព<br>(៨)(ក)</th>
+                        <th colspan="3">អាសយដ្ឋានប្រើប្រាស់</th>
+                        <th rowspan="2" class="w-8 print-hide-col no-print">លុប</th>
+                    </tr>
+                    <tr>
+                        <th class="w-40">ទីតាំងស្ថិតនៅ (៩)</th>
+                        <th class="w-20">លេខដី (១០)</th>
+                        <th class="w-20">លេខអគារ (១១)</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-sheet-6">
+                    <!-- Dynamic Rows -->
+                </tbody>
+            </table>
+
+            <div class="mt-2.5 text-xs italic">
+                <span class="font-bold not-italic">(ក):</span> ល្អ / មធ្យម / អន់ / ខូច
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 7: 8-តារាងយានយន្តនិងគ្រឿងចក្រ (A4 Landscape)                    -->
+    <!-- ===================================================================== -->
+    <section id="sheet-7" class="sheet-wrapper" data-orientation="landscape">
+        <div class="paper paper-landscape">
+            <h2 class="text-center font-moul text-base mb-3">តារាងយានយន្ត និង គ្រឿងចក្រ</h2>
+
+            <div class="text-xs space-y-1.5 mb-3">
+                <div class="flex justify-between items-baseline flex-wrap gap-2">
+                    <div><span class="font-bold">អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ ៖</span> ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold">សន្លឹកលេខ(១)៖</span>
+                        <input type="text" data-key="s7_page1" class="doc-input w-12 text-center">
+                        <span>/ (២)៖</span>
+                        <input type="text" data-key="s7_page2" class="doc-input w-12 text-center">
+                    </div>
+                </div>
+                <div class="flex items-baseline flex-wrap gap-x-6 gap-y-1">
+                    <div><span class="font-bold">អង្គភាពប្រើប្រាស់ ៖</span> មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត <input type="text" data-key="s7_province" class="doc-input w-48"></div>
+                    <div><span class="font-bold">ប្រភេទ ៖</span> <input type="text" data-key="s7_type" value="រប" class="doc-input w-14 text-center"></div>
+                </div>
+                <div><span class="font-bold">ការិយាល័យប្រើប្រាស់ ៖</span> ការិយាល័យអប់រំ យុវជន និងកីឡា <input type="text" data-key="s7_district" class="doc-input w-56"></div>
+                <div><span class="font-bold">សាលា ៖</span> <input type="text" data-key="s7_school" class="doc-input w-72"></div>
+            </div>
+
+            <table class="official-table text-[11px]" id="table-sheet-7">
+                <thead>
+                    <tr>
+                        <th class="w-9">ល.រ<br>(៣)</th>
+                        <th class="w-16">តាមប្រភេទ<br>(៤)(ក)</th>
+                        <th class="w-28">បរិយាយ<br>(៥)</th>
+                        <th class="w-24">ថ្ងៃខែឆ្នាំប្រើប្រាស់<br>(៦)</th>
+                        <th class="w-44">អត្តសញ្ញាណកម្ម<br>(៧)</th>
+                        <th class="w-52">សញ្ញាជាចរិកលក្ខណៈ<br>(៨)</th>
+                        <th class="w-24">តំលៃ (រៀល)<br>(៩)</th>
+                        <th class="w-16">ស្ថានភាព<br>(១០)</th>
+                        <th class="w-20">ប្រភព</th>
+                        <th class="w-24">អ្នកប្រើប្រាស់</th>
+                        <th class="w-8 print-hide-col no-print">លុប</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-sheet-7">
+                    <!-- Dynamic Vehicle Blocks -->
+                </tbody>
+            </table>
+
+            <div class="mt-2.5 text-xs italic">
+                <span class="font-bold not-italic">(ក):</span> រដជ / គច
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 8: 9-តារាងសម្ភារៈ និងសង្ហារឹម (A4 Landscape)                    -->
+    <!-- ===================================================================== -->
+    <section id="sheet-8" class="sheet-wrapper" data-orientation="landscape">
+        <div class="paper paper-landscape">
+            <h2 class="text-center font-moul text-base mb-3">តារាងសម្ភារៈ និងសង្ហារិម</h2>
+
+            <div class="text-xs space-y-1.5 mb-3">
+                <div class="flex justify-between items-baseline flex-wrap gap-2">
+                    <div><span class="font-bold">អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ ៖</span> ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+                    <div class="flex items-baseline gap-1">
+                        <span class="font-bold">សន្លឹកលេខ(១)៖</span>
+                        <input type="text" data-key="s8_page1" class="doc-input w-12 text-center">
+                        <span>/ (២)៖</span>
+                        <input type="text" data-key="s8_page2" class="doc-input w-12 text-center">
+                    </div>
+                </div>
+                <div class="flex items-baseline flex-wrap gap-x-6 gap-y-1">
+                    <div><span class="font-bold">អង្គភាពប្រើប្រាស់ ៖</span> មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត <input type="text" data-key="s8_province" class="doc-input w-48"></div>
+                    <div><span class="font-bold">ប្រភេទ ៖</span> <input type="text" data-key="s8_type" value="រប" class="doc-input w-14 text-center"></div>
+                </div>
+                <div><span class="font-bold">ការិយាល័យប្រើប្រាស់ ៖</span> ការិយាល័យអប់រំ យុវជន និងកីឡា <input type="text" data-key="s8_district" class="doc-input w-56"></div>
+                <div><span class="font-bold">សាលា ៖</span> <input type="text" data-key="s8_school" class="doc-input w-72"></div>
+            </div>
+
+            <table class="official-table text-[11px]" id="table-sheet-8">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="w-9">ល.រ<br>(៣)</th>
+                        <th rowspan="2" class="w-16">តាមប្រភេទ<br>(៤)(ក)</th>
+                        <th rowspan="2">បរិយាយ<br>(៥)</th>
+                        <th rowspan="2" class="w-24">ថ្ងៃខែឆ្នាំប្រើប្រាស់<br>(៦)</th>
+                        <th colspan="3">អត្តសញ្ញាណកម្ម(៧)</th>
+                        <th rowspan="2" class="w-16">បរិមាណ<br>(៨)</th>
+                        <th rowspan="2" class="w-24">តម្លៃ (រៀល)<br>(៩)</th>
+                        <th rowspan="2" class="w-16">ស្ថានភាព<br>(១០)(ខ)</th>
+                        <th rowspan="2" class="w-16">ប្រភព</th>
+                        <th rowspan="2" class="w-20">អ្នកប្រើប្រាស់</th>
+                        <th rowspan="2" class="w-24">ស្លាកសំគាល់លើសម្ភារៈ</th>
+                        <th rowspan="2" class="w-7 print-hide-col no-print">លុប</th>
+                    </tr>
+                    <tr>
+                        <th class="w-24">ឈ្មោះអ្នកផលិត</th>
+                        <th class="w-24">ឈ្មោះសំគាល់</th>
+                        <th class="w-20">លេខតាមធុន</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-sheet-8">
+                    <!-- Dynamic Rows -->
+                </tbody>
+                <tfoot>
+                    <tr class="bg-slate-100 font-bold">
+                        <td colspan="7" class="text-right pr-3 py-1.5">សរុប</td>
+                        <td class="text-right pr-1.5" id="s8-total-qty">0</td>
+                        <td class="text-right pr-1.5" id="s8-total-price">0</td>
+                        <td colspan="4"></td>
+                        <td class="print-hide-col no-print"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="mt-2.5 text-xs flex flex-wrap gap-x-8 gap-y-1 italic">
+                <div><span class="font-bold not-italic">(ក):</span> សការិ/ សភការិ/ សភពវ/ សភបទ</div>
+                <div><span class="font-bold not-italic">(ខ):</span> ល្អ / មធ្យម / អន់ / ខូច</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 9: ហត្ថលេខាផ្ទៃក្នុង (A4 Portrait)                               -->
+    <!-- ===================================================================== -->
+    <section id="sheet-9" class="sheet-wrapper" data-orientation="portrait">
+        <div class="paper paper-portrait text-[13px] leading-relaxed">
+            <div class="text-center mb-6">
+                <div class="font-moul text-base">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                <div class="font-moul text-sm mt-1">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+            </div>
+
+            <div class="text-center font-moul text-base mb-8">
+                តារាងបញ្ជីសារពើភណ្ឌទ្រព្យសម្បត្តិរដ្ឋ &nbsp; ឆ្នាំ(១)៖
+                <input type="text" data-key="s9_year" value="២០២៦" class="doc-input font-moul text-base text-center w-24">
+            </div>
+
+            <div class="space-y-3 mb-12">
+                <div>
+                    <span class="font-bold">អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ (២) ៖</span> ក្រសួងអប់រំ យុវជន និងកីឡា
+                </div>
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-2">
+                    <span class="font-bold">អង្គភាពប្រើប្រាស់ (៣) ៖</span>
+                    <span>មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត</span>
+                    <input type="text" data-key="s9_province" class="doc-input w-40">
+                    <span class="font-bold">ប្រភេទ (៤)៖</span>
+                    <input type="text" data-key="s9_type" value="រប" class="doc-input w-12 text-center">
+                    <span class="font-bold">លេខ(៥)៖</span>
+                    <input type="text" data-key="s9_no1" class="doc-input w-12 text-center">
+                    <span>/ (៦)៖</span>
+                    <input type="text" data-key="s9_no2" class="doc-input w-12 text-center">
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="font-bold whitespace-nowrap">ការិយាល័យប្រើប្រាស់៖</span>
+                    <span>ការិយាល័យអប់រំ យុវជន និងកីឡា</span>
+                    <input type="text" data-key="s9_district" class="doc-input flex-1">
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="font-bold whitespace-nowrap">សាលា</span>
+                    <input type="text" data-key="s9_school" class="doc-input flex-1">
+                </div>
+            </div>
+
+            <!-- 2-Column Signature Section -->
+            <div class="grid grid-cols-2 gap-8 mt-14 pt-4">
+                <!-- Left Column: Director -->
+                <div class="text-center flex flex-col justify-between min-h-[240px]">
+                    <div>
+                        <div class="font-bold">បានឃើញ និងឯកភាព</div>
+                        <div class="font-moul text-sm mt-2">នាយក(៨)</div>
+                    </div>
+                    <div class="mt-28">
+                        <input type="text" data-key="s9_director_name" class="doc-input w-56 text-center font-bold" placeholder="ឈ្មោះនាយកសាលា">
+                    </div>
+                </div>
+
+                <!-- Right Column: Inventory Team -->
+                <div class="text-center">
+                    <div class="text-xs mb-3 flex justify-center items-baseline flex-wrap gap-1">
+                        <span>ថ្ងៃ</span>
+                        <input type="text" data-key="s9_day" class="doc-input w-10 text-center">
+                        <span>ខែ</span>
+                        <input type="text" data-key="s9_month" class="doc-input w-14 text-center">
+                        <span>ឆ្នាំ</span>
+                        <input type="text" data-key="s9_kh_year" class="doc-input w-14 text-center">
+                        <span>/</span>
+                        <input type="text" data-key="s9_date_slash" class="doc-input w-24 text-center" placeholder="....../....../......">
+                    </div>
+                    <div class="font-moul text-sm mb-6">ក្រុមការងារបញ្ជីសារពើភណ្ឌទ្រព្យសម្បត្តិរដ្ឋ(៧)</div>
+
+                    <div class="text-left space-y-5 pl-4 mt-6">
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold">១.</span>
+                            <input type="text" data-key="s9_member1" class="doc-input flex-1" placeholder="ឈ្មោះ និងហត្ថលេខា">
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold">២.</span>
+                            <input type="text" data-key="s9_member2" class="doc-input flex-1" placeholder="ឈ្មោះ និងហត្ថលេខា">
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold">៣.</span>
+                            <input type="text" data-key="s9_member3" class="doc-input flex-1" placeholder="ឈ្មោះ និងហត្ថលេខា">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+    <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">បញ្ជាក់ការលុបទិន្នន័យ</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                តើអ្នកពិតជាចង់លុបទិន្នន័យទាំងអស់ដែលបានបំពេញ និងត្រឡប់ទៅទម្រង់ដើមវិញមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។
+            </p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    បោះបង់
+                </button>
+                <button onclick="confirmResetAll()" class="px-4 py-2 rounded-lg text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">
+                    លុបទិន្នន័យទាំងអស់
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-xl border border-slate-700 transition-opacity duration-300">
+    </div>
+
+    <!-- Dynamic Print Page Orientation Style Tag -->
+    <style id="dynamic-print-orientation"></style>
+
+    <script>
+        /* =========================================================================
+         * CONFIGURATION & STATE
+         * ========================================================================= */
+        const STORAGE_KEY = 'moeys_school_inventory_v1';
+
+        const SHEETS = [
+            { id: 1, name: '1-គម្របមុខ', hasTable: false, orientation: 'portrait' },
+            { id: 2, name: '2-បញ្ជីឈ្មោះអង្គភាព', hasTable: true, orientation: 'portrait' },
+            { id: 3, name: '4-តារាងដី និងអគារ', hasTable: true, orientation: 'landscape' },
+            { id: 4, name: '5-សលាកប័ត្រលម្អិតអំពីដី', hasTable: false, orientation: 'portrait' },
+            { id: 5, name: '6-សលាកប័ត្រលម្អិតអំពីអគារ', hasTable: false, orientation: 'portrait' },
+            { id: 6, name: '7-តារាងបច្ចេកទេសនិងឧស្សាហកម្ម', hasTable: true, orientation: 'landscape' },
+            { id: 7, name: '8-តារាងយានយន្តនិងគ្រឿងចក្រ', hasTable: true, orientation: 'landscape' },
+            { id: 8, name: '9-តារាងសម្ភារៈ និងសង្ហារឹម', hasTable: true, orientation: 'landscape' },
+            { id: 9, name: 'ហត្ថលេខាផ្ទៃក្នុង', hasTable: false, orientation: 'portrait' }
+        ];
+
+        let currentSheetId = 1;
+        let saveTimeout = null;
+
+        // Helper: Convert Arabic digits to Khmer digits
+        const KHMER_DIGITS = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+        function toKhmerNum(num) {
+            return String(num).replace(/\d/g, d => KHMER_DIGITS[d]);
+        }
+
+        // Helper: Parse number supporting both Khmer and Arabic numerals + commas
+        function parseFlexibleNumber(str) {
+            if (!str) return 0;
+            let normalized = String(str).trim();
+            KHMER_DIGITS.forEach((kd, idx) => {
+                normalized = normalized.split(kd).join(String(idx));
+            });
+            normalized = normalized.replace(/,/g, '').replace(/[^\d.-]/g, '');
+            const val = parseFloat(normalized);
+            return isNaN(val) ? 0 : val;
+        }
+
+        /* =========================================================================
+         * TAB NAVIGATION
+         * ========================================================================= */
+        function renderTabs() {
+            const nav = document.getElementById('sheet-tabs');
+            nav.innerHTML = SHEETS.map(s => `
+                <button
+                    onclick="switchSheet(${s.id})"
+                    id="tab-btn-${s.id}"
+                    class="px-3 py-2 text-xs whitespace-nowrap rounded-t-lg font-medium transition border-b-2 ${
+                        s.id === currentSheetId
+                            ? 'bg-white text-slate-900 border-blue-500 font-bold'
+                            : 'text-slate-300 hover:text-white hover:bg-slate-700/70 border-transparent'
+                    }">
+                    ${s.name}
+                </button>
+            `).join('');
+            updateAddRowButton();
+        }
+
+        function switchSheet(id) {
+            currentSheetId = id;
+            document.querySelectorAll('.sheet-wrapper').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(`sheet-${id}`);
+            if (target) target.classList.add('active');
+            renderTabs();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateAddRowButton() {
+            const sheet = SHEETS.find(s => s.id === currentSheetId);
+            const btn = document.getElementById('btn-add-row');
+            if (sheet && sheet.hasTable) {
+                btn.classList.remove('hidden');
+                btn.classList.add('inline-flex');
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('inline-flex');
+            }
+        }
+
+        /* =========================================================================
+         * DYNAMIC TABLE ROW GENERATORS
+         * ========================================================================= */
+
+        // Sheet 2: 2-បញ្ជីឈ្មោះអង្គភាព
+        function createSheet2Row(data = {}) {
+            const tbody = document.getElementById('tbody-sheet-2');
+            const idx = tbody.children.length + 1;
+            const tr = document.createElement('tr');
+            const defaultType = idx === 1 ? 'រប' : '';
+            tr.innerHTML = `
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c1 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c2 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c3 ?? defaultType)}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c4 ?? toKhmerNum(idx))}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c5 ?? '')}"></td>
+                <td class="text-center print-hide-col no-print">
+                    <button onclick="removeRow(this)" class="row-del-btn text-rose-600 hover:text-rose-800 font-bold px-1" title="លុបជួរ">✕</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        // Sheet 3: 4-តារាងដី និងអគារ
+        function createSheet3Row(data = {}) {
+            const tbody = document.getElementById('tbody-sheet-3');
+            const idx = tbody.children.length + 1;
+            const tr = document.createElement('tr');
+            const locPlaceholder = "ភូមិ/មណ្ឌល...\nឃុំ/សង្កាត់...\nស្រុក/ខណ្ឌ...\nខេត្ត/ក្រុង...";
+            tr.innerHTML = `
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c1 ?? toKhmerNum(idx))}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c2 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-right" value="${escapeAttr(data.c3 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c4 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-right" value="${escapeAttr(data.c5 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c6 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c7 ?? '')}"></td>
+                <td><textarea rows="4" class="cell-input text-[11px] leading-tight" placeholder="${locPlaceholder}">${escapeHtml(data.c8 ?? '')}</textarea></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c9 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c10 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c11 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-right" value="${escapeAttr(data.c12 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c13 ?? '')}"></td>
+                <td class="text-center print-hide-col no-print">
+                    <button onclick="removeRow(this)" class="row-del-btn text-rose-600 hover:text-rose-800 font-bold px-1" title="លុបជួរ">✕</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        // Sheet 6: 7-តារាងបច្ចេកទេសនិងឧស្សាហកម្ម
+        function createSheet6Row(data = {}) {
+            const tbody = document.getElementById('tbody-sheet-6');
+            const idx = tbody.children.length + 1;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c1 ?? toKhmerNum(idx))}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c2 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c3 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c4 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-right" value="${escapeAttr(data.c5 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c6 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c7 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c8 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c9 ?? '')}"></td>
+                <td class="text-center print-hide-col no-print">
+                    <button onclick="removeRow(this)" class="row-del-btn text-rose-600 hover:text-rose-800 font-bold px-1" title="លុបជួរ">✕</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        // Sheet 7: 8-តារាងយានយន្តនិងគ្រឿងចក្រ (Complex multi-line item block)
+        function createSheet7Row(data = {}) {
+            const tbody = document.getElementById('tbody-sheet-7');
+            const idx = tbody.children.length + 1;
+            const tr = document.createElement('tr');
+            tr.className = 'align-top';
+            tr.innerHTML = `
+                <td class="align-middle"><input type="text" class="cell-input text-center" value="${escapeAttr(data.c1 ?? toKhmerNum(idx))}"></td>
+                <td class="align-middle"><input type="text" class="cell-input text-center" value="${escapeAttr(data.c2 ?? '')}"></td>
+                <td class="align-middle"><textarea rows="3" class="cell-input">${escapeHtml(data.c3 ?? '')}</textarea></td>
+                <td class="align-middle"><input type="text" class="cell-input text-center" value="${escapeAttr(data.c4 ?? '')}"></td>
+                <td class="p-0">
+                    <div class="divide-y divide-black">
+                        <div class="px-1.5 py-1 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.ឈ្មោះអ្នកផលិត៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.id_maker ?? '')}">
+                        </div>
+                        <div class="px-1.5 py-1 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.ឈ្មោះសម្គាល់៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.id_model ?? '')}">
+                        </div>
+                    </div>
+                </td>
+                <td class="p-0">
+                    <div class="divide-y divide-black">
+                        <div class="px-1.5 py-0.5 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.ថ្ងៃខែឆ្នាំធ្វើ៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.ch_year ?? '')}">
+                        </div>
+                        <div class="px-1.5 py-0.5 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.កម្លាំង(សេះ)៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.ch_hp ?? '')}">
+                        </div>
+                        <div class="px-1.5 py-0.5 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.លេខតួ៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.ch_chassis ?? '')}">
+                        </div>
+                        <div class="px-1.5 py-0.5 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.លេខម៉ាស៊ីន៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.ch_engine ?? '')}">
+                        </div>
+                        <div class="px-1.5 py-0.5 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.ផ្លាកលេខ៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.ch_plate ?? '')}">
+                        </div>
+                        <div class="px-1.5 py-0.5 flex items-center gap-1">
+                            <span class="whitespace-nowrap">.ផ្សេងៗ៖</span>
+                            <input type="text" class="cell-input" value="${escapeAttr(data.ch_other ?? '')}">
+                        </div>
+                    </div>
+                </td>
+                <td class="align-middle"><input type="text" class="cell-input text-right" value="${escapeAttr(data.c7 ?? '')}"></td>
+                <td class="align-middle"><input type="text" class="cell-input text-center" value="${escapeAttr(data.c8 ?? '')}"></td>
+                <td class="align-middle"><input type="text" class="cell-input text-center" value="${escapeAttr(data.c9 ?? '')}"></td>
+                <td class="align-middle"><input type="text" class="cell-input" value="${escapeAttr(data.c10 ?? '')}"></td>
+                <td class="text-center align-middle print-hide-col no-print">
+                    <button onclick="removeRow(this)" class="row-del-btn text-rose-600 hover:text-rose-800 font-bold px-1" title="លុបជួរ">✕</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        // Sheet 8: 9-តារាងសម្ភារៈ និងសង្ហារឹម
+        function createSheet8Row(data = {}) {
+            const tbody = document.getElementById('tbody-sheet-8');
+            const idx = tbody.children.length + 1;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c1 ?? toKhmerNum(idx))}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c2 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c3 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c4 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c5 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c6 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c7 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-right s8-qty" oninput="recalcSheet8Totals()" value="${escapeAttr(data.c8 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-right s8-price" oninput="recalcSheet8Totals()" value="${escapeAttr(data.c9 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c10 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c11 ?? '')}"></td>
+                <td><input type="text" class="cell-input" value="${escapeAttr(data.c12 ?? '')}"></td>
+                <td><input type="text" class="cell-input text-center" value="${escapeAttr(data.c13 ?? '')}"></td>
+                <td class="text-center print-hide-col no-print">
+                    <button onclick="removeRow(this, true)" class="row-del-btn text-rose-600 hover:text-rose-800 font-bold px-1" title="លុបជួរ">✕</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function addRowToCurrentSheet() {
+            if (currentSheetId === 2) createSheet2Row();
+            else if (currentSheetId === 3) createSheet3Row();
+            else if (currentSheetId === 6) createSheet6Row();
+            else if (currentSheetId === 7) createSheet7Row();
+            else if (currentSheetId === 8) createSheet8Row();
+            scheduleAutoSave();
+        }
+
+        function removeRow(btn, isSheet8 = false) {
+            const tr = btn.closest('tr');
+            if (tr && tr.parentElement.children.length > 1) {
+                tr.remove();
+                if (isSheet8) recalcSheet8Totals();
+                scheduleAutoSave();
+            } else {
+                showToast('ត្រូវរក្សាទុកយ៉ាងហោចណាស់ ១ ជួរក្នុងតារាង។');
+            }
+        }
+
+        /* =========================================================================
+         * AUTO-CALCULATIONS
+         * ========================================================================= */
+        function calcBuildingArea() {
+            const w = parseFlexibleNumber(document.getElementById('s5_width').value);
+            const l = parseFlexibleNumber(document.getElementById('s5_length').value);
+            if (w > 0 && l > 0) {
+                const area = w * l;
+                document.getElementById('s5_area').value = Number.isInteger(area) ? area : area.toFixed(2);
+            }
+        }
+
+        function recalcSheet8Totals() {
+            let totalQty = 0;
+            let totalPrice = 0;
+            document.querySelectorAll('#tbody-sheet-8 .s8-qty').forEach(inp => {
+                totalQty += parseFlexibleNumber(inp.value);
+            });
+            document.querySelectorAll('#tbody-sheet-8 .s8-price').forEach(inp => {
+                totalPrice += parseFlexibleNumber(inp.value);
+            });
+            document.getElementById('s8-total-qty').textContent = totalQty.toLocaleString('en-US');
+            document.getElementById('s8-total-price').textContent = totalPrice.toLocaleString('en-US');
+        }
+
+        /* =========================================================================
+         * PERSISTENCE (LOCALSTORAGE)
+         * ========================================================================= */
+        function extractTableData(tbodyId) {
+            const rows = [];
+            const tbody = document.getElementById(tbodyId);
+            if (!tbody) return rows;
+            Array.from(tbody.children).forEach(tr => {
+                const fields = tr.querySelectorAll('input, textarea');
+                const rowObj = {};
+                if (tbodyId === 'tbody-sheet-7') {
+                    const keys = ['c1','c2','c3','c4','id_maker','id_model','ch_year','ch_hp','ch_chassis','ch_engine','ch_plate','ch_other','c7','c8','c9','c10'];
+                    fields.forEach((el, i) => { if (keys[i]) rowObj[keys[i]] = el.value; });
+                } else {
+                    fields.forEach((el, i) => { rowObj[`c${i + 1}`] = el.value; });
+                }
+                rows.push(rowObj);
+            });
+            return rows;
+        }
+
+        function saveAllData(showNotification = false) {
+            try {
+                const payload = {
+                    fields: {},
+                    tables: {
+                        s2: extractTableData('tbody-sheet-2'),
+                        s3: extractTableData('tbody-sheet-3'),
+                        s6: extractTableData('tbody-sheet-6'),
+                        s7: extractTableData('tbody-sheet-7'),
+                        s8: extractTableData('tbody-sheet-8')
+                    }
+                };
+
+                document.querySelectorAll('[data-key]').forEach(el => {
+                    const key = el.getAttribute('data-key');
+                    if (el.type === 'checkbox') {
+                        payload.fields[key] = el.checked;
+                    } else {
+                        payload.fields[key] = el.value;
+                    }
+                });
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                const statusEl = document.getElementById('save-status');
+                statusEl.textContent = '• បានរក្សាទុក';
+                if (showNotification) {
+                    showToast('បានរក្សាទុកទិន្នន័យដោយជោគជ័យ!');
+                }
+            } catch (err) {
+                console.error('Save error:', err);
+                showToast('មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យ។');
+            }
+        }
+
+        function scheduleAutoSave() {
+            const statusEl = document.getElementById('save-status');
+            statusEl.textContent = '• កំពុងរក្សាទុក...';
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => saveAllData(false), 500);
+        }
+
+        function loadAllData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                initDefaultTables();
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(raw);
+
+                // Restore simple fields
+                if (payload.fields) {
+                    document.querySelectorAll('[data-key]').forEach(el => {
+                        const key = el.getAttribute('data-key');
+                        if (key in payload.fields) {
+                            if (el.type === 'checkbox') el.checked = Boolean(payload.fields[key]);
+                            else el.value = payload.fields[key];
+                        }
+                    });
+                }
+
+                // Restore tables
+                const t = payload.tables || {};
+                loadTable('tbody-sheet-2', t.s2, createSheet2Row, 5);
+                loadTable('tbody-sheet-3', t.s3, createSheet3Row, 3);
+                loadTable('tbody-sheet-6', t.s6, createSheet6Row, 6);
+                loadTable('tbody-sheet-7', t.s7, createSheet7Row, 2);
+                loadTable('tbody-sheet-8', t.s8, createSheet8Row, 8);
+                recalcSheet8Totals();
+            } catch (err) {
+                console.error('Load error:', err);
+                initDefaultTables();
+            }
+        }
+
+        function loadTable(tbodyId, rowsData, creatorFn, defaultCount) {
+            const tbody = document.getElementById(tbodyId);
+            tbody.innerHTML = '';
+            if (Array.isArray(rowsData) && rowsData.length > 0) {
+                rowsData.forEach(r => creatorFn(r));
+            } else {
+                for (let i = 0; i < defaultCount; i++) creatorFn();
+            }
+        }
+
+        function initDefaultTables() {
+            loadTable('tbody-sheet-2', null, createSheet2Row, 5);
+            loadTable('tbody-sheet-3', null, createSheet3Row, 3);
+            loadTable('tbody-sheet-6', null, createSheet6Row, 6);
+            loadTable('tbody-sheet-7', null, createSheet7Row, 2);
+            loadTable('tbody-sheet-8', null, createSheet8Row, 8);
+            recalcSheet8Totals();
+        }
+
+        /* =========================================================================
+         * RESET MODAL & TOAST
+         * ========================================================================= */
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAll() {
+            localStorage.removeItem(STORAGE_KEY);
+            document.querySelectorAll('[data-key]').forEach(el => {
+                if (el.type === 'checkbox') el.checked = false;
+                else if (el.getAttribute('data-key').endsWith('_year')) el.value = '២០២៦';
+                else if (el.getAttribute('data-key').endsWith('_type')) el.value = 'រប';
+                else el.value = '';
+            });
+            initDefaultTables();
+            closeResetModal();
+            showToast('បានលុបទិន្នន័យ និងត្រឡប់ទៅទម្រង់ដើមវិញរួចរាល់។');
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        /* =========================================================================
+         * PRINTING (CURRENT SHEET OR ALL SHEETS)
+         * ========================================================================= */
+        function printCurrentSheet() {
+            const sheet = SHEETS.find(s => s.id === currentSheetId);
+            const styleTag = document.getElementById('dynamic-print-orientation');
+            styleTag.textContent = `@page { size: A4 ${sheet.orientation}; margin: 0; }`;
+            document.body.classList.remove('print-all');
+            window.print();
+        }
+
+        function printAllSheets() {
+            const styleTag = document.getElementById('dynamic-print-orientation');
+            styleTag.textContent = `@page { size: A4; margin: 0; }`;
+            document.body.classList.add('print-all');
+            window.print();
+            setTimeout(() => document.body.classList.remove('print-all'), 500);
+        }
+
+        /* =========================================================================
+         * UTILITIES & INITIALIZATION
+         * ========================================================================= */
+        function escapeAttr(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Global input listener for auto-save
+        document.addEventListener('input', (e) => {
+            if (e.target.matches('input, textarea')) {
+                scheduleAutoSave();
+            }
+        });
+        document.addEventListener('change', (e) => {
+            if (e.target.matches('input[type="checkbox"]')) {
+                scheduleAutoSave();
+            }
+        });
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTabs();
+            loadAllData();
+        });
+    </script>
+</body>
+</html>

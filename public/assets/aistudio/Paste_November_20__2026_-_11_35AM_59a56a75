@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>លិខិតបញ្ជាក់ការចុះឈ្មោះចូលរៀន - វិទ្យាល័យ ស្រែណូយ</title>
+    
+    <!-- ពុម្ពអក្សរខ្មែរ Moul និង Siemreap (ដូច Khmer OS Muol Light និង Khmer OS Siemreap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet" crossorigin="anonymous">
+
+    <!-- បណ្ណាល័យសម្រាប់ទាញយក JPG, PDF និង Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e40af;
+            --success: #15803d;
+            --danger: #b91c1c;
+            --bg: #eef2f6;
+            --font-moul: 'Khmer OS Muol Light', 'Khmer OS Muol', 'Moul', serif;
+            --font-body: 'Khmer OS Siemreap', 'Siemreap', 'Khmer OS Content', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: #111;
+        }
+
+        /* របារឧបករណ៍ខាងលើ */
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #ffffff;
+            border-bottom: 1px solid #cbd5e1;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .toolbar-title {
+            font-family: var(--font-moul);
+            font-weight: normal;
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-size: 13px;
+            padding: 7px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-save { background-color: var(--primary); }
+        .btn-new { background-color: #475569; }
+        .btn-print { background-color: #0f766e; }
+        .btn-pdf { background-color: #dc2626; }
+        .btn-jpg { background-color: #7c3aed; }
+        .btn-excel { background-color: var(--success); }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .btn-danger { background-color: var(--danger); }
+
+        .main-container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 15px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        /* ក្រដាសទម្រង់ A4 */
+        .page-wrapper {
+            overflow-x: auto;
+            max-width: 100%;
+            padding: 5px;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            padding: 15mm 18mm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            color: #000;
+            font-family: var(--font-body);
+            font-size: 11pt;
+            line-height: 2.0;
+            position: relative;
+        }
+
+        .moul {
+            font-family: var(--font-moul);
+            font-weight: normal;
+        }
+
+        /* ក្បាលទំព័រ */
+        .top-motto {
+            text-align: center;
+            line-height: 1.85;
+        }
+
+        .top-motto .kingdom {
+            font-size: 12pt;
+        }
+
+        .top-motto .nation {
+            font-size: 11pt;
+        }
+
+        .header-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 6px;
+        }
+
+        .org-info {
+            font-family: var(--font-body);
+            font-size: 11pt;
+            line-height: 1.85;
+            width: 65%;
+        }
+
+        .photo-box {
+            width: 30mm;
+            height: 38mm;
+            border: 1px solid #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 10pt;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background: #fafafa;
+        }
+
+        .photo-box:hover {
+            background: #f0f7ff;
+            border-color: var(--primary);
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .photo-box.has-photo img {
+            display: block;
+        }
+
+        .photo-box.has-photo .photo-placeholder {
+            display: none;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-top: -12px;
+            margin-bottom: 10px;
+        }
+
+        .title-section h1 {
+            font-size: 12pt;
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        /* ក្បាច់បន្ទាត់ខណ្ឌដូច Font Tacteing លេខ 6 */
+        .kbach-divider {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2px 0 6px;
+        }
+
+        .sub-authority {
+            text-align: center;
+            font-size: 11pt;
+            line-height: 1.9;
+            margin-bottom: 8px;
+        }
+
+        /* ទម្រង់បំពេញតាមជួរ */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 6px;
+            margin-bottom: 2px;
+        }
+
+        .indent-address {
+            padding-left: 65px;
+        }
+
+        .field-wrap {
+            display: inline-flex;
+            flex: 1;
+            min-width: 70px;
+            position: relative;
+        }
+
+        .field-wrap.w-xs { flex: 0 0 55px; min-width: 55px; }
+        .field-wrap.w-sm { flex: 0 0 95px; min-width: 95px; }
+        .field-wrap.w-md { flex: 0 0 155px; min-width: 155px; }
+        .field-wrap.w-lg { flex: 1.5; min-width: 180px; }
+
+        .fill-input, .fill-select {
+            width: 100%;
+            font-family: var(--font-body);
+            font-size: 11pt;
+            color: #00008b;
+            background: rgba(239, 246, 255, 0.55);
+            border: none;
+            border-bottom: 1px dotted #000;
+            padding: 0 4px;
+            height: 28px;
+            line-height: 28px;
+            outline: none;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .fill-input::placeholder {
+            color: #94a3b8;
+            font-size: 9.5pt;
+        }
+
+        .fill-input:focus, .fill-select:focus {
+            background: #dbeafe;
+            border-bottom: 1.5px solid var(--primary);
+        }
+
+        /* សម្រាប់បង្ហាញពេល Export PDF/JPG កុំឱ្យដាច់ស្រៈខ្មែរ */
+        .fill-display {
+            display: none;
+            width: 100%;
+            min-height: 25px;
+            border-bottom: 1px dotted #000;
+            padding: 0 4px;
+            color: #000;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.9;
+        }
+
+        .export-mode .fill-input,
+        .export-mode .fill-select {
+            display: none !important;
+        }
+
+        .export-mode .fill-display {
+            display: inline-block !important;
+        }
+
+        .export-mode .no-export {
+            display: none !important;
+        }
+
+        .export-mode .photo-box {
+            border: 1px solid #000;
+            background: #fff;
+        }
+
+        .helper-copy-btn {
+            font-family: var(--font-body);
+            font-size: 11px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            border-radius: 4px;
+            padding: 1px 6px;
+            cursor: pointer;
+            margin-left: 6px;
+        }
+
+        .helper-copy-btn:hover {
+            background: #bae6fd;
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #000;
+            cursor: pointer;
+        }
+
+        .closing-sentence {
+            text-indent: 45px;
+            margin-top: 10px;
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        /* កាលបរិច្ឆេទ និងហត្ថលេខា */
+        .signature-block {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+            margin-bottom: 20px;
+        }
+
+        .signature-inner {
+            text-align: center;
+            width: 64%;
+            font-size: 11pt;
+            line-height: 1.9;
+        }
+
+        .director-title {
+            font-family: var(--font-moul);
+            font-weight: normal;
+            font-size: 11pt;
+            margin-top: 4px;
+            margin-bottom: 58px;
+        }
+
+        /* កំណត់សម្គាល់ */
+        .notes-section {
+            margin-top: 15px;
+            font-size: 10pt;
+            line-height: 1.85;
+        }
+
+        .notes-title {
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 2px;
+        }
+
+        .notes-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .notes-list li {
+            padding-left: 14px;
+            position: relative;
+        }
+
+        .notes-list li::before {
+            content: "-";
+            position: absolute;
+            left: 0;
+        }
+
+        /* តារាងបញ្ជីអ្នកបានចុះឈ្មោះរួច */
+        .records-card {
+            width: 100%;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+
+        .records-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .records-header h2 {
+            font-family: var(--font-moul);
+            font-weight: normal;
+            font-size: 14px;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-family: var(--font-body);
+            background: #dbeafe;
+            color: var(--primary);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .search-input {
+            font-family: var(--font-body);
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            min-width: 240px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-weight: bold;
+        }
+
+        tr:hover td {
+            background-color: #f1f5f9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* ការកំណត់ពេលព្រីន / Print */
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+            .toolbar, .records-card, .no-print, .helper-copy-btn {
+                display: none !important;
+            }
+            .main-container {
+                margin: 0;
+                padding: 0;
+                max-width: none;
+            }
+            .page-wrapper {
+                overflow: visible;
+                padding: 0;
+            }
+            .page {
+                box-shadow: none;
+                margin: 0;
+                width: 210mm;
+                min-height: 297mm;
+                padding: 15mm 18mm;
+            }
+            .fill-input, .fill-select {
+                background: transparent !important;
+                color: #000 !important;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .fill-input::placeholder {
+                color: transparent !important;
+            }
+            .photo-box {
+                background: #fff !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- របារប៊ូតុងបញ្ជា -->
+    <div class="toolbar">
+        <div class="toolbar-title">ប្រព័ន្ធចុះឈ្មោះចូលរៀន - វិទ្យាល័យ ស្រែណូយ</div>
+        <div class="btn-group">
+            <button class="btn btn-save" onclick="saveStudent()">💾 រក្សាទុកទិន្នន័យ</button>
+            <button class="btn btn-new" onclick="resetForm()">➕ បង្កើតថ្មី</button>
+            <button class="btn btn-print" onclick="window.print()">🖨️ បោះពុម្ព</button>
+            <button class="btn btn-pdf" onclick="exportPDF()">📄 ទាញយក PDF</button>
+            <button class="btn btn-jpg" onclick="exportJPG()">🖼️ ទាញយក JPG</button>
+            <button class="btn btn-excel" onclick="exportExcel()">📊 ទាញយក Excel</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- ទម្រង់ក្រដាស A4 -->
+        <div class="page-wrapper">
+            <div class="page" id="certificate-page">
+                <input type="hidden" id="recordId">
+
+                <!-- ក្បាលទំព័រ -->
+                <div class="top-motto moul">
+                    <div class="kingdom">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                    <div class="nation">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                </div>
+
+                <div class="header-grid">
+                    <div class="org-info">
+                        <div>រដ្ឋបាលស្រុក វ៉ារិន</div>
+                        <div>វិទ្យាល័យ ស្រែណូយ</div>
+                    </div>
+
+                    <!-- ប្រអប់ដាក់រូបថត -->
+                    <div class="photo-box" id="photoBox" onclick="document.getElementById('photoInput').click()" title="ចុចដើម្បីជ្រើសរើសរូបថតសិស្ស">
+                        <img id="photoPreview" alt="រូបថតសិស្ស">
+                        <div class="photo-placeholder">
+                            <div>រូបថត</div>
+                            <div>៤ x ៦</div>
+                            <div class="no-print no-export" style="font-size:9px; color:#64748b; margin-top:4px;">(ចុចបញ្ចូល)</div>
+                        </div>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+                </div>
+
+                <!-- ចំណងជើង -->
+                <div class="title-section">
+                    <h1 class="moul">លិខិតបញ្ជាក់ការចុះឈ្មោះចូលរៀន</h1>
+                    <!-- ក្បាច់បន្ទាត់ខណ្ឌ (Tacteing) -->
+                    <div class="kbach-divider">
+                        <svg width="150" height="14" viewBox="0 0 150 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 7 Q35 7 58 7" stroke="#000" stroke-width="1"/>
+                            <circle cx="62" cy="7" r="1.6" fill="#000"/>
+                            <path d="M75 1.5 L81 7 L75 12.5 L69 7 Z" fill="#000"/>
+                            <circle cx="88" cy="7" r="1.6" fill="#000"/>
+                            <path d="M92 7 Q115 7 145 7" stroke="#000" stroke-width="1"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="sub-authority">
+                    <div class="moul" style="font-size:11pt;">នាយក វិទ្យាល័យស្រែណូយ</div>
+                    <div>សូមបញ្ជាក់ថា៖</div>
+                </div>
+
+                <!-- ព័ត៌មានសិស្ស -->
+                <div class="form-row">
+                    <span>សិស្សឈ្មោះ៖</span>
+                    <div class="field-wrap w-lg">
+                        <input type="text" class="fill-input" id="studentName" placeholder="នាមត្រកូល និងនាមខ្លួន">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>ភេទ៖</span>
+                    <div class="field-wrap w-sm">
+                        <select class="fill-select" id="gender">
+                            <option value=""></option>
+                            <option value="ប្រុស">ប្រុស</option>
+                            <option value="ស្រី">ស្រី</option>
+                        </select>
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <span>ថ្ងៃខែឆ្នាំកំណើត៖ ថ្ងៃទី</span>
+                    <div class="field-wrap w-xs">
+                        <input type="text" class="fill-input" id="dobDay" placeholder="ថ្ងៃ">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>ខែ</span>
+                    <div class="field-wrap w-md">
+                        <input type="text" class="fill-input" id="dobMonth" placeholder="ខែ">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>ឆ្នាំ</span>
+                    <div class="field-wrap w-sm">
+                        <input type="text" class="fill-input" id="dobYear" placeholder="ឆ្នាំ">
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <span>ទីលំនៅ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;៖ ភូមិ</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="pobVillage">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>ឃុំ/សង្កាត់</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="pobCommune">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>ក្រុង/ស្រុក/ខណ្ឌ</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="pobDistrict">
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row indent-address">
+                    <span>រាជធានី/ខេត្ត</span>
+                    <div class="field-wrap w-md">
+                        <input type="text" class="fill-input" id="pobProvince">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>។</span>
+                </div>
+
+                <div class="form-row">
+                    <span>ឪពុកឈ្មោះ៖</span>
+                    <div class="field-wrap w-lg">
+                        <input type="text" class="fill-input" id="fatherName">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>មុខរបរ</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="fatherJob">
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <span>ម្តាយឈ្មោះ៖</span>
+                    <div class="field-wrap w-lg">
+                        <input type="text" class="fill-input" id="motherName">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>មុខរបរ</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="motherJob">
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <span>ទីលំនៅបច្ចុប្បន្ន៖ ភូមិ</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="curVillage">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>ឃុំ/សង្កាត់</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="curCommune">
+                        <span class="fill-display"></span>
+                    </div>
+                    <button type="button" class="helper-copy-btn no-print no-export" onclick="copyAddress()" title="ចម្លងទីលំនៅដូចខាងលើ">ដូចខាងលើ</button>
+                </div>
+
+                <div class="form-row">
+                    <span>ក្រុង/ស្រុក/ខណ្ឌ</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="curDistrict">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>រាជធានី/ខេត្ត</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="curProvince">
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <span>អ្នកអាណាព្យាបាលឈ្មោះ៖</span>
+                    <div class="field-wrap w-md">
+                        <input type="text" class="fill-input" id="guardianName">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>មុខរបរ</span>
+                    <div class="field-wrap w-sm">
+                        <input type="text" class="fill-input" id="guardianJob">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>ត្រូវជា</span>
+                    <div class="field-wrap w-sm">
+                        <input type="text" class="fill-input" id="guardianRelation">
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <span>ពិតជាសិស្សរៀនថ្នាក់ទី</span>
+                    <div class="field-wrap w-xs">
+                        <input type="text" class="fill-input" id="grade" placeholder="១២">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>(</span>
+                    <div class="field-wrap w-xs">
+                        <input type="text" class="fill-input" id="gradeSection" placeholder="ក">
+                        <span class="fill-display"></span>
+                    </div>
+                    <span>)</span>
+                    <span>នៃ</span>
+                    <div class="field-wrap">
+                        <input type="text" class="fill-input" id="schoolName" placeholder="វិទ្យាល័យស្រែណូយ">
+                        <span class="fill-display"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <span>ក្នុងឆ្នាំសិក្សា២០២៦-២០២៧ បានចុះឈ្មោះចូលរៀនពិតប្រាកដមែន ដែលមាន៖</span>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="hasPoorCard" checked>
+                        <span>បណ្ណសមធម៌ក្រីក្រ</span>
+                    </label>
+                </div>
+
+                <div class="closing-sentence">
+                    លិខិតបញ្ជាក់នេះ ផ្តល់ជូនសាមីខ្លួនយកទៅប្រើប្រាស់ផ្លូវការ តាមដែលអាចប្រើបាន។
+                </div>
+
+                <!-- ផ្នែកកាលបរិច្ឆេទ និងហត្ថលេខា -->
+                <div class="signature-block">
+                    <div class="signature-inner">
+                        <div>ថ្ងៃពុធ ៩រោច ខែអស្សុជ ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០</div>
+                        <div>ធ្វើនៅ ស្រែណូយ, ថ្ងៃទី០៤ ខែវិច្ឆិកា ឆ្នាំ២០២៦</div>
+                        <div class="director-title">នាយកសាលា</div>
+                    </div>
+                </div>
+
+                <!-- កំណត់សម្គាល់ -->
+                <div class="notes-section">
+                    <div class="notes-title">កំណត់សម្គាល់</div>
+                    <ul class="notes-list">
+                        <li>លិខិតនេះប្រើបាន ល្គឹកណា គ្មានការកោសលុប</li>
+                        <li>លិខិតនេះ ពុំចេញជូនជាលើកទី២ទេ</li>
+                        <li>សាមីជនអាចថតចម្លងតាមច្បាប់ដើម សម្រាប់ប្រើប្រាស់ផ្ទាល់ខ្លួន។</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- តារាងបញ្ជីអ្នកបានចុះឈ្មោះរួច -->
+        <div class="records-card">
+            <div class="records-header">
+                <h2>
+                    បញ្ជីអ្នកដែលបានចុះឈ្មោះរួច
+                    <span class="badge" id="studentCount">0 នាក់</span>
+                </h2>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="text" class="search-input" id="searchInput" placeholder="🔍 ស្វែងរកតាមឈ្មោះ ឬថ្នាក់..." oninput="renderTable()">
+                    <button class="btn btn-excel btn-sm" onclick="exportExcel()">📊 ទាញយក Excel</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ល.រ</th>
+                            <th>ឈ្មោះសិស្ស</th>
+                            <th>ភេទ</th>
+                            <th>ថ្ងៃខែឆ្នាំកំណើត</th>
+                            <th>ថ្នាក់ទី</th>
+                            <th>ឈ្មោះឪពុក / ម្ដាយ</th>
+                            <th>ទីលំនៅបច្ចុប្បន្ន</th>
+                            <th>បណ្ណសមធម៌</th>
+                            <th>សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const STORAGE_KEY = 'srenoy_enrollments_v1';
+        const FIELD_IDS = [
+            'studentName', 'gender', 'dobDay', 'dobMonth', 'dobYear',
+            'pobVillage', 'pobCommune', 'pobDistrict', 'pobProvince',
+            'fatherName', 'fatherJob', 'motherName', 'motherJob',
+            'curVillage', 'curCommune', 'curDistrict', 'curProvince',
+            'guardianName', 'guardianJob', 'guardianRelation',
+            'grade', 'gradeSection', 'schoolName'
+        ];
+
+        let currentPhotoData = '';
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        function getStudents() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setStudents(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function copyAddress() {
+            document.getElementById('curVillage').value = document.getElementById('pobVillage').value;
+            document.getElementById('curCommune').value = document.getElementById('pobCommune').value;
+            document.getElementById('curDistrict').value = document.getElementById('pobDistrict').value;
+            document.getElementById('curProvince').value = document.getElementById('pobProvince').value;
+            showToast('បានចម្លងទីលំនៅរួចរាល់!');
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 300;
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    currentPhotoData = canvas.toDataURL('image/jpeg', 0.78);
+                    setPhotoPreview(currentPhotoData);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setPhotoPreview(dataUrl) {
+            const box = document.getElementById('photoBox');
+            const preview = document.getElementById('photoPreview');
+            if (dataUrl) {
+                preview.src = dataUrl;
+                box.classList.add('has-photo');
+            } else {
+                preview.removeAttribute('src');
+                box.classList.remove('has-photo');
+            }
+        }
+
+        function getFormData() {
+            const data = {
+                id: document.getElementById('recordId').value || ('stu_' + Date.now()),
+                hasPoorCard: document.getElementById('hasPoorCard').checked,
+                photo: currentPhotoData,
+                savedAt: new Date().toLocaleDateString('km-KH')
+            };
+            FIELD_IDS.forEach(id => {
+                data[id] = document.getElementById(id).value.trim();
+            });
+            return data;
+        }
+
+        function saveStudent() {
+            const data = getFormData();
+            if (!data.studentName) {
+                alert('សូមបញ្ចូលឈ្មោះសិស្សជាមុនសិន!');
+                document.getElementById('studentName').focus();
+                return;
+            }
+
+            const list = getStudents();
+            const existingIndex = list.findIndex(item => item.id === data.id);
+
+            if (existingIndex >= 0) {
+                list[existingIndex] = data;
+                showToast('បានកែប្រែ និងរក្សាទុកទិន្នន័យសិស្សរួចរាល់!');
+            } else {
+                list.unshift(data);
+                document.getElementById('recordId').value = data.id;
+                showToast('បានរក្សាទុកឈ្មោះសិស្សថ្មីរួចរាល់!');
+            }
+
+            try {
+                setStudents(list);
+                renderTable();
+            } catch (err) {
+                alert('ទំហំផ្ទុកក្នុង Browser ពេញ! សូមលុបទិន្នន័យចាស់ខ្លះ ឬកុំដាក់រូបថតធំពេក។');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('recordId').value = '';
+            FIELD_IDS.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('hasPoorCard').checked = true;
+            document.getElementById('photoInput').value = '';
+            currentPhotoData = '';
+            setPhotoPreview('');
+            showToast('ទម្រង់ថ្មីត្រូវបានសម្អាត!');
+        }
+
+        function loadStudent(id) {
+            const list = getStudents();
+            const item = list.find(s => s.id === id);
+            if (!item) return;
+
+            document.getElementById('recordId').value = item.id;
+            FIELD_IDS.forEach(fid => {
+                document.getElementById(fid).value = item[fid] || '';
+            });
+            document.getElementById('hasPoorCard').checked = !!item.hasPoorCard;
+            currentPhotoData = item.photo || '';
+            setPhotoPreview(currentPhotoData);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('បានបង្ហាញទិន្នន័យ៖ ' + item.studentName);
+        }
+
+        function deleteStudent(id) {
+            if (!confirm('តើអ្នកពិតជាចង់លុបឈ្មោះសិស្សនេះមែនទេ?')) return;
+            const list = getStudents().filter(s => s.id !== id);
+            setStudents(list);
+            if (document.getElementById('recordId').value === id) {
+                document.getElementById('recordId').value = '';
+            }
+            renderTable();
+            showToast('បានលុបទិន្នន័យរួចរាល់!');
+        }
+
+        function renderTable() {
+            const list = getStudents();
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const tbody = document.getElementById('studentTableBody');
+            document.getElementById('studentCount').textContent = list.length + ' នាក់';
+
+            const filtered = list.filter(s => {
+                const text = `${s.studentName} ${s.grade} ${s.gradeSection} ${s.fatherName} ${s.motherName} ${s.curVillage}`.toLowerCase();
+                return text.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="empty-state">មិនទាន់មានទិន្នន័យសិស្សចុះឈ្មោះនៅឡើយទេ</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((s, idx) => {
+                const dob = [s.dobDay, s.dobMonth, s.dobYear].filter(Boolean).join('/');
+                const gradeText = s.grade ? `ទី ${s.grade}${s.gradeSection ? ' (' + s.gradeSection + ')' : ''}` : '-';
+                const parents = [s.fatherName, s.motherName].filter(Boolean).join(' / ') || '-';
+                const addr = [s.curVillage, s.curCommune, s.curDistrict, s.curProvince].filter(Boolean).join(', ') || '-';
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${escapeHtml(s.studentName)}</strong></td>
+                        <td>${escapeHtml(s.gender || '-')}</td>
+                        <td>${escapeHtml(dob || '-')}</td>
+                        <td>${escapeHtml(gradeText)}</td>
+                        <td>${escapeHtml(parents)}</td>
+                        <td>${escapeHtml(addr)}</td>
+                        <td>${s.hasPoorCard ? 'មាន' : 'គ្មាន'}</td>
+                        <td>
+                            <button class="btn btn-save btn-sm" onclick="loadStudent('${s.id}')">មើល/កែ</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">លុប</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        async function captureCertificateCanvas() {
+            const page = document.getElementById('certificate-page');
+
+            page.querySelectorAll('.field-wrap').forEach(wrap => {
+                const control = wrap.querySelector('.fill-input, .fill-select');
+                const display = wrap.querySelector('.fill-display');
+                if (control && display) {
+                    display.textContent = control.value ? control.value : '\u00A0';
+                }
+            });
+
+            page.classList.add('export-mode');
+            await document.fonts.ready;
+
+            try {
+                const canvas = await html2canvas(page, {
+                    scale: 2.2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false
+                });
+                return canvas;
+            } finally {
+                page.classList.remove('export-mode');
+            }
+        }
+
+        async function exportJPG() {
+            showToast('កំពុងបង្កើតរូបភាព JPG...');
+            try {
+                const canvas = await captureCertificateCanvas();
+                const name = document.getElementById('studentName').value.trim() || 'សិស្ស';
+                const link = document.createElement('a');
+                link.download = `លិខិតបញ្ជាក់_${name}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.95);
+                link.click();
+                showToast('ទាញយក JPG បានជោគជ័យ!');
+            } catch (err) {
+                console.error(err);
+                alert('មិនអាចទាញយក JPG បានទេ៖ ' + err.message);
+            }
+        }
+
+        async function exportPDF() {
+            if (!window.jspdf) {
+                alert('បណ្ណាល័យ PDF មិនទាន់ផ្ទុករួចរាល់ទេ សូមពិនិត្យអ៊ីនធឺណិត ឬប្រើប៊ូតុង "បោះពុម្ព" រួច Save as PDF។');
+                return;
+            }
+            showToast('កំពុងបង្កើតឯកសារ PDF...');
+            try {
+                const canvas = await captureCertificateCanvas();
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+                const name = document.getElementById('studentName').value.trim() || 'សិស្ស';
+                pdf.save(`លិខិតបញ្ជាក់_${name}.pdf`);
+                showToast('ទាញយក PDF បានជោគជ័យ!');
+            } catch (err) {
+                console.error(err);
+                alert('មិនអាចបង្កើត PDF បានទេ៖ ' + err.message);
+            }
+        }
+
+        function exportExcel() {
+            let list = getStudents();
+            if (list.length === 0) {
+                const current = getFormData();
+                if (!current.studentName) {
+                    alert('មិនទាន់មានទិន្នន័យសិស្សសម្រាប់ទាញយក Excel ទេ!');
+                    return;
+                }
+                list = [current];
+            }
+
+            const rows = list.map((s, idx) => ({
+                'ល.រ': idx + 1,
+                'ឈ្មោះសិស្ស': s.studentName,
+                'ភេទ': s.gender,
+                'ថ្ងៃកំណើត': s.dobDay,
+                'ខែកំណើត': s.dobMonth,
+                'ឆ្នាំកំណើត': s.dobYear,
+                'ភូមិ (កំណើត)': s.pobVillage,
+                'ឃុំ/សង្កាត់ (កំណើត)': s.pobCommune,
+                'ស្រុក/ខណ្ឌ (កំណើត)': s.pobDistrict,
+                'ខេត្ត/រាជធានី (កំណើត)': s.pobProvince,
+                'ឈ្មោះឪពុក': s.fatherName,
+                'មុខរបរឪពុក': s.fatherJob,
+                'ឈ្មោះម្ដាយ': s.motherName,
+                'មុខរបរម្ដាយ': s.motherJob,
+                'ភូមិ (បច្ចុប្បន្ន)': s.curVillage,
+                'ឃុំ/សង្កាត់ (បច្ចុប្បន្ន)': s.curCommune,
+                'ស្រុក/ខណ្ឌ (បច្ចុប្បន្ន)': s.curDistrict,
+                'ខេត្ត/រាជធានី (បច្ចុប្បន្ន)': s.curProvince,
+                'អ្នកអាណាព្យាបាល': s.guardianName,
+                'មុខរបរអ្នកអាណាព្យាបាល': s.guardianJob,
+                'ត្រូវជា': s.guardianRelation,
+                'ថ្នាក់ទី': s.grade,
+                'ក្រុម/អក្សរ': s.gradeSection,
+                'សាលារៀន': s.schoolName,
+                'បណ្ណសមធម៌ក្រីក្រ': s.hasPoorCard ? 'មាន' : 'គ្មាន'
+            }));
+
+            if (window.XLSX) {
+                const ws = XLSX.utils.json_to_sheet(rows);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'បញ្ជីសិស្សចុះឈ្មោះ');
+                XLSX.writeFile(wb, 'បញ្ជីសិស្សចុះឈ្មោះចូលរៀន_២០២៦-២០២៧.xlsx');
+                showToast('ទាញយក Excel (.xlsx) បានជោគជ័យ!');
+            } else {
+                const headers = Object.keys(rows[0]);
+                const csv = [
+                    headers.join(','),
+                    ...rows.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','))
+                ].join('\n');
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'បញ្ជីសិស្សចុះឈ្មោះចូលរៀន.csv';
+                link.click();
+                showToast('ទាញយកជា CSV (បើកក្នុង Excel) រួចរាល់!');
+            }
+        }
+
+        renderTable();
+    </script>
+</body>
+</html>

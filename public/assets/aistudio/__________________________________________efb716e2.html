@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>តារាងសម្ភារៈ និងសង្ហារិម - វិទ្យាល័យ ស្រែណូយ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Moul&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --border-color: #1e293b;
+      --header-bg: #e2e8f0;
+      --total-bg: #f1f5f9;
+      --primary: #0f172a;
+      --accent: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Kantumruy Pro', 'Khmer OS Siemreap', sans-serif;
+      font-size: 13px;
+      color: var(--primary);
+      background-color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .toolbar {
+      max-width: 1200px;
+      margin: 0 auto 15px auto;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-add {
+      background-color: #16a34a;
+      color: #fff;
+    }
+    .btn-add:hover {
+      background-color: #15803d;
+    }
+
+    .btn-print {
+      background-color: var(--accent);
+      color: #fff;
+    }
+    .btn-print:hover {
+      background-color: #1d4ed8;
+    }
+
+    .page-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 28px 32px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      border-radius: 4px;
+    }
+
+    .kingdom-header {
+      text-align: center;
+      font-family: 'Moul', 'Khmer OS Muol Light', serif;
+      line-height: 1.8;
+      margin-bottom: 6px;
+    }
+
+    .kingdom-header .line1 {
+      font-size: 15px;
+    }
+
+    .kingdom-header .line2 {
+      font-size: 14px;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-family: 'Moul', 'Khmer OS Muol Light', serif;
+      font-size: 16px;
+      margin: 10px 0 16px 0;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 6px 20px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .meta-row-left {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .meta-row-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .editable-line {
+      border-bottom: 1px dotted #64748b;
+      min-width: 60px;
+      padding: 0 4px;
+      display: inline-block;
+      outline: none;
+    }
+
+    .editable-line:focus {
+      background-color: #eff6ff;
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 6px 5px;
+      word-wrap: break-word;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background-color: var(--header-bg);
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    tbody td {
+      height: 30px;
+    }
+
+    td[contenteditable="true"]:focus,
+    select:focus,
+    input:focus {
+      background-color: #eff6ff;
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .cell-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      color: inherit;
+      padding: 2px;
+    }
+
+    .cell-select {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .btn-del:hover {
+      background-color: #fee2e2;
+    }
+
+    tfoot td {
+      background-color: var(--total-bg);
+      font-weight: 700;
+    }
+
+    .footnote {
+      margin-top: 8px;
+      font-size: 12px;
+      font-style: italic;
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .signature-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 24px;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .sig-box .role-bold {
+      font-weight: 700;
+    }
+
+    .sig-box .moul-role {
+      font-family: 'Moul', 'Khmer OS Muol Light', serif;
+      font-size: 13px;
+    }
+
+    .sig-space {
+      height: 65px;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .toolbar, .no-print {
+        display: none !important;
+      }
+      .page-container {
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
+      .editable-line {
+        border-bottom: none;
+      }
+      .cell-select {
+        appearance: none;
+        -webkit-appearance: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <button class="btn btn-add" onclick="addRow()">+ បន្ថែមជួរដេក</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ បោះពុម្ព / រក្សាទុកជា PDF</button>
+  </div>
+
+  <div class="page-container">
+    <div class="kingdom-header">
+      <div class="line1">ព្រះរាជាណាចក្រកម្ពុជា</div>
+      <div class="line2">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+    </div>
+
+    <div class="doc-title">តារាងសម្ភារៈ និងសង្ហារិម</div>
+
+    <div class="meta-grid">
+      <div class="meta-row-left">
+        <span>អាជ្ញាធរកាន់កាប់ទ្រព្យសម្បត្តិរដ្ឋ ៖</span>
+        <strong>ក្រសួងអប់រំ យុវជន និងកីឡា</strong>
+      </div>
+      <div class="meta-row-right">
+        <span>សន្លឹកលេខ(១)៖</span>
+        <span class="editable-line text-center" contenteditable="true"></span>
+        <span>/ (២)៖</span>
+        <span class="editable-line text-center" contenteditable="true"></span>
+      </div>
+
+      <div class="meta-row-left">
+        <span>អង្គភាពប្រើប្រាស់ ៖</span>
+        <span>មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត</span>
+        <strong>សៀមរាប</strong>
+      </div>
+      <div class="meta-row-right">
+        <span>ប្រភេទ ៖</span>
+        <strong>រប</strong>
+      </div>
+
+      <div class="meta-row-left">
+        <span>ការិយាល័យប្រើប្រាស់ ៖</span>
+        <span>ការិយាល័យអប់រំ យុវជន និងកីឡា</span>
+        <strong>វ៉ារិន</strong>
+      </div>
+      <div></div>
+
+      <div class="meta-row-left">
+        <span>សាលា ៖</span>
+        <strong>វិទ្យាល័យ ស្រែណូយ</strong>
+      </div>
+      <div></div>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="inventoryTable">
+        <colgroup>
+          <col style="width: 3.5%;">  <!-- ល.រ -->
+          <col style="width: 7%;">    <!-- តាមប្រភេទ -->
+          <col style="width: 15.5%;"> <!-- បរិយាយ -->
+          <col style="width: 8%;">    <!-- ថ្ងៃខែឆ្នាំប្រើប្រាស់ -->
+          <col style="width: 8%;">    <!-- ឈ្មោះអ្នកផលិត -->
+          <col style="width: 8%;">    <!-- ឈ្មោះសំគាល់ -->
+          <col style="width: 7%;">    <!-- លេខតាមធុន -->
+          <col style="width: 6%;">    <!-- បរិមាណ -->
+          <col style="width: 8.5%;">  <!-- តម្លៃ (រៀល) -->
+          <col style="width: 6.5%;">  <!-- ស្ថានភាព -->
+          <col style="width: 6.5%;">  <!-- ប្រភព -->
+          <col style="width: 7.5%;">  <!-- អ្នកប្រើប្រាស់ -->
+          <col style="width: 8%;">    <!-- ស្លាកសំគាល់លើសម្ភារៈ -->
+          <col style="width: 4%;">    <!-- QR/លុប -->
+        </colgroup>
+        <thead>
+          <tr>
+            <th rowspan="2">ល.រ<br>(៣)</th>
+            <th rowspan="2">តាមប្រភេទ<br>(៤)(ក)</th>
+            <th rowspan="2">បរិយាយ<br>(៥)</th>
+            <th rowspan="2">ថ្ងៃខែឆ្នាំ<br>ប្រើប្រាស់<br>(៦)</th>
+            <th colspan="3">អត្តសញ្ញាណកម្ម (៧)</th>
+            <th rowspan="2">បរិមាណ<br>(៨)</th>
+            <th rowspan="2">តម្លៃ (រៀល)<br>(៩)</th>
+            <th rowspan="2">ស្ថានភាព<br>(១០)(ខ)</th>
+            <th rowspan="2">ប្រភព</th>
+            <th rowspan="2">អ្នកប្រើប្រាស់</th>
+            <th rowspan="2">ស្លាកសំគាល់<br>លើសម្ភារៈ</th>
+            <th rowspan="2">QR/<br>លុប</th>
+          </tr>
+          <tr>
+            <th>ឈ្មោះអ្នកផលិត</th>
+            <th>ឈ្មោះសំគាល់</th>
+            <th>លេខតាមធុន</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Rows generated dynamically -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="7" class="text-center">សរុប</td>
+            <td class="text-center" id="totalQty">0</td>
+            <td class="text-right" id="totalPrice">0</td>
+            <td colspan="5"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="footnote">
+      <span><strong>(ក):</strong> សការិ / សភការិ / សភពវ / សភបទ</span>
+      <span><strong>(ខ):</strong> ល្អ / មធ្យម / អន់ / ខូច</span>
+    </div>
+
+    <div class="signature-section">
+      <div class="sig-box">
+        <div class="role-bold">បានឃើញ និងឯកភាព</div>
+        <div class="moul-role">នាយកវិទ្យាល័យ ស្រែណូយ</div>
+        <div class="sig-space"></div>
+        <div>ឈ្មោះ៖ <span class="editable-line" contenteditable="true" style="min-width: 140px;"></span></div>
+      </div>
+      <div class="sig-box">
+        <div>ថ្ងៃទី <span class="editable-line text-center" contenteditable="true" style="min-width: 30px;"></span> ខែ <span class="editable-line text-center" contenteditable="true" style="min-width: 60px;"></span> ឆ្នាំ២០២៦</div>
+        <div class="role-bold">អ្នកធ្វើបញ្ជី / គ្រូបន្ទុកថ្នាក់</div>
+        <div class="sig-space"></div>
+        <div>ឈ្មោះ៖ <span class="editable-line" contenteditable="true" style="min-width: 140px;"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const khmerDigits = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+
+    function toKhmerNumber(num) {
+      return String(num).split('').map(d => khmerDigits[d] !== undefined ? khmerDigits[d] : d).join('');
+    }
+
+    function createRow(index) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-center row-num">${toKhmerNumber(index)}</td>
+        <td>
+          <select class="cell-select">
+            <option value=""></option>
+            <option value="សការិ">សការិ</option>
+            <option value="សភការិ">សភការិ</option>
+            <option value="សភពវ">សភពវ</option>
+            <option value="សភបទ">សភបទ</option>
+          </select>
+        </td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true" class="text-center"></td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true" class="text-center"></td>
+        <td><input type="number" min="0" class="cell-input text-center qty-input" oninput="calculateTotals()" /></td>
+        <td><input type="number" min="0" class="cell-input text-right price-input" oninput="calculateTotals()" /></td>
+        <td>
+          <select class="cell-select text-center">
+            <option value=""></option>
+            <option value="ល្អ">ល្អ</option>
+            <option value="មធ្យម">មធ្យម</option>
+            <option value="អន់">អន់</option>
+            <option value="ខូច">ខូច</option>
+          </select>
+        </td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true" class="text-center"></td>
+        <td class="text-center">
+          <button type="button" class="btn-del no-print" title="លុបជួរនេះ" onclick="deleteRow(this)">✕</button>
+        </td>
+      `;
+      return tr;
+    }
+
+    function addRow() {
+      const tbody = document.getElementById('tableBody');
+      const rowCount = tbody.rows.length + 1;
+      tbody.appendChild(createRow(rowCount));
+    }
+
+    function deleteRow(btn) {
+      const tr = btn.closest('tr');
+      tr.remove();
+      renumberRows();
+      calculateTotals();
+    }
+
+    function renumberRows() {
+      const rows = document.querySelectorAll('#tableBody tr');
+      rows.forEach((row, idx) => {
+        row.querySelector('.row-num').textContent = toKhmerNumber(idx + 1);
+      });
+    }
+
+    function calculateTotals() {
+      let totalQty = 0;
+      let totalPrice = 0;
+
+      document.querySelectorAll('.qty-input').forEach(input => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val)) totalQty += val;
+      });
+
+      document.querySelectorAll('.price-input').forEach(input => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val)) totalPrice += val;
+      });
+
+      document.getElementById('totalQty').textContent = totalQty.toLocaleString('en-US');
+      document.getElementById('totalPrice').textContent = totalPrice.toLocaleString('en-US');
+    }
+
+    // Initialize with 8 rows
+    for (let i = 1; i <= 8; i++) {
+      addRow();
+    }
+  </script>
+</body>
+</html>

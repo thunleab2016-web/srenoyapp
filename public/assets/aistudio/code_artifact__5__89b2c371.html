@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ឧបករណ៍អធិការកិច្ចថ្នាក់រៀន</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 0;
+      background-color: #e5e7eb;
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 9pt;
+      color: #000000;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 15mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background-color: #ffffff;
+      }
+      .page {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Header Section */
+    .national-motto {
+      text-align: center;
+      font-family: 'Khmer OS Muol Light', 'Moul', serif;
+      margin-bottom: 4px;
+    }
+    .national-motto .kingdom {
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+    .national-motto .motto {
+      font-size: 10pt;
+      line-height: 1.5;
+    }
+
+    .org-info {
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-family: 'Khmer OS Muol Light', 'Moul', serif;
+      font-size: 10pt;
+      margin-bottom: 8px;
+    }
+
+    .meta-info {
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .meta-line {
+      white-space: normal;
+    }
+
+    /* Main Evaluation Table */
+    table.eval-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 9pt;
+    }
+
+    table.eval-table col.col-section { width: 19.7%; }
+    table.eval-table col.col-indicator { width: 46.96%; }
+    table.eval-table col.col-good { width: 9.1%; }
+    table.eval-table col.col-improve { width: 7.58%; }
+    table.eval-table col.col-comment { width: 16.66%; }
+
+    table.eval-table th,
+    table.eval-table td {
+      border: 1px solid #000000;
+      padding: 3px 6px;
+      vertical-align: top;
+    }
+
+    /* Header Shading & Alignment */
+    table.eval-table thead th {
+      background-color: #C5E0B3;
+      text-align: center;
+      vertical-align: middle;
+      font-weight: normal;
+      padding: 5px 4px;
+    }
+    table.eval-table thead th.bold-hdr {
+      font-weight: bold;
+    }
+
+    /* Section Column (Col 1) */
+    td.section-cell {
+      vertical-align: top;
+      padding-top: 6px;
+      font-weight: bold;
+    }
+    td.section-cell .points {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    /* Step Sub-header inside VII */
+    td.step-title {
+      font-weight: bold;
+      padding-top: 5px;
+      padding-bottom: 2px;
+      border-bottom: none !important;
+    }
+
+    /* Item Rows inside a Section (no inner horizontal borders) */
+    tr.item-row td.ind-cell,
+    tr.item-row td.cb-cell {
+      border-top: none !important;
+      border-bottom: none !important;
+      padding-top: 2px;
+      padding-bottom: 2px;
+      vertical-align: middle;
+    }
+    tr.item-row.first-item td.ind-cell,
+    tr.item-row.first-item td.cb-cell {
+      padding-top: 5px;
+    }
+    tr.item-row.last-item td.ind-cell,
+    tr.item-row.last-item td.cb-cell {
+      border-bottom: 1px solid #000000 !important;
+      padding-bottom: 5px;
+    }
+
+    /* Step title row checkbox cells (empty, no bottom border) */
+    tr.step-row td.cb-cell {
+      border-bottom: none !important;
+    }
+
+    td.ind-cell {
+      padding-left: 8px;
+      padding-right: 6px;
+    }
+
+    .ind-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .ind-num {
+      min-width: 18px;
+      flex-shrink: 0;
+    }
+
+    td.cb-cell {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* Square Checkbox matching Wingdings F06F */
+    input.chk-box {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 11px;
+      height: 11px;
+      border: 1.2px solid #000000;
+      background-color: #ffffff;
+      display: inline-block;
+      vertical-align: middle;
+      margin: 0;
+      cursor: pointer;
+      position: relative;
+    }
+    input.chk-box:checked::after {
+      content: "✓";
+      position: absolute;
+      top: -3px;
+      left: 1px;
+      font-size: 10px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    /* Total Row */
+    tr.total-row td {
+      background-color: #A8D08D;
+      font-weight: bold;
+      text-align: right;
+      vertical-align: middle;
+      padding: 6px 8px;
+    }
+
+    /* Bottom Recommendation & Signatures */
+    .recommendation {
+      margin-top: 10px;
+      font-size: 9pt;
+      line-height: 2;
+    }
+    .recommendation-line {
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+    }
+    .recommendation-label {
+      font-weight: bold;
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+    .dotted-fill {
+      flex: 1;
+      border-bottom: 1px dotted #000000;
+      height: 1.2em;
+    }
+    .dotted-line-full {
+      width: 100%;
+      border-bottom: 1px dotted #000000;
+      height: 1.8em;
+    }
+    .dotted-line-end {
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+    }
+
+    .footer-signatures {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 18px;
+      font-size: 9pt;
+      page-break-inside: avoid;
+    }
+
+    .teacher-comment-box {
+      width: 46%;
+      text-align: center;
+    }
+    .teacher-comment-box .box-title {
+      margin-bottom: 4px;
+    }
+    .teacher-comment-box .dot-row {
+      border-bottom: 1px dotted #000000;
+      height: 1.7em;
+      margin: 0 auto;
+      width: 90%;
+    }
+    .teacher-comment-box .sig-label {
+      margin-top: 6px;
+    }
+
+    .observer-sig-box {
+      width: 44%;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .observer-sig-box .date-line {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Top National Motto -->
+    <div class="national-motto">
+      <div class="kingdom">ព្រះរាជាណាចក្រកម្ពុជា</div>
+      <div class="motto">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+    </div>
+
+    <!-- Organization Details (Left) -->
+    <div class="org-info">
+      <div>មន្ទីរអប់រំ យុវជន និងកីឡា.......................</div>
+      <div>ការិយាល័យ.................................................</div>
+      <div>សាលា............................................................</div>
+    </div>
+
+    <!-- Document Title -->
+    <div class="doc-title">ឧបករណ៍អធិការកិច្ចថ្នាក់រៀន</div>
+
+    <!-- Class & Teacher Metadata -->
+    <div class="meta-info">
+      <div class="meta-line">ឈ្មោះគ្រូបង្រៀន......................................................ភេទ.........បទពិសោធបង្រៀន......................លេខទូរសព្ទ........................................</div>
+      <div class="meta-line">មុខវិជ្ជា .................................ជំពូកទី ...........មេរៀនទី..........ចំណងជើងមេរៀន........................................................................</div>
+      <div class="meta-line">ថ្នាក់ទី.............សិស្សសរុប ...........នាក់ ស្រី .......នាក់ អវត្តមាន .........នាក់ ស្រី......នាក់</div>
+      <div class="meta-line">កាលបរិច្ឆេទ ...................................... រយៈពេល ..........ចាប់ពីម៉ោង............ដល់ម៉ោង......................</div>
+    </div>
+
+    <!-- Main Inspection Table -->
+    <table class="eval-table">
+      <colgroup>
+        <col class="col-section">
+        <col class="col-indicator">
+        <col class="col-good">
+        <col class="col-improve">
+        <col class="col-comment">
+      </colgroup>
+      <thead>
+        <tr>
+          <th rowspan="2">ផ្នែកវាយតម្លៃ</th>
+          <th rowspan="2">សូចនាករវាយតម្លៃ</th>
+          <th colspan="2" class="bold-hdr">លទ្ធផលវាយតម្លៃ</th>
+          <th rowspan="2">យោបល់</th>
+        </tr>
+        <tr>
+          <th class="bold-hdr">ល្អ</th>
+          <th class="bold-hdr">កែលម្អ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Section I (8 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="8" class="section-cell">
+            <div>I. ការរៀបចំថ្នាក់រៀន</div>
+            <div class="points">(៨ ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>បរិយាកាសថ្នាក់រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="8"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>ការរៀបចំបង្គុយសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>មានតារាងទាំង៩</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>មានបិទតាំងរូបមន្ត រូបភាព ពាក្យស្លោក</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>ការតុបតែងថ្នា្កក់រៀនឆ្លើយតបទៅនឹងកម្រិតថ្នាក់</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">6.</span><span>ការតុបតែងថ្នាក់រៀនបម្រើឱ្យខ្លឹមសារមេរៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">7.</span><span>អនាម័យថ្នាក់រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">8.</span><span>អនាម័យសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section II (6 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="6" class="section-cell">
+            <div>II. វិន័យក្នុងថ្នាក់រៀន</div>
+            <div class="points">(៦ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>ការគោរពតាមបទបញ្ជាផ្ទៃក្នុង</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="6"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>សិស្សចេញនិងចូលតាមម៉ោងកំណត់</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>គ្រូចេញនិងចូលតាមម៉ោងកំណត់</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>សណ្ដាប់ធ្នាប់ពេលបង្រៀននិងរៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>សិស្សអនុវត្តតាមការណែនាំ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">6.</span><span>ការគ្រប់គ្រងថ្នាក់រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section III (15 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="15" class="section-cell">
+            <div>III.ឯកសាររដ្ឋបាលគ្រូ</div>
+            <div class="points">(១៥ ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>សៀវភៅហៅឈ្មោះសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="15"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>សៀវភៅសម្រង់ពិន្ទុសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>សៀវភៅ/បញ្ជីសារពើភណ្ឌ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>សៀវភៅតាមដានការសិក្សាសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>សៀវភៅប្រជុំបច្ចេកទេស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">6.</span><span>សៀវភៅអនុសាសន៍</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">7.</span><span>សៀវភៅប្រជុំ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">8.</span><span>សៀវភៅកិច្ចតែងការបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">9.</span><span>សៀវភៅសម្រង់អត្ថបទ/វេន<strong>(វេនសម្រាប់បឋមសិក្សា)</strong></span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">10.</span><span>សៀវភៅសេវាបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">11.</span><span>សៀវភៅប្រគល់-ទទួលសម្ភារៈ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">12.</span><span>សៀវភៅកំណត់ត្រាគ្រូ<strong>(ឧត្ដមានុវត្តន៍ / បញ្ហាប្រឈម)</strong></span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">13.</span><span>សៀវភៅទំនាក់ទំនងជាមួយមាតាបិតាសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">14.</span><span>សៀវភៅសិក្ខាគារិក</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">15.</span><span>សៀវភៅផែនការបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section IV (10 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="10" class="section-cell">
+            <div>IV. កិច្ចតែងការបង្រៀន</div>
+            <div class="points">(១០ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>មានកិច្ចតែងការបង្រៀន <strong>(សរសេរដៃ វាយកុំព្យូទ័រ ថតចម្លង)</strong></span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="10"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>កំណត់វត្ថុបំណងមេរៀនច្បាស់លាស់</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>បានធ្វើបច្ចុប្បន្នកម្មលើកិច្ចតែងការបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>បានចុះទិដ្ឋាការលើកិច្ចតែងការបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>បានប្រើកិច្ចតែងការក្នុងម៉ោងបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">6.</span><span>មានកំណត់ពេលវេលាតាមជំហាននីមួយៗ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">7.</span><span>បានកំណត់ពីសម្ភារៈឧបទេសដែលត្រូវប្រើ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">8.</span><span>បានកំណត់ពីវិធីសាស្ត្របង្រៀនដែលត្រូវប្រើ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">9.</span><span>មានបីកូឡោន និងប្រាំជំហាន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">10.</span><span>ខ្លឹមសារមេរៀនផ្សារភ្ជាប់ទៅនឹងជីវភាពរស់នៅ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section V (5 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="5" class="section-cell">
+            <div>V.ការប្រើសៀវភៅ</div>
+            <div>&nbsp;&nbsp;&nbsp;សិក្សាគោល</div>
+            <div class="points">​(៥ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>សិស្សមានសៀវភៅសិក្សាគោលគ្រប់គ្នា</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="5"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>សិស្សបានប្រើសៀវភៅសិក្សាគោលក្នុងម៉ោងសិក្សាគ្រប់គ្នា</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>គ្រូបានណែនាំពីរបៀបប្រើសៀវភៅសិក្សាគោល</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>សិស្សដឹងពីរបៀបប្រើសៀវភៅសិក្សាគោល</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>សៀវភៅសិក្សាគោលមានការថែទាំបានល្អ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section VI (7 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="7" class="section-cell">
+            <div>VI.ការប្រើសម្ភារៈឧបទេស</div>
+            <div class="points">(៧ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>មានសម្ភារៈសំបូរបែប</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="7"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>បានប្រើសម្ភារៈក្នុងម៉ោងបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>ការប្រើសម្ភារៈឧបទេសឆ្លើយតបទៅនឹងខ្លឹមសារមេរៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>សម្ភារៈឧបទេសមានទំហំសមស្របសម្រាប់ការបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>មានភាពច្នៃប្រឌិតខ្ពស់ក្នុងការប្រើសម្ភារៈឧបទេស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">6.</span><span>សម្ភារៈឧបទេសផ្សារភ្ជាប់ទៅនឹងជីវភាពរស់នៅ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">7.</span><span>សិស្សចេះប្រើសម្ភារៈឧបទេសក្នុងការដោះស្រាយលំហាត់</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section VII (5 Steps, total 32 rows: 5 step-title rows + 27 item rows) -->
+        <!-- Step 1 -->
+        <tr class="step-row">
+          <td rowspan="32" class="section-cell">
+            <div>VII.ដំណើរការបង្រៀន</div>
+            <div class="points">(២៧ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell step-title">ជំហានទី១</td>
+          <td class="cb-cell"></td>
+          <td class="cb-cell"></td>
+          <td rowspan="5"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>ពិនិត្យវត្តមានសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>ពង្រឹងវិន័យ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>ពិនិត្យអនាម័យថ្នាក់រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>ការប្រើពេលវេលាសមស្រប</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Step 2 -->
+        <tr class="step-row">
+          <td class="ind-cell step-title">ជំហានទី២</td>
+          <td class="cb-cell"></td>
+          <td class="cb-cell"></td>
+          <td rowspan="5"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>កែកិច្ចការផ្ទះ (ការប្រើសន្លឹកកិច្ចការស្វ័យសិក្សា)</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>រំឭកមេរៀនចាស់</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>សំណួរភ្ជាប់មេរៀនថ្មី</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>ការប្រើពេលវេលាសមស្រប</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Step 3 -->
+        <tr class="step-row">
+          <td class="ind-cell step-title">ជំហានទី៣</td>
+          <td class="cb-cell"></td>
+          <td class="cb-cell"></td>
+          <td rowspan="14"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>បង្ហាញចំណងជើងមេរៀនថ្មី</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>លំនាំនៃការបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>បរិយាកាសរៀនសូត្រ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>មានអន្តរកម្មរវាងគ្រូ និងសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>មានអន្តរកម្មរវាងសិស្ស និងសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">6.</span><span>ផ្ដល់ឱកាសឱ្យសិស្សបានចូលរួមគ្រប់គ្នា</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">7.</span><span>សិស្សបានធ្វើសកម្មភាព (បុគ្គល,ដៃគូ, ក្រុមតូច,ក្រុមធំ)</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">8.</span><span>ប្រើកាយវិការ ពាក្យសំដីសមរម្យជាមួយសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">9.</span><span>គ្រូប្រតិបត្តិចំពោះសិស្សដោយការគោរព</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">10.</span><span>ការប្រើក្ដារខៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">11.</span><span>ការបកស្រាយខ្លឹមសារមេរៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">12.</span><span>ការយកចិត្តទុកដាក់ចំពោះសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">13.</span><span>ការប្រើពេលវេលាសមស្រប</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Step 4 -->
+        <tr class="step-row">
+          <td class="ind-cell step-title">ជំហានទី៤</td>
+          <td class="cb-cell"></td>
+          <td class="cb-cell"></td>
+          <td rowspan="3"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>ការវាយតម្លៃលទ្ធផលសិក្សា</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>ការប្រើពេលវេលាសមស្រប</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Step 5 -->
+        <tr class="step-row">
+          <td class="ind-cell step-title">ជំហានទី៥</td>
+          <td class="cb-cell"></td>
+          <td class="cb-cell"></td>
+          <td rowspan="5"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>កិច្ចការផ្ទះ(ការប្រើសន្លឹកកិច្ចការស្វ័យសិក្សា)</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>កិច្ចការផ្ទះ(គ្រូដាក់សំណួរ/លំហាត់)</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>បណ្ដាំផ្ញើ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>ការប្រើពេលវេលាសមស្រប</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section VIII (6 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="6" class="section-cell">
+            <div>VIII. សម្រេចវត្ថុបំណង</div>
+            <div class="points">(៦ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>សិស្សភាគច្រើនយល់ខ្លឹមសារមេរៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="6"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>សិស្សអាចបកស្រាយខ្លឹមសារមេរៀនបាន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>សិស្សអាចដោះស្រាយបានបញ្ហាដែលគ្រូដាក់ឱ្យ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>សិស្សអាចផ្សារភ្ជាប់ខ្លឹមសារមេរៀនទៅនឹងជីវភាពរស់នៅ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>សិស្សអាចចែករំលែកខ្លឹមសារមេរៀនបាន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">6.</span><span>សិស្សអាចបង្កើតសំណួរ និងបញ្ហាឱ្យគ្នាដោះស្រាយ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Section IX (5 items) -->
+        <tr class="item-row first-item">
+          <td rowspan="5" class="section-cell">
+            <div>IX. កិច្ចការផ្ទះ</div>
+            <div class="points">(៥ពិន្ទុ)</div>
+          </td>
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">1.</span><span>បានដាក់កិច្ចការផ្ទះឱ្យសិស្សធ្វើក្នុងម៉ោងបង្រៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td rowspan="5"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">2.</span><span>ខ្លឹមសារកិច្ចការផ្ទះសមស្របទៅនឹងសមត្ថភាពសិស្ស</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">3.</span><span>ខ្លឹមសារកិច្ចការផ្ទះបានផ្សារភ្ជាប់ទៅនឹងជីវភាពរស់នៅ</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">4.</span><span>ខ្លឹមសារកិច្ចការផ្ទះឆ្លើយតបទៅនឹងខ្លឹមសារមេរៀន</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+        <tr class="item-row last-item">
+          <td class="ind-cell"><div class="ind-item"><span class="ind-num">5.</span><span>ប្រើសន្លឹកកិច្ចការស្វ័យសិក្សា</span></div></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+          <td class="cb-cell"><input type="checkbox" class="chk-box"></td>
+        </tr>
+
+        <!-- Total Score Row -->
+        <tr class="total-row">
+          <td colspan="2">ពិន្ទុសរុប (៨៩)</td>
+          <td colspan="3">......................../៨៩ពិន្ទុ</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Recommendation Lines -->
+    <div class="recommendation">
+      <div class="recommendation-line">
+        <span class="recommendation-label">អនុសាសន៍៖</span>
+        <span class="dotted-fill"></span>
+      </div>
+      <div class="dotted-line-full"></div>
+      <div class="dotted-line-end">
+        <span class="dotted-fill"></span><span>។</span>
+      </div>
+    </div>
+
+    <!-- Bottom Signatures -->
+    <div class="footer-signatures">
+      <div class="teacher-comment-box">
+        <div class="box-title">យោបល់គ្រូបង្រៀន</div>
+        <div class="dot-row"></div>
+        <div class="dot-row"></div>
+        <div class="dot-row"></div>
+        <div class="dot-row"></div>
+        <div class="dot-row"></div>
+        <div class="dot-row"></div>
+        <div class="sig-label">ហត្ថលេខា</div>
+      </div>
+      <div class="observer-sig-box">
+        <div class="date-line">ថ្ងៃទី.............ខែ.............ឆ្នាំ ២០...</div>
+        <div>ហត្ថលេខា និងឈ្មោះអ្នកសង្កេតការបង្រៀន</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

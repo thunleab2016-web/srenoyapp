@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ប័ណ្ណស្វ័យវាយតម្លៃការងារអធិការកិច្ចអចិន្ត្រៃយ៍សម្រាប់គណៈគ្រប់គ្រងសាលារៀន</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 10mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 0;
+      background-color: #e5e7eb;
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 12pt;
+      color: #000000;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 297mm;
+      min-height: 210mm;
+      margin: 0 auto;
+      padding: 10mm 15mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background-color: #ffffff;
+      }
+      .page {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Header Section */
+    .national-motto {
+      text-align: center;
+      font-family: 'Khmer OS Muol Light', 'Moul', serif;
+      font-size: 11pt;
+      line-height: 1.7;
+      margin-bottom: 6px;
+    }
+
+    .org-info {
+      font-family: 'Khmer OS Muol Light', 'Moul', serif;
+      font-size: 11pt;
+      line-height: 1.75;
+      margin-bottom: 8px;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-family: 'Khmer OS Muol Light', 'Moul', serif;
+      font-size: 12pt;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    /* Main Table */
+    table.eval-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 12pt;
+    }
+
+    table.eval-table col.col-no { width: 7.41%; }
+    table.eval-table col.col-content { width: 52.81%; }
+    table.eval-table col.col-improve { width: 6.46%; }
+    table.eval-table col.col-good { width: 5.91%; }
+    table.eval-table col.col-evidence { width: 27.41%; }
+
+    table.eval-table th,
+    table.eval-table td {
+      border: 1px solid #000000;
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+
+    table.eval-table thead th {
+      font-family: 'Khmer OS Muol Light', 'Moul', serif;
+      font-size: 12pt;
+      font-weight: normal;
+      text-align: center;
+      vertical-align: middle;
+      background-color: #ffffff;
+      padding: 8px 6px;
+    }
+    table.eval-table thead th.sub-hdr {
+      font-size: 11pt;
+      line-height: 1.5;
+    }
+
+    table.eval-table tbody td.col-no {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.eval-table tbody td.col-justify {
+      text-align: justify;
+    }
+
+    table.eval-table tbody td.col-score {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.eval-table tbody td p {
+      margin: 0 0 6px 0;
+    }
+    table.eval-table tbody td p:last-child {
+      margin-bottom: 0;
+    }
+
+    table.eval-table tr {
+      page-break-inside: avoid;
+    }
+
+    /* Total Row */
+    tr.total-row td.total-label {
+      font-family: 'Khmer OS Muol Light', 'Moul', serif;
+      font-size: 12pt;
+      text-align: right;
+      vertical-align: middle;
+      padding: 8px 12px;
+    }
+    tr.total-row td.total-points {
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 12pt;
+      vertical-align: middle;
+      padding: 8px 10px;
+    }
+
+    /* Footer Signature Block */
+    .signature-section {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-end;
+      page-break-inside: avoid;
+    }
+    .signature-box {
+      text-align: center;
+      font-family: 'Khmer OS Siemreap', 'Siemreap', sans-serif;
+      font-size: 11pt;
+      line-height: 1.9;
+      min-width: 52%;
+    }
+    .signature-role {
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- National Motto -->
+    <div class="national-motto">
+      <div>ព្រះរាជាណាចក្រកម្ពុជា</div>
+      <div>ជាតិ &nbsp;សាសនា ព្រះមហាក្សត្រ</div>
+    </div>
+
+    <!-- Organization Details -->
+    <div class="org-info">
+      <div>មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្ត …………………</div>
+      <div>ការិយាល័យអប់រំ យុវជននិងកីឡា</div>
+      <div>ក្រុង/ស្រុក/ខណ្ឌ ………………..</div>
+      <div>សាលា ……………………….</div>
+    </div>
+
+    <!-- Document Title -->
+    <div class="doc-title">ប័ណ្ណស្វ័យវាយតម្លៃការងារអធិការកិច្ចអចិន្ត្រៃយ៍សម្រាប់គណៈគ្រប់គ្រងសាលារៀន</div>
+
+    <!-- Evaluation Table -->
+    <table class="eval-table">
+      <colgroup>
+        <col class="col-no">
+        <col class="col-content">
+        <col class="col-improve">
+        <col class="col-good">
+        <col class="col-evidence">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>ល.រ</th>
+          <th>ខ្លឹមសារ</th>
+          <th class="sub-hdr">កែលម្អ<br>(០)</th>
+          <th class="sub-hdr">ល្អ<br>(១)</th>
+          <th>ឯកសារភ័ស្តុតាង</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-no">១</td>
+          <td class="col-justify">គ្រប់គ្រង និងត្រួតពិនិត្យនិយ័តភាពនៃការបង្រៀន និងរៀនប្រចាំថ្ងៃ (វត្តមានគ្រូ វត្តមានសិស្ស ម៉ោងចូល ម៉ោងចេញលេង ម៉ោងចេញទៅផ្ទះ)</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>សៀវភៅស្រង់អវត្តមានប្រចាំថ្ងៃ គ្រូ និងសិស្ស និងសេវាគ្រូ សិស្ស ប្រចាំថ្ងៃ</td>
+        </tr>
+        <tr>
+          <td class="col-no">២</td>
+          <td>រៀបចំផែនការអធិការកិច្ចថ្នាក់រៀនតាមកម្រិតថ្នាក់ និងមុខវិជ្ជា ព្រមទាំងធ្វើបច្ចុប្បន្នកម្ម ប្រចាំខែ ឆមាស និងប្រចាំឆ្នាំ</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>ផែនការអធិការកិច្ចថ្នាក់រៀន៖</p>
+            <p>ប្រចាំខែ</p>
+            <p>ឆមាស</p>
+            <p>ប្រចាំឆ្នាំ</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">៣</td>
+          <td>ពិនិត្យ និងចុះហត្ថលេខា ឬចុះទិដ្ឋការលើកិច្ចការរដ្ឋបាលថ្នាក់ និងរដ្ឋបាលគ្រូ ប្រចាំខែ</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>-រដ្ឋបាលថ្នាក់ (តារាងទាំង៩និងផ្សេងៗ សៀវភៅសម្រង់អត្ថបទ(មធ្យម)/សៀវភៅវេន(បឋម) សៀវភៅសម្រង់អវត្តមាន)</p>
+            <p>-រដ្ឋបាលគ្រូ (សៀវភៅអនុសាសន៍ សៀវប្រជុំបច្ចេកទេស កិច្ចតែងការបង្រៀន បញ្ជីពិន្ទុ បញ្ជីហៅឈ្មោះ សៀវភៅផែនការបង្រៀន សៀវភៅទំនាក់ទំនងមាតាបិតាសិស្ស សៀវភៅប្រគល់ទទួលសម្ភារៈ សៀវភៅតាមដានការសិក្សា...)</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">៤</td>
+          <td>អនុវត្តផែនការអធិការកិច្ចថ្នាក់រៀន ព្រមទាំងផ្ដល់ព័ត៌មានត្រឡប់ផ្ទាល់មាត់ និងលាយលក្ខណ៍អក្សរក្នុងសៀវភៅអនុសាសន៍ បន្ទាប់ពីចុះអធិការថ្នាក់រៀនដល់គ្រូបង្រៀន</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>ផែនការអធិការកិច្ចថ្នាក់រៀន</p>
+            <p>សរសេរអនុសាសន៍ក្នុងសៀវភៅគ្រូ និងឧបកណ៍អធិការកិច្ចថ្នាក់រៀន</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">៥</td>
+          <td class="col-justify">បូកសរុបរបាយការណ៍ អធិការកិច្ចថ្នាក់រៀន និងផ្សព្វផ្សាយក្នុងកិច្ចប្រជុំបច្ចេកទេសប្រចាំខែឱ្យបានទៀងទាត់</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>របាយការណ៍ អធិការកិច្ចថ្នាក់រៀន</p>
+            <p>កំណត់ហេតុ បញ្ជីវត្តមានអ្នកចូលរួមកិច្ចប្រជុំបច្ចេកទេសប្រចាំខែ</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">៦</td>
+          <td><strong>ដឹកនាំ និងរៀបចំតេស្តស្តង់ដាប្រឡងប្រចាំខែ ឆមាស តេស្តដើមឆ្នាំ ចុងឆ្នាំ និងការប្រឡងបញ្ចប់ភូមិសិក្សា</strong> ព្រមទាំងចូលរួមសហការសម្របសម្រួលក្នុងដំណើរការតេស្តថ្នាក់ជាតិ ថ្នាក់តំបន់ ថ្នាក់អន្តរជាតិ និងការប្រឡងសិស្សពូកែ</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p><strong>ឯកសារតេស្តស្តង់ដាប្រឡងប្រចាំខែ ឆមាស តេស្តដើមឆ្នាំ ចុងឆ្នាំ វិញ្ញាសារប្រឡងបញ្ចប់ភូមិសិក្សា</strong> បឋមភូមិ</p>
+            <p>របាយការណ៍ ស្តីពីដំណើរការចូលរួមសហការតេស្តថ្នាក់ជាតិ ថ្នាក់តំបន់ ថ្នាក់អន្តរជាតិ និងការប្រឡងសិស្សពូកែ</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">៧</td>
+          <td class="col-justify">ដឹកនាំ ត្រួតពិនិត្យ និងបូកសរុបការប្រើប្រាស់សន្លឹកកិច្ចការស្វ័យសិក្សាតាមមេរៀន​​​ គ្រប់មុខវិជា្ជ និងគ្រប់កម្រិតថ្នាក់ ​ដើម្បីឱ្យក្លាយទៅជាឯកសារហ្វឹកហាត់កិច្ចការផ្ទះ ព្រមទាំងធានាថាកិច្ចការសិស្សទាំងអស់ត្រូវបានត្រួតពិនិត្យ និងកែ ជាប្រចាំ</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>បូកសរុបការប្រើប្រាស់សន្លឹកកិច្ចការស្វ័យសិក្សាតាមមេរៀន​​​ គ្រប់មុខវិជា្ជ និងគ្រប់កម្រិតថ្នាក់</td>
+        </tr>
+        <tr>
+          <td class="col-no">៨</td>
+          <td class="col-justify">រៀបចំ និងដឹកនាំកិច្ចប្រជុំបច្ចេកទេសប្រចាំខែ ព្រមទាំងបំប៉នសមត្ថភាពលើវិធីសាស្រ្តបង្រៀន និងរៀនជាប្រចាំ តាមរយៈថ្នាក់បង្ហាញ ឬថ្នាក់និទស្សន៍</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>ផែនការប្រជុំបច្ចេកទេសប្រចាំខែ</p>
+            <p>ផែនការបំប៉នសមត្ថភាពលើវិធីសាស្រ្តបង្រៀន និងរៀន</p>
+            <p>ផែនការធ្វើថ្នាក់បង្ហាញ ឬថ្នាក់និទស្សន៍</p>
+            <p>កំណត់ហេតុ របាយការណ៍ បញ្ជីវត្តមាន</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">៩</td>
+          <td>ដឹកនាំក្រុមបច្ចេកទេសតាមមុខវិជ្ជា ដើម្បីរកវិធីជួយសិស្សរៀនយឺត តាមរយៈកម្មវិធីសិស្សជួយសិស្ស ឬក្លឹបសិក្សា ឱ្យមានប្រសិទ្ធភាព</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>ផែនការជួយសិស្សរៀនយឺតតាមខែ</p>
+            <p>របាយការណ៍ក្លឹបសិក្សា</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">១០</td>
+          <td class="col-justify">ជំរុញ និងគាំទ្រការផលិត ព្រមទាំងការប្រើប្រាស់សម្ភារៈឧបទេសក្នុងម៉ោងបង្រៀនឱ្យ អស់លទ្ឋភាព</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>ផែនការផលិត និងការប្រើប្រាស់សម្ភារៈឧបទេសបង្រៀន និងរៀន របាយការណ៍</td>
+        </tr>
+        <tr>
+          <td class="col-no">១១</td>
+          <td class="col-justify">ដឹកនាំ និងជុំរុញក្រុមបច្ចេកទេសថ្នាក់វិទ្យាសាស្រ្តឱ្យអនុវត្តផែនការពិសោធបានទៀងទាត់</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>ផែនការពិសោធមុខវិជ្ជាវិទ្យាសា្រស្រ្តតាមខែ</p>
+            <p>របាយការណ៍ សៀវភៅសម្រង់អត្ថបទ</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">១២</td>
+          <td class="col-justify">ដឹកនាំការអនុវត្តស្វ័យវាយតម្លៃថ្នាក់រៀន ព្រមទាំងសាលារៀនមានប្រសិទ្ធភាពឱ្យបានច្បាស់លាស់ និងទៀងទាត់ (យ៉ាងតិច ២ដង ក្នុង ១ឆ្នាំ)</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>
+            <p>ផែនការស្វ័យវាយតម្លៃគ្រូបង្រៀន</p>
+            <p>និង ស្វ័យវាយតម្លៃថ្នាក់រៀន</p>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-no">១៣</td>
+          <td>ស្វ័យអភិវឌ្ឍសមត្ថភាព និងគាំទ្រការអភិវឌ្ឍសមត្ថភាពបុគ្គលិក តាមរយៈការសិក្សាស្រាវជ្រាវលើជំនាញថ្មីៗ ដូចជា ICT វិធីសាស្រ្តថ្មីៗ សម្រាប់ការបង្រៀន និងរៀន</td>
+          <td class="col-score"></td>
+          <td class="col-score"></td>
+          <td>ផែនការអភិវឌ្ឍសមត្ថភាពគ្រូបង្រៀនតាមត្រីមាស ប្រចាំឆ្នាំ និរបាយការណ៍លទ្ធផលដែលបានអនុវត្ត</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="3" class="total-label">សរុប</td>
+          <td></td>
+          <td class="total-points">១៣ ពិន្ទុ</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Footer Date & Signature -->
+    <div class="signature-section">
+      <div class="signature-box">
+        <div>ថ្ងៃ....................................ខែ...............ឆ្នាំ............................ព.ស. ២៥៦.......</div>
+        <div>...............ថ្ងៃទី..........ខែ...........ឆ្នាំ២០២.......</div>
+        <div class="signature-role">គណៈគ្រប់គ្រងសាលា</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

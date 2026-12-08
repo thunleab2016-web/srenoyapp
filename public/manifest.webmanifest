@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "ប្រព័ន្ធគ្រប់គ្រងវត្តមាន - វិទ្យាល័យ ស្រែណូយ",
+  "short_name": "ស្រែណូយ v6",
+  "description": "ប្រព័ន្ធគ្រប់គ្រងវត្តមាន ម៉ោងធ្វើការ ពាក្យសុំច្បាប់ បេសកកម្ម គ្រូបន្ទុកថ្នាក់ និងរដ្ឋបាលសាលា វិទ្យាល័យ ស្រែណូយ",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1e40af",
+  "background_color": "#0f172a",
+  "lang": "km",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

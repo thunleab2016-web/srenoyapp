@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ប្រព័ន្ធគ្រប់គ្រងក្រុមប្រឹក្សាសិស្ស | MoEYS</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Moul (Formal Khmer Headers) & Kantumruy Pro (Modern Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Moul&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Chart.js for Dashboard Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', 'sans-serif'],
+            moul: ['"Moul"', 'serif'],
+          },
+          colors: {
+            navy: {
+              50: '#eef2f9',
+              100: '#d5e0f0',
+              600: '#1e3a8a',
+              700: '#172e6e',
+              800: '#102356',
+              900: '#0b183d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-moul {
+      font-family: 'Moul', serif;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print Area is hidden on screen, visible only when printing */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #app-shell,
+      #toast-container,
+      #modal-overlay {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 100% !important;
+        font-family: 'Kantumruy Pro', sans-serif !important;
+        font-size: 11px !important;
+        line-height: 1.5 !important;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+      .print-table th,
+      .print-table td {
+        border: 1px solid #1e293b !important;
+        padding: 4px 6px !important;
+        text-align: left;
+        vertical-align: top;
+      }
+      .print-table th {
+        background-color: #e2e8f0 !important;
+        font-weight: 700;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      .avoid-break {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-navy-900 text-slate-100 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shrink-0">
+            <i class="fa-solid fa-graduation-cap text-white text-xl"></i>
+          </div>
+          <div class="leading-tight">
+            <h1 class="font-bold text-sm text-white">ក្រុមប្រឹក្សាកុមារសិស្ស</h1>
+            <p class="text-[11px] text-emerald-300 mt-0.5">ប្រព័ន្ធគ្រប់គ្រង MoEYS</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-300 hover:text-white p-2 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- School Quick Info -->
+      <div class="px-4 py-3 bg-navy-800/70 border-b border-white/10">
+        <div id="sidebar-school-name" class="text-xs font-semibold text-white truncate">វិទ្យាល័យ ស្រែណូយ</div>
+        <div id="sidebar-academic-year" class="text-[11px] text-slate-300 mt-0.5">ឆ្នាំសិក្សា ២០២៥-២០២៦</div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>១. ផ្ទាំងគ្រប់គ្រង</span>
+        </button>
+        <button onclick="navigate('election')" data-nav="election" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <i class="fa-solid fa-sitemap w-5 text-center"></i>
+          <span>២. ការបោះឆ្នោត និងរចនាសម្ព័ន្ធ</span>
+        </button>
+        <button onclick="navigate('data155')" data-nav="data155" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <i class="fa-solid fa-table-list w-5 text-center"></i>
+          <span>៣. តារាងទិន្នន័យ (១៥ បូក ៥)</span>
+        </button>
+        <button onclick="navigate('reports')" data-nav="reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <i class="fa-solid fa-file-lines w-5 text-center"></i>
+          <span>៤. របាយការណ៍បូកសរុប</span>
+        </button>
+        <button onclick="navigate('sectors')" data-nav="sectors" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <i class="fa-solid fa-list-check w-5 text-center"></i>
+          <span>៥. សកម្មភាព ៨ ផ្នែក និងបទបញ្ជា</span>
+        </button>
+        <button onclick="navigate('protection')" data-nav="protection" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+          <i class="fa-solid fa-shield-heart w-5 text-center"></i>
+          <span>៦. ប្រព័ន្ធរាយការណ៍ និងស្វ័យវាយតម្លៃ</span>
+        </button>
+      </nav>
+
+      <!-- Backup & Restore Footer -->
+      <div class="p-3 border-t border-white/10 space-y-2 bg-navy-900">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">
+            <i class="fa-solid fa-download"></i> បម្រុងទុក JSON
+          </button>
+          <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium transition cursor-pointer">
+            <i class="fa-solid fa-upload"></i> នាំចូល JSON
+            <input type="file" id="import-json-input" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="confirmResetSample()" class="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-rose-600/80 text-slate-300 hover:text-white text-xs transition">
+          <i class="fa-solid fa-rotate-left"></i> កំណត់ទិន្នន័យគំរូឡើងវិញ
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-4 shadow-xs">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-navy-900 truncate">ផ្ទាំងគ្រប់គ្រង</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 truncate hidden sm:block">ទិដ្ឋភាពទូទៅនៃការគ្រប់គ្រងក្រុមប្រឹក្សា</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="save-indicator" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200">
+            <i class="fa-solid fa-circle-check"></i> រក្សាទុកស្វ័យប្រវត្តិ
+          </span>
+        </div>
+      </header>
+
+      <!-- Dynamic Module Container -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <!-- Rendered by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== DEDICATED A4 PRINT AREA ==================== -->
+  <div id="print-area"></div>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY ==================== -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-base">ចំណងជើង</h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[75vh] overflow-y-auto"></div>
+      <div id="modal-footer" class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. CONSTANTS & MoEYS OFFICIAL DEFINITIONS
+     *************************************************************************/
+    const STORAGE_KEY = 'moeys_council_system_v1';
+
+    const MONTHS = [
+      'ធ្នូ', 'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា',
+      'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា'
+    ];
+
+    const DAYS_MON_SAT = [
+      { idx: 0, day: 'ថ្ងៃចន្ទ', branch: 'អនុសាខាទី១ (ក្រុមទី១)' },
+      { idx: 1, day: 'ថ្ងៃអង្គារ', branch: 'អនុសាខាទី២ (ក្រុមទី២)' },
+      { idx: 2, day: 'ថ្ងៃពុធ', branch: 'អនុសាខាទី៣ (ក្រុមទី៣)' },
+      { idx: 3, day: 'ថ្ងៃព្រហស្បតិ៍', branch: 'អនុសាខាទី៤ (ក្រុមទី៤)' },
+      { idx: 4, day: 'ថ្ងៃសុក្រ', branch: 'អនុសាខាទី៥ (ក្រុមទី៥)' },
+      { idx: 5, day: 'ថ្ងៃសៅរ៍', branch: 'អនុសាខាទី៦ (ក្រុមទី៦)' }
+    ];
+
+    // 15 Student/Class Tables (Exact Khmer Titles from MoEYS / Prek Ta Ten Guide)
+    const STUDENT_TABLES_15 = [
+      { id: 's1', num: 1, title: 'ស្វ័យសិក្សាសន្លឹកកិច្ចការទាំង៤កម្រិត និងព័ត៌មានត្រឡប់', fields: [
+        { key: 'a', label: '(ក) បានស្វ័យសិក្សាសន្លឹកកិច្ចការទាំង៤កម្រិត មុនពេលរៀនជាមួយគ្រូ' },
+        { key: 'b', label: '(ខ) បានទទួលព័ត៌មានត្រឡប់ពីគ្រូបង្រៀន' }
+      ]},
+      { id: 's2', num: 2, title: 'ការប្រជុំពិភាក្សាប្រចាំខែជាមួយមាតាបិតាសិស្ស', fields: [
+        { key: 'a', label: '(ក) បានអនុវត្តការប្រជុំពិភាក្សាប្រចាំខែជាមួយមាតាបិតាសិស្ស' },
+        { key: 'b', label: '(ខ) បានព្រមព្រៀងគ្នាជួយសិស្សជួបការលំបាក' }
+      ]},
+      { id: 's3', num: 3, title: 'សិស្សមករៀនយឺត និងអវត្តមាន', fields: [
+        { key: 'a', label: '(ក) ចំនួនសិស្សមករៀនយឺត (ផ្ទាល់ និងអនឡាញ)' },
+        { key: 'b', label: '(ខ) ចំនួនសិស្សអវត្តមាន (ផ្ទាល់ និងអនឡាញ)' }
+      ]},
+      { id: 's4', num: 4, title: 'គ្រូអវត្តមាន និងមកបង្រៀនយឺត', fields: [
+        { key: 'a', label: '(ក) ចំនួនគ្រូអវត្តមាន (គ្មានគ្រូជំនួស)' },
+        { key: 'b', label: '(ខ) ចំនួនគ្រូមកបង្រៀនយឺត' }
+      ]},
+      { id: 's5', num: 5, title: 'ការអនុវត្តវិញ្ញាសាអត្តពលកម្ម និងកីឡា', fields: [
+        { key: 'a', label: '(ក) សិស្សអនុវត្តវិញ្ញាសាអត្តពលកម្ម' },
+        { key: 'b', label: '(ខ) សិស្សអនុវត្តវិញ្ញាសាកីឡា' }
+      ]},
+      { id: 's6', num: 6, title: 'កែលម្អបរិស្ថានផ្ទះ និងដាំដើមឈើ (ភូមិបៃតង)', fields: [
+        { key: 'a', label: '(ក) សិស្សបានកែលម្អបរិស្ថានផ្ទះ' },
+        { key: 'b', label: '(ខ) សិស្សបានដាំដើមឈើនៅផ្ទះ និងសាលារៀន' }
+      ]},
+      { id: 's7', num: 7, title: 'កម្មវិធីវិនិយោគ និងសន្សំលុយប្រចាំថ្ងៃ', fields: [
+        { key: 'a', label: '(ក) សិស្សមានកម្មវិធីវិនិយោគ (បំណិនកសិកម្ម/បច្ចេកទេស)' },
+        { key: 'b', label: '(ខ) សិស្សចូលរួមសន្សំលុយប្រចាំថ្ងៃ' }
+      ]},
+      { id: 's8', num: 8, title: 'សិស្សចេះបច្ចេកវិទ្យារៀន និងធ្វើតេស្តអនឡាញ', fields: [
+        { key: 'a', label: '(ក) ចេះបច្ចេកវិទ្យាសម្រាប់រៀនអនឡាញ' },
+        { key: 'b', label: '(ខ) ចេះបច្ចេកវិទ្យាសម្រាប់ធ្វើតេស្តអនឡាញ' }
+      ]},
+      { id: 's9', num: 9, title: 'សិស្សរៀនភាសាបរទេស និងមុខវិជ្ជាអន្តរជាតិ', fields: [
+        { key: 'a', label: '(ក) សិស្សរៀនថ្នាក់មានភាសាបរទេស' },
+        { key: 'b', label: '(ខ) សិស្សរៀនថ្នាក់មានកម្មវិធីមុខវិជ្ជាអន្តរជាតិ' }
+      ]},
+      { id: 's10', num: 10, title: 'ផែនការរៀនសូត្រ (ខែ/ត្រីមាស/ឆ្នាំ) និងការត្រួតពិនិត្យ', fields: [
+        { key: 'a', label: '(ក) សិស្សមានផែនការរៀនសូត្រ ខែ ត្រីមាស ឆ្នាំ' },
+        { key: 'b', label: '(ខ) បានត្រួតពិនិត្យទៀងទាត់ប្រចាំខែ (មានការដឹងឮពីមាតាបិតា)' }
+      ]},
+      { id: 's11', num: 11, title: 'ពិនិត្យសិស្សខ្សោយគំហើញ/ស្តាប់ និងការទទួលឧបករណ៍', fields: [
+        { key: 'a', label: '(ក) បានពិនិត្យសិស្សខ្សោយគំហើញ និងខ្សោយស្តាប់' },
+        { key: 'b', label: '(ខ) បានទទួលឧបករណ៍សម្រាប់ប្រើប្រាស់' }
+      ]},
+      { id: 's12', num: 12, title: 'ស្ថានភាព និងការសិក្សាសិស្សអាហារូបករណ៍', fields: [
+        { key: 'a', label: '(ក) លើដំណើរការសិក្សា (ចំនួនកំពុងរៀន)' },
+        { key: 'b', label: '(ខ) លទ្ធផលសិក្សា (ចំនួនជាប់)' }
+      ]},
+      { id: 's13', num: 13, title: 'សិស្សរងអំពើហិង្សា (ថ្នាក់រៀន និងសហគមន៍)', fields: [
+        { key: 'a', label: '(ក) ចំនួនសិស្សរងអំពើហិង្សានៅថ្នាក់រៀន/សាលារៀន' },
+        { key: 'b', label: '(ខ) ចំនួនសិស្សរងអំពើហិង្សានៅសហគមន៍/ផ្ទះ' }
+      ]},
+      { id: 's14', num: 14, title: 'មានសន្លឹកកិច្ចការគ្រប់កម្រិត និងស្វ័យសិក្សា', fields: [
+        { key: 'a', label: '(ក) សិស្សមានសន្លឹកកិច្ចការគ្រប់កម្រិត' },
+        { key: 'b', label: '(ខ) សិស្សបានស្វ័យសិក្សា និងស្វ័យហ្វឹកហាត់' }
+      ]},
+      { id: 's15', num: 15, title: 'មាន និងប្រើប្រាស់សៀវភៅសិក្សាគោលគ្រប់ចំនួន', fields: [
+        { key: 'a', label: '(ក) សិស្សមានសៀវភៅសិក្សាគោលគ្រប់ចំនួន' },
+        { key: 'b', label: '(ខ) សិស្សបានប្រើសៀវភៅសិក្សាគោលសម្រាប់សិក្សា' }
+      ]}
+    ];
+
+    // 5 Teacher Tables (Exact Khmer Titles)
+    const TEACHER_TABLES_5 = [
+      { id: 't1', num: 1, title: 'បិទផ្សាយលទ្ធផលតេស្តស្តង់ដាប្រចាំខែ (ជាប់ A-D / ធ្លាក់ E-F)', fields: [
+        { key: 'a', label: '(ក) ចំនួនសិស្សទទួលលទ្ធផលសិក្សា ជាប់ (A, B, C, D)' },
+        { key: 'b', label: '(ខ) ចំនួនសិស្សទទួលលទ្ធផលសិក្សា ធ្លាក់ (E, F)' }
+      ]},
+      { id: 't2', num: 2, title: 'ការប្រកួតល្បឿនអំណានប្រចាំសប្តាហ៍', fields: [
+        { key: 'a', label: '(ក) ចំនួនក្រុមទទួលលទ្ធផលល្បឿនអំណាន ជាប់' },
+        { key: 'b', label: '(ខ) ចំនួនក្រុមទទួលលទ្ធផលល្បឿនអំណាន ធ្លាក់' }
+      ]},
+      { id: 't3', num: 3, title: 'សម្ភារៈសម្រាប់ដំណើរការបង្រៀន (ក-ឃ)', fields: [
+        { key: 'a', label: '(ក) គ្រូមានផែនការបង្រៀន ១ឆ្នាំ និង ៣ខែ' },
+        { key: 'b', label: '(ខ) មានបំណែងចែកកម្មវិធីសិក្សាប្រចាំសប្តាហ៍' },
+        { key: 'c', label: '(គ) មានគម្រោងបង្រៀនមួយមេរៀនច្រើនម៉ោងសិក្សា' },
+        { key: 'd', label: '(ឃ) បានស្វ័យអនុវត្តសន្លឹកកិច្ចការសិស្សទាំង៤កម្រិត' }
+      ]},
+      { id: 't4', num: 4, title: 'ការបង្រៀនចម្រុះមុខវិជ្ជា និងកិច្ចការគម្រោង (ក-ឃ)', fields: [
+        { key: 'a', label: '(ក) គ្រូដឹកនាំសិស្សមានកម្មវិធីវិនិយោគ' },
+        { key: 'b', label: '(ខ) គ្រូដឹកនាំសិស្សធ្វើកិច្ចការគម្រោង' },
+        { key: 'c', label: '(គ) គ្រូដឹកនាំសិស្សសន្សំប្រាក់ប្រចាំថ្ងៃ' },
+        { key: 'd', label: '(ឃ) គ្រូដឹកនាំសិស្សកំណត់ឧប្បនិស្ស័យឧត្តមសិក្សា' }
+      ]},
+      { id: 't5', num: 5, title: 'ការប្រជុំបច្ចេកទេស និងថ្នាក់និទស្សន៍', fields: [
+        { key: 'a', label: '(ក) ចំនួនគ្រូប្រជុំបច្ចេកទេស' },
+        { key: 'b', label: '(ខ) ចំនួនគ្រូធ្វើថ្នាក់និទស្សន៍' }
+      ]}
+    ];
+
+    // 8 Official MoEYS School Activity Sectors
+    const EIGHT_SECTORS = [
+      { id: 'sec1', num: 1, name: 'ផ្នែកវិន័យ សណ្តាប់ធ្នាប់ និងចលនាកុមារបីល្អ' },
+      { id: 'sec2', num: 2, name: 'ផ្នែកសិក្សា និងបណ្ណាល័យ' },
+      { id: 'sec3', num: 3, name: 'ផ្នែកសង្គ្រោះ និងជួយសង្គម' },
+      { id: 'sec4', num: 4, name: 'ផ្នែករដ្ឋបាល និងហិរញ្ញវត្ថុ' },
+      { id: 'sec5', num: 5, name: 'ផ្នែកផ្សព្វផ្សាយ' },
+      { id: 'sec6', num: 6, name: 'ផ្នែកសិល្បៈ កីឡា និងវប្បធម៌' },
+      { id: 'sec7', num: 7, name: 'ផ្នែកសុខភាព អនាម័យ បរិស្ថាន និងបំណិនជីវិត' },
+      { id: 'sec8', num: 8, name: 'ផ្នែកក្លឹបសិក្សាតាមផ្ទះ ភូមិ និងសហគមន៍' }
+    ];
+
+    /*************************************************************************
+     * 2. INITIAL REALISTIC KHMER SAMPLE DATA GENERATOR
+     *************************************************************************/
+    function createEmptyClassObject(id, grade, section, teacherName) {
+      const defaultBranches = Array.from({ length: 6 }, (_, i) => ({
+        branchNum: i + 1,
+        leader: `សិស្សប្រធានក្រុមទី${i + 1}`,
+        deputy: `សិស្សអនុប្រធានក្រុមទី${i + 1}`,
+        members: ['', '', '', '', '', ''],
+        indoorZone: `បោសសម្អាតក្ដារខៀន តុគ្រូ និងបន្ទប់រៀន (ជួរទី${i + 1})`,
+        outdoorZone: `សម្អាតទីធ្លាមុខអគារ និងស្រោចផ្កាសួនច្បារតំបន់ទី${i + 1}`
+      }));
+
+      return {
+        id,
+        grade: Number(grade),
+        section,
+        name: `${toKhmerNum(grade)}${section}`,
+        teacherName: teacherName || 'លោកគ្រូ / អ្នកគ្រូបន្ទុកថ្នាក់',
+        candidates: Array.from({ length: 9 }, (_, i) => ({ name: '', votes: 0 })),
+        president: '',
+        vp1: '',
+        vp2: '',
+        branches: defaultBranches,
+        agreement: {
+          studentToTeacher: [
+            'សូមគ្រូជួយពន្យល់មេរៀនយឺតៗ និងលើកទឹកចិត្តសិស្សឱ្យសួរសំណួរ',
+            'សូមគ្រូផ្ដល់ព័ត៌មានត្រឡប់ និងកែលម្អកិច្ចការសិស្សឱ្យបានទៀងទាត់'
+          ],
+          studentToStudent: [
+            'គោរពគ្នាទៅវិញទៅមក មិនប្រើពាក្យសម្ដីអសុរោះ ឬអំពើហិង្សា',
+            'ជួយណែនាំ និងចែករំលែកមេរៀនដល់មិត្តរួមថ្នាក់ដែលរៀនយឺត'
+          ],
+          teacherToStudent: [
+            'មករៀនឱ្យបានទៀងទាត់ មុនម៉ោងគោរពទង់ជាតិ និងស្លៀកពាក់ឯកសណ្ឋានត្រឹមត្រូវ',
+            'យកចិត្តទុកដាក់ស្ដាប់ការពន្យល់ និងធ្វើកិច្ចការផ្ទះឱ្យបានគ្រប់មុខវិជ្ជា'
+          ]
+        }
+      };
+    }
+
+    function getDefaultSampleState() {
+      const c7a = createEmptyClassObject('cls_7a', 7, 'ក', 'អ្នកគ្រូ សុខ ចន្ទ្រា');
+      c7a.candidates = [
+        { name: 'សុខ ដារ៉ា', votes: 24 },
+        { name: 'ចាន់ ស្រីនីត', votes: 21 },
+        { name: 'កែវ វិបុល', votes: 18 },
+        { name: 'លី ម៉ាលីស', votes: 14 },
+        { name: 'ហេង សុវណ្ណ', votes: 13 },
+        { name: 'ផាន់ រតនា', votes: 12 },
+        { name: 'ម៉ៅ បញ្ញា', votes: 11 },
+        { name: 'នួន ស្រីពេជ្រ', votes: 10 },
+        { name: 'វ៉ាន់ ពិសិដ្ឋ', votes: 9 }
+      ];
+      c7a.president = 'សុខ ដារ៉ា';
+      c7a.vp1 = 'ចាន់ ស្រីនីត';
+      c7a.vp2 = 'កែវ វិបុល';
+      c7a.branches[0].leader = 'លី ម៉ាលីស'; c7a.branches[0].deputy = 'ស៊ុន រ៉ាវី'; c7a.branches[0].members = ['គឹម សុខា', 'ទិត្យ ណារ៉ុង', 'ពេជ្រ កញ្ញា', 'សែម ដាវីត', 'អ៊ុក លក្ខិណា', 'យឹម សំណាង'];
+      c7a.branches[1].leader = 'ហេង សុវណ្ណ'; c7a.branches[1].deputy = 'ឡុង ស្រីលក្ខណ៍'; c7a.branches[1].members = ['ជា វណ្ណៈ', 'អ៊ឹម សុផល', 'ស៊ឹម ចំរើន', 'កង រស្មី', 'ឌី វិសាល', 'ឈួន មុន្នី'];
+      c7a.branches[2].leader = 'ផាន់ រតនា'; c7a.branches[2].deputy = 'ថន ពិសី'; c7a.branches[2].members = ['ជឹម ប៊ុនធឿន', 'ងួន ស្រីមុំ', 'ហ៊ុន រ៉ាឌី', 'សៅ កក្កដា', 'ញ៉ែម វីរៈ', 'តាំង សុជាតា'];
+      c7a.branches[3].leader = 'ម៉ៅ បញ្ញា'; c7a.branches[3].deputy = 'ខៀវ សុធារី'; c7a.branches[3].members = ['រស់ ភារម្យ', 'សំ ដានី', 'ប៉ែន សុខលី', 'អៀង តារា', 'គង់ ម៉េងហួរ', 'ឆាយ លីណា'];
+      c7a.branches[4].leader = 'នួន ស្រីពេជ្រ'; c7a.branches[4].deputy = 'សួន មករា'; c7a.branches[4].members = ['មាស សុខុម', 'យ៉ង់ ស្រីនាង', 'ហួត ចាន់ណា', 'កើត វុទ្ធី', 'លឹម ផល្លា', 'សន រិទ្ធី'];
+      c7a.branches[5].leader = 'វ៉ាន់ ពិសិដ្ឋ'; c7a.branches[5].deputy = 'អ៊ុន ចាន់ថន'; c7a.branches[5].members = ['ប៊ុន សុភាព', 'ជ័យ ស្រីតូច', 'ណុប វិជ្ជា', 'ភួង សុខលាភ', 'ស៊ីម ឧត្តម', 'គាំ នីតា'];
+
+      const c7b = createEmptyClassObject('cls_7b', 7, 'ខ', 'លោកគ្រូ លឹម វិសាល');
+      c7b.president = 'សៅ ម៉េងលី'; c7b.vp1 = 'គង់ ស្រីនាថ'; c7b.vp2 = 'ជុំ ដារ៉ាវុធ';
+
+      const c9a = createEmptyClassObject('cls_9a', 9, 'ក', 'អ្នកគ្រូ ផល សុភា');
+      c9a.president = 'អ៊ុក វណ្ណដា'; c9a.vp1 = 'ហ៊ឹម ចាន់នី'; c9a.vp2 = 'តេង សុខហេង';
+
+      const c10a = createEmptyClassObject('cls_10a', 10, 'ក', 'លោកគ្រូ ឈឹម សំណាង');
+      c10a.president = 'ង៉ែត បញ្ញាវន្ត'; c10a.vp1 = 'សុខ ស្រីម៉ៅ'; c10a.vp2 = 'រ៉េត ពិសិដ្ឋ';
+
+      const c11a = createEmptyClassObject('cls_11a', 11, 'ក', 'អ្នកគ្រូ យ៉ាន់ ម៉ាលី');
+      c11a.president = 'ទូច សុវណ្ណារ៉ា'; c11a.vp1 = 'ប៉ុល ដាលីន'; c11a.vp2 = 'ហុង វិបុល';
+
+      const c12a = createEmptyClassObject('cls_12a', 12, 'ក', 'លោកគ្រូ កៅ រតនៈ');
+      c12a.candidates = [
+        { name: 'ពេជ្រ សុខុម', votes: 28 },
+        { name: 'សំ ស្រីល័ក្ខ', votes: 25 },
+        { name: 'ម៉េង វិជ្ជរ៉ា', votes: 20 },
+        { name: 'ជា សុជាតិ', votes: 15 },
+        { name: 'លី ដានីកា', votes: 14 },
+        { name: 'គឹម ចាន់ដារ៉ា', votes: 13 },
+        { name: 'អ៊ឹម ភារក្ស', votes: 12 },
+        { name: 'សួន ស្រីនី', votes: 11 },
+        { name: 'ហេង មុន្នីរ័ត្ន', votes: 10 }
+      ];
+      c12a.president = 'ពេជ្រ សុខុម';
+      c12a.vp1 = 'សំ ស្រីល័ក្ខ';
+      c12a.vp2 = 'ម៉េង វិជ្ជរ៉ា';
+      c12a.branches[0].leader = 'ជា សុជាតិ'; c12a.branches[0].deputy = 'សុខ រ៉ាវុធ'; c12a.branches[0].members = ['ណាំ ស្រីអូន', 'វ៉ែន តុលា', 'ហ៊ាន ប៊ុនឡុង', 'គង់ សុផាត', 'ឡេង ម៉ារី', 'តាំង ដារ៉ូ'];
+      c12a.branches[1].leader = 'លី ដានីកា'; c12a.branches[1].deputy = 'ឈួន ពិសាល'; c12a.branches[1].members = ['សៅ និមល', 'អ៊ុន សុខលី', 'កែវ មករា', 'ផន ចាន់រ៉ា', 'ទិត្យ ស្រីនាង', 'ហួរ វីរៈ'];
+      c12a.branches[2].leader = 'គឹម ចាន់ដារ៉ា'; c12a.branches[2].deputy = 'នួន រតនា'; c12a.branches[2].members = ['រស់ សុធា', 'ជ័យ បញ្ញា', 'ប៊ុន លីហួរ', 'ម៉ៅ កញ្ញា', 'ស៊ុន ឧត្តម', 'ឌី ផល្លី'];
+      c12a.branches[3].leader = 'អ៊ឹម ភារក្ស'; c12a.branches[3].deputy = 'ខៀវ លក្ខិណា'; c12a.branches[3].members = ['យឹម សារ៉ាត់', 'ងួន សុជាតា', 'ហ៊ុន ម៉េងហេង', 'សំ រស្មី', 'ពៅ វិសាល', 'ឆាយ នីតា'];
+      c12a.branches[4].leader = 'សួន ស្រីនី'; c12a.branches[4].deputy = 'ប៉ែន ដាវីត'; c12a.branches[4].members = ['មាស កក្កដា', 'សែម ស្រីពេជ្រ', 'អៀង វុទ្ធី', 'កើត លីណា', 'លឹម ចំរើន', 'សន សុភាព'];
+      c12a.branches[5].leader = 'ហេង មុន្នីរ័ត្ន'; c12a.branches[5].deputy = 'គាំ សុខលាភ'; c12a.branches[5].members = ['ជឹម រិទ្ធី', 'ញ៉ែម ស្រីតូច', 'ថន វិជ្ជា', 'ភួង មុន្នី', 'ស៊ីម សំណាង', 'យ៉ង់ ចាន់ថន'];
+
+      // Sample 15+5 monthly data for ខែមករា
+      const sample155 = {
+        'cls_7a__មករា': {
+          s1: { a: 42, b: 40, team: ['លី ម៉ាលីស', 'គឹម សុខា', 'ទិត្យ ណារ៉ុង'] },
+          s2: { a: 1, b: 1, team: ['ហេង សុវណ្ណ', 'ជា វណ្ណៈ', 'អ៊ឹម សុផល'] },
+          s3: { a: 4, b: 2, team: ['ផាន់ រតនា', 'ជឹម ប៊ុនធឿន', 'ងួន ស្រីមុំ'] },
+          s4: { a: 0, b: 1, team: ['ម៉ៅ បញ្ញា', 'រស់ ភារម្យ', 'សំ ដានី'] },
+          s5: { a: 45, b: 44, team: ['នួន ស្រីពេជ្រ', 'មាស សុខុម', 'យ៉ង់ ស្រីនាង'] },
+          s6: { a: 38, b: 35, team: ['វ៉ាន់ ពិសិដ្ឋ', 'ប៊ុន សុភាព', 'ជ័យ ស្រីតូច'] },
+          s7: { a: 12, b: 30, team: ['ស៊ុន រ៉ាវី', 'ពេជ្រ កញ្ញា', 'សែម ដាវីត'] },
+          s8: { a: 32, b: 28, team: ['ឡុង ស្រីលក្ខណ៍', 'កង រស្មី', 'ឌី វិសាល'] },
+          s9: { a: 45, b: 10, team: ['ថន ពិសី', 'ហ៊ុន រ៉ាឌី', 'សៅ កក្កដា'] },
+          s10: { a: 45, b: 42, team: ['ខៀវ សុធារី', 'ប៉ែន សុខលី', 'អៀង តារា'] },
+          s11: { a: 45, b: 3, team: ['សួន មករា', 'ហួត ចាន់ណា', 'កើត វុទ្ធី'] },
+          s12: { a: 6, b: 6, team: ['អ៊ុន ចាន់ថន', 'ណុប វិជ្ជា', 'ភួង សុខលាភ'] },
+          s13: { a: 0, b: 0, team: ['សុខ ដារ៉ា', 'ចាន់ ស្រីនីត', 'កែវ វិបុល'] },
+          s14: { a: 44, b: 41, team: ['លី ម៉ាលីស', 'អ៊ុក លក្ខិណា', 'យឹម សំណាង'] },
+          s15: { a: 45, b: 45, team: ['ហេង សុវណ្ណ', 'ស៊ឹម ចំរើន', 'ឈួន មុន្នី'] },
+          t1: { a: 41, b: 4, team: ['សុខ ដារ៉ា', 'លី ម៉ាលីស', 'ផាន់ រតនា'] },
+          t2: { a: 6, b: 0, team: ['ចាន់ ស្រីនីត', 'ហេង សុវណ្ណ', 'ម៉ៅ បញ្ញា'] },
+          t3: { a: 10, b: 10, c: 9, d: 10, team: ['កែវ វិបុល', 'នួន ស្រីពេជ្រ', 'វ៉ាន់ ពិសិដ្ឋ'] },
+          t4: { a: 5, b: 6, c: 8, d: 6, team: ['លី ម៉ាលីស', 'ស៊ុន រ៉ាវី', 'ឡុង ស្រីលក្ខណ៍'] },
+          t5: { a: 10, b: 4, team: ['ហេង សុវណ្ណ', 'ថន ពិសី', 'ខៀវ សុធារី'] }
+        },
+        'cls_12a__មករា': {
+          s1: { a: 48, b: 46, team: ['ជា សុជាតិ', 'ណាំ ស្រីអូន', 'វ៉ែន តុលា'] },
+          s2: { a: 1, b: 1, team: ['លី ដានីកា', 'សៅ និមល', 'អ៊ុន សុខលី'] },
+          s3: { a: 2, b: 1, team: ['គឹម ចាន់ដារ៉ា', 'រស់ សុធា', 'ជ័យ បញ្ញា'] },
+          s4: { a: 0, b: 0, team: ['អ៊ឹម ភារក្ស', 'យឹម សារ៉ាត់', 'ងួន សុជាតា'] },
+          s5: { a: 48, b: 48, team: ['សួន ស្រីនី', 'មាស កក្កដា', 'សែម ស្រីពេជ្រ'] },
+          s6: { a: 44, b: 40, team: ['ហេង មុន្នីរ័ត្ន', 'ជឹម រិទ្ធី', 'ញ៉ែម ស្រីតូច'] },
+          s7: { a: 20, b: 36, team: ['សុខ រ៉ាវុធ', 'ហ៊ាន ប៊ុនឡុង', 'គង់ សុផាត'] },
+          s8: { a: 46, b: 45, team: ['ឈួន ពិសាល', 'កែវ មករា', 'ផន ចាន់រ៉ា'] },
+          s9: { a: 48, b: 18, team: ['នួន រតនា', 'ប៊ុន លីហួរ', 'ម៉ៅ កញ្ញា'] },
+          s10: { a: 48, b: 48, team: ['ខៀវ លក្ខិណា', 'ហ៊ុន ម៉េងហេង', 'សំ រស្មី'] },
+          s11: { a: 48, b: 2, team: ['ប៉ែន ដាវីត', 'អៀង វុទ្ធី', 'កើត លីណា'] },
+          s12: { a: 4, b: 4, team: ['គាំ សុខលាភ', 'ថន វិជ្ជា', 'ភួង មុន្នី'] },
+          s13: { a: 0, b: 0, team: ['ពេជ្រ សុខុម', 'សំ ស្រីល័ក្ខ', 'ម៉េង វិជ្ជរ៉ា'] },
+          s14: { a: 48, b: 47, team: ['ជា សុជាតិ', 'ឡេង ម៉ារី', 'តាំង ដារ៉ូ'] },
+          s15: { a: 48, b: 48, team: ['លី ដានីកា', 'ទិត្យ ស្រីនាង', 'ហួរ វីរៈ'] },
+          t1: { a: 46, b: 2, team: ['ពេជ្រ សុខុម', 'ជា សុជាតិ', 'គឹម ចាន់ដារ៉ា'] },
+          t2: { a: 6, b: 0, team: ['សំ ស្រីល័ក្ខ', 'លី ដានីកា', 'អ៊ឹម ភារក្ស'] },
+          t3: { a: 12, b: 12, c: 12, d: 12, team: ['ម៉េង វិជ្ជរ៉ា', 'សួន ស្រីនី', 'ហេង មុន្នីរ័ត្ន'] },
+          t4: { a: 8, b: 10, c: 10, d: 12, team: ['ជា សុជាតិ', 'សុខ រ៉ាវុធ', 'ឈួន ពិសាល'] },
+          t5: { a: 12, b: 6, team: ['លី ដានីកា', 'នួន រតនា', 'ខៀវ លក្ខិណា'] }
+        }
+      };
+
+      return {
+        settings: {
+          department: 'មន្ទីរអប់រំ យុវជន និងកីឡាខេត្តកណ្តាល',
+          schoolName: 'វិទ្យាល័យ សអតហស ព្រែកតាទែន',
+          academicYear: '២០២៥-២០២៦',
+          principalName: 'លោកនាយក សុខ វិបុល',
+          location: 'ព្រែកតាទែន'
+        },
+        classes: [c7a, c7b, c9a, c10a, c11a, c12a],
+        data155: sample155,
+        sectorEvaluations: {
+          'មករា': {
+            sec1: { rating: 'satisfied', note: 'សិស្សគោរពវិន័យ និងឯកសណ្ឋានបានល្អប្រសើរ' },
+            sec2: { rating: 'satisfied', note: 'សិស្សចូលអានសៀវភៅក្នុងបណ្ណាល័យកើនឡើង ២៥%' },
+            sec3: { rating: 'normal', note: 'បានរៃអង្គាសថវិកាជួយសិស្សជួបការលំបាក ២ នាក់' },
+            sec4: { rating: 'satisfied', note: 'កត់ត្រាបញ្ជីចំណូល-ចំណាយមានតម្លាភាព' },
+            sec5: { rating: 'satisfied', note: 'ផ្សព្វផ្សាយព័ត៌មានសាលា និងប្រកួតអំណានទាន់ពេល' },
+            sec6: { rating: 'normal', note: 'ត្រៀមរៀបចំការប្រកួតបាល់ទាត់មិត្តភាពអន្តរថ្នាក់' },
+            sec7: { rating: 'satisfied', note: 'បរិស្ថានសាលាស្អាត គ្មានសំរាមប្លាស្ទិក' },
+            sec8: { rating: 'normal', note: 'ក្លឹបសិក្សាតាមភូមិដំណើរការបាន ៤ ភូមិ' }
+          }
+        },
+        focalPoints: [
+          { id: 'fp1', name: 'លោក កៅ សុភាព', councilRole: 'ប្រធានប្រព័ន្ធរាយការណ៍', phone: '016 888 777', localRole: 'មេឃុំ / អាជ្ញាធរមូលដ្ឋាន', note: 'ជួយអន្តរាគមន៍ករណីក្នុងសហគមន៍' },
+          { id: 'fp2', name: 'លោកនាយក សុខ វិបុល', councilRole: 'អនុប្រធានទី១', phone: '012 456 789', localRole: 'នាយកសាលារៀន', note: 'ទទួលបន្ទុកសុវត្ថិភាពក្នុងសាលា' },
+          { id: 'fp3', name: 'លោកអនុសេនីយ៍ ទូច រ៉ា', councilRole: 'សមាជិកអន្តរាគមន៍', phone: '097 223 344', localRole: 'នគរបាលប៉ុស្តិ៍រដ្ឋបាល', note: 'ទទួលពាក្យបណ្ដឹង និងការពារសុវត្ថិភាព' },
+          { id: 'fp4', name: 'អ្នកគ្រូ សុខ ចន្ទ្រា', councilRole: 'គ្រូបង្គោលប្រឹក្សាយោបល់', phone: '015 334 556', localRole: 'តំណាងគ្រូបង្រៀន', note: 'ស្ដាប់ និងផ្ដល់ប្រឹក្សាផ្លូវចិត្តសិស្ស' },
+          { id: 'fp5', name: 'យុវសិស្ស ពេជ្រ សុខុម', councilRole: 'តំណាងក្រុមប្រឹក្សាយុវជន', phone: '088 991 122', localRole: 'ប្រធានក្រុមប្រឹក្សាសិស្ស', note: 'ទទួលព័ត៌មានបឋមពីសិស្សរួមសាលា' }
+        ],
+        studentPlans: [
+          {
+            id: 'sp1',
+            studentName: 'សុខ ដារ៉ា',
+            className: '៧ក',
+            month: 'មករា',
+            subject: 'គណិតវិទ្យា និងភាសាខ្មែរ',
+            prevScore: '៧.២',
+            targetScore: '៨.៥',
+            activity: 'ធ្វើលំហាត់សន្លឹកកិច្ចការកម្រិត៣-៤ ឱ្យបាន ៣០នាទីរៀងរាល់ល្ងាច',
+            helper: 'មិត្តរួមថ្នាក់ និងបងប្រុស',
+            hygieneClean: true,
+            hygieneHandwash: true,
+            safetyNoBullying: true,
+            safetyTeacherSupport: true
+          },
+          {
+            id: 'sp2',
+            studentName: 'ពេជ្រ សុខុម',
+            className: '១២ក',
+            month: 'មករា',
+            subject: 'រូបវិទ្យា និងគីមីវិទ្យា',
+            prevScore: '៨.០',
+            targetScore: '៩.២',
+            activity: 'ដោះស្រាយវិញ្ញាសាត្រៀមប្រឡងបាក់ឌុប ២ វិញ្ញាសាក្នុងមួយសប្ដាហ៍',
+            helper: 'ក្រុមសិក្សា និងគ្រូមុខវិជ្ជា',
+            hygieneClean: true,
+            hygieneHandwash: true,
+            safetyNoBullying: true,
+            safetyTeacherSupport: true
+          }
+        ]
+      };
+    }
+
+    /*************************************************************************
+     * 3. STATE MANAGEMENT & UTILITIES
+     *************************************************************************/
+    let appState = loadState();
+    let uiState = {
+      currentModule: 'dashboard',
+      selectedClassId: appState.classes[0]?.id || '',
+      electionTab: 'voting', // voting | structure | cleaning
+      selectedMonth: 'មករា',
+      data155Category: 'student', // student | teacher
+      reportTab: 'class', // class | grade | school
+      reportGrade: 7,
+      protectionTab: 'focal' // focal | plans
+    };
+
+    let chartInstances = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.classes)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error loading state:', err);
+      }
+      const def = getDefaultSampleState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function saveState(showToastMsg = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateSidebarSchoolInfo();
+        const ind = document.getElementById('save-indicator');
+        if (ind) {
+          ind.innerHTML = '<i class="fa-solid fa-circle-check"></i> បានរក្សាទុករួចរាល់';
+          ind.classList.add('bg-emerald-100');
+          setTimeout(() => {
+            ind.classList.remove('bg-emerald-100');
+            ind.innerHTML = '<i class="fa-solid fa-circle-check"></i> រក្សាទុកស្វ័យប្រវត្តិ';
+          }, 1500);
+        }
+        if (showToastMsg) showToast('បានរក្សាទុកទិន្នន័យដោយជោគជ័យ!', 'success');
+      } catch (err) {
+        console.error('Error saving state:', err);
+        showToast('មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យ!', 'error');
+      }
+    }
+
+    function toKhmerNum(num) {
+      const map = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+      return String(num).replace(/\d/g, d => map[d]);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getCouncilType(grade) {
+      if (Number(grade) <= 9) {
+        return {
+          title: 'ក្រុមប្រឹក្សាកុមារកម្ពុជា',
+          short: 'ក្រុមប្រឹក្សាកុមារ',
+          badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
+          icon: 'fa-seedling'
+        };
+      }
+      return {
+        title: 'ក្រុមប្រឹក្សាយុវជនកម្ពុជា',
+        short: 'ក្រុមប្រឹក្សាយុវជន',
+        badgeClass: 'bg-blue-100 text-blue-800 border border-blue-300',
+        icon: 'fa-fire-flame-curved'
+      };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast_' + Date.now();
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-navy-800 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function toggleMobileSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function updateSidebarSchoolInfo() {
+      const sn = document.getElementById('sidebar-school-name');
+      const ay = document.getElementById('sidebar-academic-year');
+      if (sn) sn.textContent = appState.settings.schoolName;
+      if (ay) ay.textContent = `ឆ្នាំសិក្សា ${appState.settings.academicYear}`;
+    }
+
+    /*************************************************************************
+     * 4. BACKUP / IMPORT / RESET
+     *************************************************************************/
+    function exportBackup() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `moeys_council_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('បានទាញយកឯកសារបម្រុងទុក JSON រួចរាល់!', 'success');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.settings || !Array.isArray(parsed.classes)) {
+            throw new Error('Invalid JSON structure');
+          }
+          appState = parsed;
+          if (!appState.classes.find(c => c.id === uiState.selectedClassId)) {
+            uiState.selectedClassId = appState.classes[0]?.id || '';
+          }
+          saveState();
+          renderCurrentModule();
+          showToast('បាននាំចូលទិន្នន័យ JSON ដោយជោគជ័យ!', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('ឯកសារ JSON មិនត្រឹមត្រូវទេ!', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetSample() {
+      openModal(
+        'បញ្ជាក់ការកំណត់ទិន្នន័យឡើងវិញ',
+        '<p class="text-sm text-slate-600 leading-relaxed">តើអ្នកពិតជាចង់កំណត់ទិន្នន័យទាំងអស់ត្រឡប់ទៅជាទិន្នន័យគំរូដើមវិញមែនទេ? ទិន្នន័យដែលអ្នកបានបញ្ចូលថ្មីៗនឹងត្រូវជំនួស។</p>',
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium">បោះបង់</button>
+          <button onclick="executeResetSample()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium">យល់ព្រមកំណត់ឡើងវិញ</button>
+        `
+      );
+    }
+
+    function executeResetSample() {
+      appState = getDefaultSampleState();
+      uiState.selectedClassId = appState.classes[0]?.id || '';
+      saveState();
+      closeModal();
+      renderCurrentModule();
+      showToast('បានកំណត់ទិន្នន័យគំរូឡើងវិញរួចរាល់!', 'info');
+    }
+
+    /*************************************************************************
+     * 5. NAVIGATION ROUTER
+     *************************************************************************/
+    const PAGE_META = {
+      dashboard: { title: 'ផ្ទាំងគ្រប់គ្រង (Dashboard)', subtitle: 'ទិដ្ឋភាពទូទៅ សូចនាករសំខាន់ៗ និងការកំណត់ព័ត៌មានសាលារៀន' },
+      election: { title: 'ការបោះឆ្នោត និងរចនាសម្ព័ន្ធក្រុមប្រឹក្សា', subtitle: 'បោះឆ្នោតជ្រើសរើសបេក្ខជន ៩ នាក់ រចនាសម្ព័ន្ធ ៦ អនុសាខា និងវេនអនាម័យ ចន្ទ-សៅរ៍' },
+      data155: { title: 'តារាងកត់ត្រាទិន្នន័យ (១៥ បូក ៥)', subtitle: 'កត់ត្រាទិន្នន័យប្រចាំខែសម្រាប់តារាងសិស្ស (១-១៥) និងតារាងគ្រូ (១-៥)' },
+      reports: { title: 'របាយការណ៍បូកសរុបប្រចាំខែ', subtitle: 'បូកសរុបទិន្នន័យស្វ័យប្រវត្តិតាមកម្រិតថ្នាក់រៀន កម្រិតថ្នាក់ និងកម្រិតសាលារៀន' },
+      sectors: { title: 'សកម្មភាព ៨ ផ្នែក និងបទបញ្ជាផ្ទៃក្នុង', subtitle: 'វាយតម្លៃសកម្មភាពសាលារៀនទាំង ៨ ផ្នែក និងគោលការណ៍ឯកភាពរវាងគ្រូ និងសិស្ស' },
+      protection: { title: 'ប្រព័ន្ធរាយការណ៍ និងស្វ័យវាយតម្លៃ', subtitle: 'យន្តការផ្ដល់សេវាដល់កុមាររងគ្រោះ ផែនការសកម្មភាពប្រចាំខែ និងស្វ័យវាយតម្លៃសិស្ស' }
+    };
+
+    function navigate(moduleName) {
+      uiState.currentModule = moduleName;
+      toggleMobileSidebar(false);
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === moduleName) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left bg-emerald-600 text-white shadow-md';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left text-slate-300 hover:bg-white/10 hover:text-white';
+        }
+      });
+      const meta = PAGE_META[moduleName] || PAGE_META.dashboard;
+      document.getElementById('page-title').textContent = meta.title;
+      document.getElementById('page-subtitle').textContent = meta.subtitle;
+      renderCurrentModule();
+    }
+
+    function renderCurrentModule() {
+      // Destroy old charts if any
+      Object.values(chartInstances).forEach(ch => { try { ch.destroy(); } catch (e) {} });
+      chartInstances = {};
+
+      const container = document.getElementById('main-content');
+      switch (uiState.currentModule) {
+        case 'dashboard': renderDashboard(container); break;
+        case 'election': renderElectionModule(container); break;
+        case 'data155': renderData155Module(container); break;
+        case 'reports': renderReportsModule(container); break;
+        case 'sectors': renderSectorsModule(container); break;
+        case 'protection': renderProtectionModule(container); break;
+        default: renderDashboard(container);
+      }
+    }
+
+    /*************************************************************************
+     * 6. MODULE 1: DASHBOARD (ផ្ទាំងគ្រប់គ្រង)
+     *************************************************************************/
+    function calculate155CompletionForClass(classId, month) {
+      const record = appState.data155[`${classId}__${month}`];
+      if (!record) return 0;
+      const allIds = [...STUDENT_TABLES_15, ...TEACHER_TABLES_5].map(t => t.id);
+      let filled = 0;
+      allIds.forEach(tid => {
+        const item = record[tid];
+        if (item && (item.a !== '' && item.a !== undefined && item.a !== null)) {
+          filled++;
+        }
+      });
+      return Math.round((filled / allIds.length) * 100);
+    }
+
+    function renderDashboard(container) {
+      const totalClasses = appState.classes.length;
+      let totalMembers = 0;
+      appState.classes.forEach(c => {
+        if (c.president) totalMembers++;
+        if (c.vp1) totalMembers++;
+        if (c.vp2) totalMembers++;
+        c.branches.forEach(b => {
+          if (b.leader) totalMembers++;
+          if (b.deputy) totalMembers++;
+          b.members.forEach(m => { if (m && m.trim()) totalMembers++; });
+        });
+      });
+
+      const currentMonth = uiState.selectedMonth;
+      const classCompletions = appState.classes.map(c => calculate155CompletionForClass(c.id, currentMonth));
+      const avgCompletion = totalClasses > 0
+        ? Math.round(classCompletions.reduce((a, b) => a + b, 0) / totalClasses)
+        : 0;
+
+      const focalCount = appState.focalPoints.length;
+
+      // Sector evaluation counts
+      const evalMonthData = appState.sectorEvaluations[currentMonth] || {};
+      let sat = 0, norm = 0, unsat = 0;
+      EIGHT_SECTORS.forEach(s => {
+        const r = evalMonthData[s.id]?.rating;
+        if (r === 'satisfied') sat++;
+        else if (r === 'normal') norm++;
+        else if (r === 'unsatisfied') unsat++;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-navy-50 text-navy-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-chalkboard-user"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-medium">ថ្នាក់រៀនសរុប</p>
+                <p class="text-2xl font-bold text-navy-900 mt-0.5">${toKhmerNum(totalClasses)} ថ្នាក់</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-medium">សមាជិកក្រុមប្រឹក្សាសរុប</p>
+                <p class="text-2xl font-bold text-emerald-700 mt-0.5">${toKhmerNum(totalMembers)} នាក់</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-clipboard-check"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-medium">បញ្ចូលទិន្នន័យ (១៥+៥) ខែ${currentMonth}</p>
+                <p class="text-2xl font-bold text-amber-600 mt-0.5">${toKhmerNum(avgCompletion)}%</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-shield-heart"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-medium">ជនបង្គោលប្រព័ន្ធរាយការណ៍</p>
+                <p class="text-2xl font-bold text-rose-600 mt-0.5">${toKhmerNum(focalCount)} រូប</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-bold text-navy-900 text-sm">វឌ្ឍនភាពបញ្ចូលទិន្នន័យតារាង (១៥ បូក ៥) តាមថ្នាក់រៀន</h3>
+                  <p class="text-xs text-slate-500">គិតជាភាគរយនៃតារាងទាំង ២០ ក្នុងខែ${currentMonth}</p>
+                </div>
+                <select onchange="uiState.selectedMonth=this.value; renderCurrentModule();" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 font-medium">
+                  ${MONTHS.map(m => `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>ខែ${m}</option>`).join('')}
+                </select>
+              </div>
+              <div class="h-64 relative">
+                <canvas id="chart-progress"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
+              <div class="mb-4">
+                <h3 class="font-bold text-navy-900 text-sm">លទ្ធផលវាយតម្លៃសកម្មភាព ៨ ផ្នែក</h3>
+                <p class="text-xs text-slate-500">ប្រចាំខែ${currentMonth}</p>
+              </div>
+              <div class="h-56 relative flex-1 flex items-center justify-center">
+                <canvas id="chart-sectors"></canvas>
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs pt-3 border-t border-slate-100">
+                <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1"></span>ពេញចិត្ត: <b>${toKhmerNum(sat)}</b></div>
+                <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 mr-1"></span>ធម្មតា: <b>${toKhmerNum(norm)}</b></div>
+                <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1"></span>មិនពេញចិត្ត: <b>${toKhmerNum(unsat)}</b></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- School Settings Panel -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-navy-900 text-white flex items-center justify-center">
+                  <i class="fa-solid fa-school"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-navy-900 text-sm">ការកំណត់ព័ត៌មានរដ្ឋបាលសាលារៀន</h3>
+                  <p class="text-xs text-slate-500">ព័ត៌មាននេះនឹងបង្ហាញដោយស្វ័យប្រវត្តិនៅលើក្បាលឯកសារបោះពុម្ព (A4)</p>
+                </div>
+              </div>
+            </div>
+
+            <form onsubmit="saveSchoolSettings(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">មន្ទីរអប់រំ យុវជន និងកីឡា (ខេត្ត/រាជធានី)</label>
+                <input type="text" id="set-dept" value="${escapeHtml(appState.settings.department)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះសាលារៀន / វិទ្យាល័យ</label>
+                <input type="text" id="set-school" value="${escapeHtml(appState.settings.schoolName)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ឆ្នាំសិក្សា</label>
+                <input type="text" id="set-year" value="${escapeHtml(appState.settings.academicYear)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះនាយកសាលា</label>
+                <input type="text" id="set-principal" value="${escapeHtml(appState.settings.principalName)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ទីកន្លែង (សម្រាប់ចុះកាលបរិច្ឆេទ)</label>
+                <input type="text" id="set-location" value="${escapeHtml(appState.settings.location)}" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i> រក្សាទុកការកំណត់
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      // Initialize Bar Chart
+      const ctxBar = document.getElementById('chart-progress');
+      if (ctxBar) {
+        chartInstances.progress = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+            labels: appState.classes.map(c => `ថ្នាក់ ${c.name}`),
+            datasets: [{
+              label: 'អត្រាបញ្ចូលទិន្នន័យ (%)',
+              data: classCompletions,
+              backgroundColor: appState.classes.map(c => c.grade <= 9 ? '#10b981' : '#1e3a8a'),
+              borderRadius: 8,
+              maxBarThickness: 42
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // Initialize Doughnut Chart
+      const ctxDoughnut = document.getElementById('chart-sectors');
+      if (ctxDoughnut) {
+        const hasAny = (sat + norm + unsat) > 0;
+        chartInstances.sectors = new Chart(ctxDoughnut, {
+          type: 'doughnut',
+          data: {
+            labels: hasAny ? ['ពេញចិត្ត', 'ធម្មតា', 'មិនពេញចិត្ត'] : ['មិនទាន់វាយតម្លៃ'],
+            datasets: [{
+              data: hasAny ? [sat, norm, unsat] : [1],
+              backgroundColor: hasAny ? ['#10b981', '#fbbf24', '#f43f5e'] : ['#e2e8f0'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    function saveSchoolSettings(e) {
+      e.preventDefault();
+      appState.settings.department = document.getElementById('set-dept').value.trim();
+      appState.settings.schoolName = document.getElementById('set-school').value.trim();
+      appState.settings.academicYear = document.getElementById('set-year').value.trim();
+      appState.settings.principalName = document.getElementById('set-principal').value.trim();
+      appState.settings.location = document.getElementById('set-location').value.trim();
+      saveState(true);
+    }
+
+    /*************************************************************************
+     * 7. MODULE 2: ELECTION & 6-BRANCH STRUCTURE
+     *************************************************************************/
+    function getSelectedClass() {
+      let cls = appState.classes.find(c => c.id === uiState.selectedClassId);
+      if (!cls && appState.classes.length > 0) {
+        cls = appState.classes[0];
+        uiState.selectedClassId = cls.id;
+      }
+      return cls;
+    }
+
+    function renderElectionModule(container) {
+      const cls = getSelectedClass();
+      if (!cls) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center"><p class="text-slate-600 mb-4">មិនទាន់មានថ្នាក់រៀនទេ។</p><button onclick="openAddClassModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">បន្ថែមថ្នាក់ថ្មី</button></div>`;
+        return;
+      }
+
+      const cType = getCouncilType(cls.grade);
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <!-- Top Control Bar -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">ជ្រើសរើសថ្នាក់រៀន</label>
+                <select onchange="uiState.selectedClassId=this.value; renderCurrentModule();" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-navy-900">
+                  ${appState.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>ថ្នាក់ទី ${c.name} (${c.grade <= 9 ? 'កុមារ' : 'យុវជន'})</option>`).join('')}
+                </select>
+              </div>
+              <div class="pt-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${cType.badgeClass}">
+                  <i class="fa-solid ${cType.icon}"></i> ${cType.title}
+                </span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">គ្រូបន្ទុកថ្នាក់រៀន</label>
+                <input type="text" value="${escapeHtml(cls.teacherName)}" onchange="updateClassField('teacherName', this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openAddClassModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> បន្ថែមថ្នាក់ថ្មី
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-Tabs -->
+          <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
+            <button onclick="uiState.electionTab='voting'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${uiState.electionTab === 'voting' ? 'bg-navy-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">
+              <i class="fa-solid fa-check-to-slot"></i> ក. ការបោះឆ្នោតជ្រើសរើស (៩ នាក់)
+            </button>
+            <button onclick="uiState.electionTab='structure'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${uiState.electionTab === 'structure' ? 'bg-navy-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">
+              <i class="fa-solid fa-sitemap"></i> ខ. រចនាសម្ព័ន្ធថ្នាក់រៀន (៦ អនុសាខា)
+            </button>
+            <button onclick="uiState.electionTab='cleaning'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${uiState.electionTab === 'cleaning' ? 'bg-navy-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">
+              <i class="fa-solid fa-broom"></i> គ. វេនអនាម័យ និងបរិស្ថាន (ចន្ទ-សៅរ៍)
+            </button>
+          </div>
+
+          <!-- Tab Content -->
+          <div id="election-tab-body"></div>
+        </div>
+      `;
+
+      const tabBody = document.getElementById('election-tab-body');
+      if (uiState.electionTab === 'voting') renderElectionVotingTab(tabBody, cls);
+      else if (uiState.electionTab === 'structure') renderElectionStructureTab(tabBody, cls);
+      else renderElectionCleaningTab(tabBody, cls);
+    }
+
+    function updateClassField(field, value) {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      cls[field] = value;
+      saveState();
+    }
+
+    function openAddClassModal() {
+      openModal(
+        'បន្ថែមថ្នាក់រៀនថ្មី',
+        `
+          <form id="add-class-form" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">កម្រិតថ្នាក់ (៧ ដល់ ១២)</label>
+                <select id="new-cls-grade" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                  <option value="7">ថ្នាក់ទី ៧ (ក្រុមប្រឹក្សាកុមារ)</option>
+                  <option value="8">ថ្នាក់ទី ៨ (ក្រុមប្រឹក្សាកុមារ)</option>
+                  <option value="9">ថ្នាក់ទី ៩ (ក្រុមប្រឹក្សាកុមារ)</option>
+                  <option value="10">ថ្នាក់ទី ១០ (ក្រុមប្រឹក្សាយុវជន)</option>
+                  <option value="11">ថ្នាក់ទី ១១ (ក្រុមប្រឹក្សាយុវជន)</option>
+                  <option value="12">ថ្នាក់ទី ១២ (ក្រុមប្រឹក្សាយុវជន)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">អក្សរថ្នាក់ (ឧ. ក, ខ, គ, ឃ)</label>
+                <input type="text" id="new-cls-sec" value="គ" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះគ្រូបន្ទុកថ្នាក់រៀន</label>
+              <input type="text" id="new-cls-teacher" placeholder="ឧ. លោកគ្រូ / អ្នកគ្រូ..." required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </form>
+        `,
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium">បោះបង់</button>
+          <button onclick="submitNewClass()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">បង្កើតថ្នាក់រៀន</button>
+        `
+      );
+    }
+
+    function submitNewClass() {
+      const grade = Number(document.getElementById('new-cls-grade').value);
+      const section = document.getElementById('new-cls-sec').value.trim();
+      const teacher = document.getElementById('new-cls-teacher').value.trim();
+      if (!section) { showToast('សូមបញ្ចូលអក្សរថ្នាក់!', 'error'); return; }
+      const id = 'cls_' + Date.now();
+      const newCls = createEmptyClassObject(id, grade, section, teacher || 'គ្រូបន្ទុកថ្នាក់រៀន');
+      appState.classes.push(newCls);
+      appState.classes.sort((a, b) => a.grade - b.grade || a.section.localeCompare(b.section));
+      uiState.selectedClassId = id;
+      saveState();
+      closeModal();
+      renderCurrentModule();
+      showToast(`បានបន្ថែមថ្នាក់ទី ${newCls.name} ដោយជោគជ័យ!`, 'success');
+    }
+
+    // TAB A: 9-Candidate Election
+    function renderElectionVotingTab(container, cls) {
+      const sortedPreview = [...cls.candidates]
+        .map((c, idx) => ({ ...c, idx }))
+        .filter(c => c.name.trim() !== '')
+        .sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-navy-900 text-sm">បញ្ជីបេក្ខជនឈរឈ្មោះបោះឆ្នោត (៩ នាក់) - ថ្នាក់ទី ${cls.name}</h3>
+                <p class="text-xs text-slate-500">បញ្ចូលឈ្មោះសិស្សទាំង ៩ នាក់ និងចំនួនសំឡេងឆ្នោតដែលរាប់បាននៅលើក្ដារខៀន</p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${cls.candidates.map((cand, i) => `
+                <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="w-7 h-7 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0">${toKhmerNum(i + 1)}</span>
+                  <input type="text" placeholder="ឈ្មោះបេក្ខជនទី ${toKhmerNum(i + 1)}" value="${escapeHtml(cand.name)}"
+                    onchange="updateCandidate(${i}, 'name', this.value)"
+                    class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <label class="text-xs text-slate-500">សំឡេង:</label>
+                    <input type="number" min="0" value="${cand.votes || 0}"
+                      onchange="updateCandidate(${i}, 'votes', Number(this.value))"
+                      class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-center text-navy-900 outline-none focus:ring-2 focus:ring-emerald-500" />
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button onclick="calculateElectionAndAssign()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> គណនាលទ្ធផល និងបញ្ជូនទៅរចនាសម្ព័ន្ធស្វ័យប្រវត្តិ
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <h3 class="font-bold text-navy-900 text-sm mb-1">លទ្ធផលបណ្ដោះអាសន្នតាមលំដាប់សំឡេង</h3>
+            <p class="text-xs text-slate-500 mb-4">លំដាប់ទី ១-៣ ជាថ្នាក់ដឹកនាំថ្នាក់ និងទី ៤-៩ ជាប្រធានអនុសាខាទាំង ៦</p>
+
+            ${sortedPreview.length === 0 ? `<p class="text-xs text-slate-400 italic py-8 text-center">សូមបញ្ចូលឈ្មោះបេក្ខជន និងសំឡេងឆ្នោត...</p>` : `
+              <div class="space-y-2">
+                ${sortedPreview.map((c, rank) => {
+                  let role = `ប្រធានអនុសាខាទី${toKhmerNum(rank - 2)}`;
+                  let badge = 'bg-slate-100 text-slate-700';
+                  if (rank === 0) { role = 'ប្រធានក្រុមប្រឹក្សាថ្នាក់'; badge = 'bg-amber-100 text-amber-800 border border-amber-300'; }
+                  else if (rank === 1) { role = 'អនុប្រធានទី១'; badge = 'bg-blue-100 text-blue-800 border border-blue-300'; }
+                  else if (rank === 2) { role = 'អនុប្រធានទី២ (លេខា)'; badge = 'bg-emerald-100 text-emerald-800 border border-emerald-300'; }
+                  return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-slate-800 truncate">${toKhmerNum(rank + 1)}. ${escapeHtml(c.name)}</div>
+                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-semibold ${badge}">${role}</span>
+                      </div>
+                      <div class="text-right shrink-0 ml-2">
+                        <span class="text-base font-extrabold text-navy-900">${toKhmerNum(c.votes)}</span>
+                        <span class="text-[11px] text-slate-500 block">សំឡេង</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCandidate(index, field, val) {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      cls.candidates[index][field] = val;
+      saveState();
+      renderCurrentModule();
+    }
+
+    function calculateElectionAndAssign() {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      const valid = cls.candidates.filter(c => c.name.trim() !== '');
+      if (valid.length < 3) {
+        showToast('សូមបញ្ចូលឈ្មោះបេក្ខជនយ៉ាងតិច ៣ នាក់!', 'error');
+        return;
+      }
+      const sorted = [...valid].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
+      cls.president = sorted[0]?.name || '';
+      cls.vp1 = sorted[1]?.name || '';
+      cls.vp2 = sorted[2]?.name || '';
+      for (let i = 0; i < 6; i++) {
+        if (sorted[i + 3]) {
+          cls.branches[i].leader = sorted[i + 3].name;
+        }
+      }
+      saveState();
+      uiState.electionTab = 'structure';
+      renderCurrentModule();
+      showToast('បានគណនាលទ្ធផល និងបញ្ជូនទៅតារាងរចនាសម្ព័ន្ធរួចរាល់!', 'success');
+    }
+
+    // TAB B: 6-Branch Org Structure Chart
+    function renderElectionStructureTab(container, cls) {
+      const cType = getCouncilType(cls.grade);
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <h3 class="font-bold text-navy-900 text-base">រចនាសម្ព័ន្ធក្រុមប្រឹក្សាសិស្សថ្នាក់រៀន (ថ្នាក់ទី ${cls.name})</h3>
+              <p class="text-xs text-slate-500">${cType.title} — អាចកែសម្រួលឈ្មោះដោយផ្ទាល់ រួចចុចបោះពុម្ព A4</p>
+            </div>
+            <button onclick="printStructureA4()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-print"></i> បោះពុម្ពតារាងរចនាសម្ព័ន្ធ (A4)
+            </button>
+          </div>
+
+          <!-- Top Hierarchy Boxes -->
+          <div class="flex flex-col items-center space-y-4">
+            <!-- Homeroom Teacher -->
+            <div class="w-full max-w-xs p-3.5 rounded-xl bg-navy-900 text-white text-center shadow-md">
+              <div class="text-[11px] text-emerald-300 font-semibold">គ្រូបន្ទុកថ្នាក់រៀន</div>
+              <div class="text-sm font-bold mt-0.5">${escapeHtml(cls.teacherName)}</div>
+            </div>
+
+            <div class="w-0.5 h-5 bg-slate-300"></div>
+
+            <!-- President -->
+            <div class="w-full max-w-xs p-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-center">
+              <label class="block text-[11px] font-bold text-amber-800 mb-1">ប្រធានក្រុមប្រឹក្សាសិស្សថ្នាក់</label>
+              <input type="text" value="${escapeHtml(cls.president)}" onchange="updateClassField('president', this.value)" placeholder="ឈ្មោះប្រធាន..." class="w-full text-center font-bold text-sm bg-white border border-amber-300 rounded-lg px-2 py-1 outline-none" />
+            </div>
+
+            <!-- VP1 & VP2 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-300 text-center">
+                <label class="block text-[11px] font-bold text-blue-800 mb-1">អនុប្រធានទី១</label>
+                <input type="text" value="${escapeHtml(cls.vp1)}" onchange="updateClassField('vp1', this.value)" placeholder="ឈ្មោះអនុប្រធានទី១..." class="w-full text-center font-semibold text-sm bg-white border border-blue-200 rounded-lg px-2 py-1 outline-none" />
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-center">
+                <label class="block text-[11px] font-bold text-emerald-800 mb-1">អនុប្រធានទី២ (លេខា)</label>
+                <input type="text" value="${escapeHtml(cls.vp2)}" onchange="updateClassField('vp2', this.value)" placeholder="ឈ្មោះលេខា..." class="w-full text-center font-semibold text-sm bg-white border border-emerald-200 rounded-lg px-2 py-1 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Sub-Branches Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pt-2">
+            ${cls.branches.map((br, bIdx) => `
+              <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/50">
+                <div class="px-4 py-2.5 bg-navy-800 text-white flex items-center justify-between">
+                  <span class="font-bold text-xs">អនុសាខាទី${toKhmerNum(bIdx + 1)}</span>
+                  <span class="text-[11px] text-emerald-300">${DAYS_MON_SAT[bIdx].day}</span>
+                </div>
+                <div class="p-3 space-y-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 shrink-0 font-bold text-amber-700">១. ប្រធាន</span>
+                    <input type="text" value="${escapeHtml(br.leader)}" onchange="updateBranchField(${bIdx}, 'leader', this.value)" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white outline-none focus:border-emerald-500" />
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 shrink-0 font-bold text-blue-700">២. អនុប្រធាន</span>
+                    <input type="text" value="${escapeHtml(br.deputy)}" onchange="updateBranchField(${bIdx}, 'deputy', this.value)" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white outline-none focus:border-emerald-500" />
+                  </div>
+                  ${br.members.map((m, mIdx) => `
+                    <div class="flex items-center gap-2">
+                      <span class="w-16 shrink-0 text-slate-500">${toKhmerNum(mIdx + 3)}. សមាជិក</span>
+                      <input type="text" value="${escapeHtml(m)}" placeholder="ឈ្មោះសមាជិក..." onchange="updateBranchMember(${bIdx}, ${mIdx}, this.value)" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white outline-none focus:border-emerald-500" />
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBranchField(bIdx, field, val) {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      cls.branches[bIdx][field] = val;
+      saveState();
+    }
+
+    function updateBranchMember(bIdx, mIdx, val) {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      cls.branches[bIdx].members[mIdx] = val;
+      saveState();
+    }
+
+    // TAB C: Mon-Sat Cleaning Roster
+    function renderElectionCleaningTab(container, cls) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <h3 class="font-bold text-navy-900 text-base">តារាងបែងចែកវេនអនាម័យ និងកែលម្អបរិស្ថាន (ថ្នាក់ទី ${cls.name})</h3>
+              <p class="text-xs text-slate-500">អនុសាខាទី១ ដល់ទី៦ ទទួលខុសត្រូវចាប់ពីថ្ងៃចន្ទ ដល់ថ្ងៃសៅរ៍ តាមការណែនាំ</p>
+            </div>
+            <button onclick="printCleaningRosterA4()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+              <i class="fa-solid fa-print"></i> បោះពុម្ពតារាងវេនអនាម័យ (A4)
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-navy-900 text-white text-xs">
+                  <th class="p-3 text-left rounded-tl-xl">ថ្ងៃប្រចាំសប្ដាហ៍</th>
+                  <th class="p-3 text-left">អនុសាខាទទួលខុសត្រូវ</th>
+                  <th class="p-3 text-left">ប្រធាន / អនុប្រធានក្រុម</th>
+                  <th class="p-3 text-left">ភារកិច្ចបរិស្ថានក្នុងថ្នាក់រៀន</th>
+                  <th class="p-3 text-left rounded-tr-xl">ភារកិច្ចបរិស្ថានទីធ្លាសាលារៀន</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${DAYS_MON_SAT.map((d, idx) => {
+                  const br = cls.branches[idx];
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-3 font-bold text-navy-900 whitespace-nowrap">${d.day}</td>
+                      <td class="p-3 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold text-xs border border-emerald-200">${d.branch}</span>
+                      </td>
+                      <td class="p-3 text-xs">
+                        <div class="font-bold text-slate-800">១. ${escapeHtml(br.leader || '-')}</div>
+                        <div class="text-slate-500">២. ${escapeHtml(br.deputy || '-')}</div>
+                      </td>
+                      <td class="p-3">
+                        <input type="text" value="${escapeHtml(br.indoorZone)}" onchange="updateBranchField(${idx}, 'indoorZone', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-emerald-500" />
+                      </td>
+                      <td class="p-3">
+                        <input type="text" value="${escapeHtml(br.outdoorZone)}" onchange="updateBranchField(${idx}, 'outdoorZone', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-emerald-500" />
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 8. MODULE 3: 15+5 DATA LOGGING (តារាងកត់ត្រាទិន្នន័យ ១៥ បូក ៥)
+     *************************************************************************/
+    function get155Entry(classId, month, tableId) {
+      const key = `${classId}__${month}`;
+      if (!appState.data155[key]) appState.data155[key] = {};
+      if (!appState.data155[key][tableId]) {
+        appState.data155[key][tableId] = { a: '', b: '', c: '', d: '', team: ['', '', ''] };
+      }
+      return appState.data155[key][tableId];
+    }
+
+    function renderData155Module(container) {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      const month = uiState.selectedMonth;
+      const isStudent = uiState.data155Category === 'student';
+      const tables = isStudent ? STUDENT_TABLES_15 : TEACHER_TABLES_5;
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <!-- Filters Bar -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">ថ្នាក់រៀន</label>
+                <select onchange="uiState.selectedClassId=this.value; renderCurrentModule();" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-navy-900">
+                  ${appState.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>ថ្នាក់ទី ${c.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">ប្រចាំខែ</label>
+                <select onchange="uiState.selectedMonth=this.value; renderCurrentModule();" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-emerald-700">
+                  ${MONTHS.map(m => `<option value="${m}" ${m === month ? 'selected' : ''}>ខែ${m}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- Category Switcher -->
+            <div class="flex bg-slate-100 p-1 rounded-xl">
+              <button onclick="uiState.data155Category='student'; renderCurrentModule();" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${isStudent ? 'bg-navy-900 text-white shadow' : 'text-slate-600 hover:text-navy-900'}">
+                <i class="fa-solid fa-user-graduate mr-1"></i> តារាងសិស្ស (១-១៥)
+              </button>
+              <button onclick="uiState.data155Category='teacher'; renderCurrentModule();" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${!isStudent ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:text-emerald-700'}">
+                <i class="fa-solid fa-chalkboard-user mr-1"></i> តារាងគ្រូ (១-៥)
+              </button>
+            </div>
+          </div>
+
+          <!-- Tables Grid -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            ${tables.map(tbl => {
+              const entry = get155Entry(cls.id, month, tbl.id);
+              const isFilled = entry.a !== '' && entry.a !== undefined && entry.a !== null;
+              return `
+                <div class="bg-white rounded-2xl border ${isFilled ? 'border-emerald-200' : 'border-slate-200'} shadow-xs overflow-hidden flex flex-col">
+                  <div class="px-4 py-3 ${isStudent ? 'bg-navy-50/80 border-b border-navy-100' : 'bg-emerald-50/80 border-b border-emerald-100'} flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2.5">
+                      <span class="w-7 h-7 rounded-lg ${isStudent ? 'bg-navy-900' : 'bg-emerald-600'} text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${toKhmerNum(tbl.num)}</span>
+                      <div>
+                        <h4 class="font-bold text-slate-900 text-sm leading-snug">តារាងទី${toKhmerNum(tbl.num)}៖ ${tbl.title}</h4>
+                        <span class="text-[11px] text-slate-500">ថ្នាក់ទី ${cls.name} • ខែ${month}</span>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isFilled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                      ${isFilled ? 'បានបញ្ចូល' : 'មិនទាន់បញ្ចូល'}
+                    </span>
+                  </div>
+
+                  <div class="p-4 space-y-3 flex-1">
+                    <!-- Numeric Data Inputs -->
+                    <div class="space-y-2.5">
+                      ${tbl.fields.map(f => `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+                          <label class="text-xs font-medium text-slate-700 leading-relaxed">${f.label}</label>
+                          <input type="number" min="0" placeholder="0" value="${entry[f.key] ?? ''}"
+                            onchange="update155Value('${cls.id}', '${month}', '${tbl.id}', '${f.key}', this.value)"
+                            class="w-full sm:w-24 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-center text-navy-900 focus:ring-2 focus:ring-emerald-500 outline-none shrink-0" />
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <!-- 3-Student Responsible Team -->
+                    <div class="pt-3 border-t border-slate-100">
+                      <p class="text-[11px] font-bold text-slate-500 mb-2"><i class="fa-solid fa-users-line mr-1"></i>ក្រុមសិស្សកាន់តារាង (៣ នាក់)៖</p>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" placeholder="១. ប្រធានក្រុម" value="${escapeHtml(entry.team?.[0] || '')}"
+                          onchange="update155Team('${cls.id}', '${month}', '${tbl.id}', 0, this.value)"
+                          class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:bg-white outline-none focus:border-emerald-500" />
+                        <input type="text" placeholder="២. សមាជិកទី១" value="${escapeHtml(entry.team?.[1] || '')}"
+                          onchange="update155Team('${cls.id}', '${month}', '${tbl.id}', 1, this.value)"
+                          class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:bg-white outline-none focus:border-emerald-500" />
+                        <input type="text" placeholder="៣. សមាជិកទី២" value="${escapeHtml(entry.team?.[2] || '')}"
+                          onchange="update155Team('${cls.id}', '${month}', '${tbl.id}', 2, this.value)"
+                          class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:bg-white outline-none focus:border-emerald-500" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function update155Value(classId, month, tableId, fieldKey, val) {
+      const entry = get155Entry(classId, month, tableId);
+      entry[fieldKey] = val === '' ? '' : Number(val);
+      saveState();
+    }
+
+    function update155Team(classId, month, tableId, memberIdx, val) {
+      const entry = get155Entry(classId, month, tableId);
+      if (!Array.isArray(entry.team)) entry.team = ['', '', ''];
+      entry.team[memberIdx] = val;
+      saveState();
+    }
+
+    /*************************************************************************
+     * 9. MODULE 4: MONTHLY AGGREGATION REPORTS (របាយការណ៍បូកសរុបប្រចាំខែ)
+     *************************************************************************/
+    function getMetricValue(classId, month, tableId, fieldKey) {
+      const rec = appState.data155[`${classId}__${month}`];
+      const v = rec?.[tableId]?.[fieldKey];
+      return (v === '' || v === undefined || v === null) ? 0 : Number(v);
+    }
+
+    function renderReportsModule(container) {
+      const month = uiState.selectedMonth;
+      const cls = getSelectedClass();
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <!-- Report Controls -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="uiState.reportTab='class'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${uiState.reportTab === 'class' ? 'bg-navy-900 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                ១. កម្រិតថ្នាក់រៀន
+              </button>
+              <button onclick="uiState.reportTab='grade'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${uiState.reportTab === 'grade' ? 'bg-navy-900 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                ២. កម្រិតភូមិសិក្សា/កម្រិតថ្នាក់
+              </button>
+              <button onclick="uiState.reportTab='school'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${uiState.reportTab === 'school' ? 'bg-navy-900 text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                ៣. កម្រិតសាលារៀន (៧-១២)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="uiState.selectedMonth=this.value; renderCurrentModule();" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-emerald-700">
+                ${MONTHS.map(m => `<option value="${m}" ${m === month ? 'selected' : ''}>ខែ${m}</option>`).join('')}
+              </select>
+
+              ${uiState.reportTab === 'class' && cls ? `
+                <select onchange="uiState.selectedClassId=this.value; renderCurrentModule();" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-navy-900">
+                  ${appState.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>ថ្នាក់ទី ${c.name}</option>`).join('')}
+                </select>
+              ` : ''}
+
+              ${uiState.reportTab === 'grade' ? `
+                <select onchange="uiState.reportGrade=Number(this.value); renderCurrentModule();" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-navy-900">
+                  ${[7, 8, 9, 10, 11, 12].map(g => `<option value="${g}" ${g === uiState.reportGrade ? 'selected' : ''}>កម្រិតថ្នាក់ទី ${toKhmerNum(g)}</option>`).join('')}
+                </select>
+              ` : ''}
+
+              <button onclick="printActiveReportA4()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-print"></i> បោះពុម្ពរបាយការណ៍ (A4)
+              </button>
+            </div>
+          </div>
+
+          <!-- Report Table Output -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs overflow-x-auto">
+            ${buildReportTableHTML(uiState.reportTab, month, false)}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildReportTableHTML(mode, month, isPrint) {
+      const cls = getSelectedClass();
+      const tblClass = isPrint ? 'print-table' : 'w-full text-xs border-collapse border border-slate-300';
+      const thClass = isPrint ? '' : 'border border-slate-300 bg-navy-900 text-white p-2 text-left font-semibold';
+      const tdClass = isPrint ? '' : 'border border-slate-300 p-2';
+
+      let columns = []; // { label, getValue(tableId, fieldKey) }
+      let reportTitle = '';
+
+      if (mode === 'class' && cls) {
+        reportTitle = `តារាងសរុបទិន្នន័យរដ្ឋបាលថ្នាក់រៀន ថ្នាក់ទី ${cls.name} ប្រចាំខែ${month}`;
+        columns = [{
+          label: `ទិន្នន័យថ្នាក់ ${cls.name}`,
+          getValue: (tid, fk) => getMetricValue(cls.id, month, tid, fk)
+        }];
+      } else if (mode === 'grade') {
+        const gradeClasses = appState.classes.filter(c => c.grade === uiState.reportGrade);
+        reportTitle = `តារាងសរុបទិន្នន័យរដ្ឋបាល កម្រិតថ្នាក់ទី ${toKhmerNum(uiState.reportGrade)} ប្រចាំខែ${month}`;
+        columns = gradeClasses.map(c => ({
+          label: c.name,
+          getValue: (tid, fk) => getMetricValue(c.id, month, tid, fk)
+        }));
+        columns.push({
+          label: 'សរុប',
+          isTotal: true,
+          getValue: (tid, fk) => gradeClasses.reduce((sum, c) => sum + getMetricValue(c.id, month, tid, fk), 0)
+        });
+      } else {
+        reportTitle = `តារាងសរុបទិន្នន័យរដ្ឋបាលថ្នាក់ កម្រិតសាលារៀន ប្រចាំខែ${month}`;
+        const grades = [7, 8, 9, 10, 11, 12];
+        columns = grades.map(g => {
+          const gClasses = appState.classes.filter(c => c.grade === g);
+          return {
+            label: `ទី${toKhmerNum(g)}`,
+            getValue: (tid, fk) => gClasses.reduce((sum, c) => sum + getMetricValue(c.id, month, tid, fk), 0)
+          };
+        });
+        columns.push({
+          label: 'សរុប',
+          isTotal: true,
+          getValue: (tid, fk) => appState.classes.reduce((sum, c) => sum + getMetricValue(c.id, month, tid, fk), 0)
+        });
+      }
+
+      const renderSectionRows = (list) => list.map(tbl => {
+        let rows = `
+          <tr class="${isPrint ? '' : 'bg-slate-100/90 font-bold'}">
+            <td class="${tdClass} font-bold" colspan="${columns.length + 1}">${toKhmerNum(tbl.num)}. ${tbl.title}</td>
+          </tr>
+        `;
+        tbl.fields.forEach(f => {
+          rows += `
+            <tr class="${isPrint ? '' : 'hover:bg-slate-50'}">
+              <td class="${tdClass} pl-5">${f.label}</td>
+              ${columns.map(col => `
+                <td class="${tdClass} text-center ${col.isTotal ? 'font-bold bg-emerald-50/60 text-emerald-900' : ''}">
+                  ${toKhmerNum(col.getValue(tbl.id, f.key))}
+                </td>
+              `).join('')}
+            </tr>
+          `;
+        });
+        return rows;
+      }).join('');
+
+      return `
+        <div class="${isPrint ? 'text-center font-bold text-sm mb-2' : 'mb-4'}">
+          <h3 class="font-bold text-navy-900 ${isPrint ? 'text-sm' : 'text-base'}">${reportTitle}</h3>
+          <p class="text-xs text-slate-500">រួមមានទិន្នន័យតារាងសិស្ស ១៥ តារាង និងតារាងគ្រូបង្រៀន ៥ តារាង</p>
+        </div>
+
+        <table class="${tblClass} mb-6">
+          <thead>
+            <tr>
+              <th class="${thClass}">ផ្នែកទី១៖ បញ្ជីកិច្ចការសិស្សានុសិស្ស (១៥ តារាង)</th>
+              ${columns.map(col => `<th class="${thClass} text-center whitespace-nowrap">${col.label}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${renderSectionRows(STUDENT_TABLES_15)}
+          </tbody>
+        </table>
+
+        <table class="${tblClass}">
+          <thead>
+            <tr>
+              <th class="${thClass}">ផ្នែកទី២៖ បញ្ជីកិច្ចការគ្រូបង្រៀន (៥ តារាង)</th>
+              ${columns.map(col => `<th class="${thClass} text-center whitespace-nowrap">${col.label}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${renderSectionRows(TEACHER_TABLES_5)}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /*************************************************************************
+     * 10. MODULE 5: 8 SECTORS & CLASSROOM AGREEMENT
+     *************************************************************************/
+    function renderSectorsModule(container) {
+      const month = uiState.selectedMonth;
+      const cls = getSelectedClass();
+      if (!appState.sectorEvaluations[month]) appState.sectorEvaluations[month] = {};
+      const monthEval = appState.sectorEvaluations[month];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- SECTION A: 8 SECTORS EVALUATION -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+              <div>
+                <h3 class="font-bold text-navy-900 text-base">ឧបករណ៍វាយតម្លៃការងារសកម្មភាពសាលារៀនទាំង ៨ ផ្នែក (ឧបសម្ព័ន្ធទី៧)</h3>
+                <p class="text-xs text-slate-500">វាយតម្លៃប្រចាំខែដោយក្រុមប្រឹក្សាកុមារ និងយុវជនសាលារៀន</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select onchange="uiState.selectedMonth=this.value; renderCurrentModule();" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-emerald-700">
+                  ${MONTHS.map(m => `<option value="${m}" ${m === month ? 'selected' : ''}>ខែ${m}</option>`).join('')}
+                </select>
+                <button onclick="printSectorsA4()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-print"></i> បោះពុម្ព (A4)
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${EIGHT_SECTORS.map(sec => {
+                const cur = monthEval[sec.id] || { rating: '', note: '' };
+                return `
+                  <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 lg:w-2/5">
+                      <span class="w-7 h-7 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0">${toKhmerNum(sec.num)}</span>
+                      <span class="text-sm font-semibold text-slate-800">${sec.name}</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button onclick="setSectorRating('${month}', '${sec.id}', 'satisfied')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${cur.rating === 'satisfied' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}">
+                        <i class="fa-regular fa-face-smile mr-1"></i> ពេញចិត្ត
+                      </button>
+                      <button onclick="setSectorRating('${month}', '${sec.id}', 'normal')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${cur.rating === 'normal' ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-amber-50'}">
+                        <i class="fa-regular fa-face-meh mr-1"></i> ធម្មតា
+                      </button>
+                      <button onclick="setSectorRating('${month}', '${sec.id}', 'unsatisfied')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${cur.rating === 'unsatisfied' ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}">
+                        <i class="fa-regular fa-face-frown mr-1"></i> មិនពេញចិត្ត
+                      </button>
+                    </div>
+
+                    <input type="text" placeholder="កំណត់សម្គាល់ / លទ្ធផលជាក់ស្ដែង..." value="${escapeHtml(cur.note || '')}"
+                      onchange="setSectorNote('${month}', '${sec.id}', this.value)"
+                      class="lg:w-1/3 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-emerald-500" />
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- SECTION B: CLASSROOM AGREEMENT (គោលការណ៍ឯកភាពរវាងគ្រូ និងសិស្ស) -->
+          ${cls ? `
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                <div>
+                  <h3 class="font-bold text-navy-900 text-base">គោលការណ៍ឯកភាពរវាងគ្រូ និងសិស្សក្នុងថ្នាក់រៀន (ឧបសម្ព័ន្ធទី៦)</h3>
+                  <p class="text-xs text-slate-500">បទបញ្ជាផ្ទៃក្នុងដែលបង្កើតឡើងដោយការចូលរួមរបស់សិស្ស និងគ្រូបង្រៀន</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select onchange="uiState.selectedClassId=this.value; renderCurrentModule();" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-navy-900">
+                    ${appState.classes.map(c => `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>ថ្នាក់ទី ${c.name}</option>`).join('')}
+                  </select>
+                  <button onclick="printAgreementA4()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i> បោះពុម្ពគោលការណ៍ (A4)
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                ${renderAgreementColumn('១. សំណូមពរសិស្សទៅកាន់គ្រូបង្រៀន', 'studentToTeacher', cls.agreement.studentToTeacher, 'blue')}
+                ${renderAgreementColumn('២. សំណូមពរសិស្សទៅកាន់សិស្សរួមថ្នាក់', 'studentToStudent', cls.agreement.studentToStudent, 'emerald')}
+                ${renderAgreementColumn('៣. សំណូមពរគ្រូបង្រៀនទៅកាន់សិស្ស', 'teacherToStudent', cls.agreement.teacherToStudent, 'amber')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderAgreementColumn(title, key, items, color) {
+      const colorMap = {
+        blue: 'bg-blue-50 border-blue-200 text-blue-900',
+        emerald: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        amber: 'bg-amber-50 border-amber-200 text-amber-900'
+      };
+      return `
+        <div class="rounded-2xl border ${colorMap[color]} p-4 flex flex-col">
+          <h4 class="font-bold text-sm mb-3">${title}</h4>
+          <ul class="space-y-2 flex-1 mb-3">
+            ${items.map((txt, idx) => `
+              <li class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs text-slate-700">
+                <span class="font-bold text-navy-900 shrink-0">${toKhmerNum(idx + 1)}.</span>
+                <span class="flex-1 leading-relaxed">${escapeHtml(txt)}</span>
+                <button onclick="removeAgreementItem('${key}', ${idx})" class="text-slate-400 hover:text-rose-600 shrink-0 p-0.5" title="លុប">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </li>
+            `).join('')}
+          </ul>
+          <div class="flex gap-1.5">
+            <input type="text" id="agr-input-${key}" placeholder="បន្ថែមចំណុចថ្មី..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:border-navy-600" />
+            <button onclick="addAgreementItem('${key}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shrink-0">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSectorRating(month, secId, rating) {
+      if (!appState.sectorEvaluations[month]) appState.sectorEvaluations[month] = {};
+      if (!appState.sectorEvaluations[month][secId]) appState.sectorEvaluations[month][secId] = { rating: '', note: '' };
+      appState.sectorEvaluations[month][secId].rating = rating;
+      saveState();
+      renderCurrentModule();
+    }
+
+    function setSectorNote(month, secId, note) {
+      if (!appState.sectorEvaluations[month]) appState.sectorEvaluations[month] = {};
+      if (!appState.sectorEvaluations[month][secId]) appState.sectorEvaluations[month][secId] = { rating: '', note: '' };
+      appState.sectorEvaluations[month][secId].note = note;
+      saveState();
+    }
+
+    function addAgreementItem(key) {
+      const cls = getSelectedClass();
+      const input = document.getElementById(`agr-input-${key}`);
+      const val = input?.value.trim();
+      if (!cls || !val) return;
+      cls.agreement[key].push(val);
+      saveState();
+      renderCurrentModule();
+    }
+
+    function removeAgreementItem(key, idx) {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      cls.agreement[key].splice(idx, 1);
+      saveState();
+      renderCurrentModule();
+    }
+
+    /*************************************************************************
+     * 11. MODULE 6: CHILD PROTECTION & SELF-ASSESSMENT
+     *************************************************************************/
+    function renderProtectionModule(container) {
+      container.innerHTML = `
+        <div class="space-y-5">
+          <!-- Sub-Tabs -->
+          <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
+            <button onclick="uiState.protectionTab='focal'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${uiState.protectionTab === 'focal' ? 'bg-navy-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">
+              <i class="fa-solid fa-phone-volume"></i> ក. ប្រព័ន្ធរាយការណ៍ និងផ្ដល់សេវាដល់កុមារ (ឧបសម្ព័ន្ធទី៥)
+            </button>
+            <button onclick="uiState.protectionTab='plans'; renderCurrentModule();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${uiState.protectionTab === 'plans' ? 'bg-navy-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">
+              <i class="fa-solid fa-clipboard-user"></i> ខ. ផែនការសកម្មភាពប្រចាំខែ និងស្វ័យវាយតម្លៃសិស្ស (ឧបសម្ព័ន្ធទី១-២)
+            </button>
+          </div>
+
+          <div id="protection-tab-body"></div>
+        </div>
+      `;
+
+      const body = document.getElementById('protection-tab-body');
+      if (uiState.protectionTab === 'focal') renderFocalPointsTab(body);
+      else renderStudentPlansTab(body);
+    }
+
+    function renderFocalPointsTab(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <h3 class="font-bold text-navy-900 text-base">តារាងយន្តការប្រព័ន្ធរាយការណ៍ និងផ្ដល់សេវាដល់កុមារជួបការលំបាក និងរងគ្រោះ</h3>
+              <p class="text-xs text-slate-500">ផ្សព្វផ្សាយដល់សិស្សរៀងរាល់ខែពេលគោរពទង់ជាតិ និងបិទផ្សាយនៅតាមថ្នាក់រៀន និងសហគមន៍</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openFocalModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-user-plus"></i> បន្ថែមជនបង្គោល
+              </button>
+              <button onclick="printFocalPosterA4()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> បោះពុម្ពផ្ទាំងប្រកាស (A4 Poster)
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="bg-navy-900 text-white text-xs">
+                  <th class="p-3 text-center rounded-tl-xl w-12">ល.រ</th>
+                  <th class="p-3 text-left">ឈ្មោះ</th>
+                  <th class="p-3 text-left">តួនាទីក្នុងប្រព័ន្ធរាយការណ៍</th>
+                  <th class="p-3 text-left">លេខទូរស័ព្ទទំនាក់ទំនង</th>
+                  <th class="p-3 text-left">តួនាទីក្នុងមូលដ្ឋាន</th>
+                  <th class="p-3 text-left">ផ្សេងៗ</th>
+                  <th class="p-3 text-center rounded-tr-xl w-24">សកម្មភាព</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                ${appState.focalPoints.map((fp, i) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 text-center font-bold text-slate-600">${toKhmerNum(i + 1)}</td>
+                    <td class="p-3 font-bold text-navy-900">${escapeHtml(fp.name)}</td>
+                    <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold text-xs border border-rose-200">${escapeHtml(fp.councilRole)}</span></td>
+                    <td class="p-3 font-bold text-emerald-700 whitespace-nowrap"><i class="fa-solid fa-phone mr-1 text-xs"></i>${escapeHtml(fp.phone)}</td>
+                    <td class="p-3 text-slate-700">${escapeHtml(fp.localRole)}</td>
+                    <td class="p-3 text-slate-500 text-xs">${escapeHtml(fp.note || '-')}</td>
+                    <td class="p-3 text-center">
+                      <button onclick="openFocalModal('${fp.id}')" class="text-blue-600 hover:text-blue-800 p-1.5" title="កែសម្រួល"><i class="fa-solid fa-pen-to-square"></i></button>
+                      <button onclick="deleteFocalPoint('${fp.id}')" class="text-rose-500 hover:text-rose-700 p-1.5" title="លុប"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openFocalModal(editId = null) {
+      const existing = editId ? appState.focalPoints.find(f => f.id === editId) : null;
+      openModal(
+        existing ? 'កែសម្រួលជនបង្គោលប្រព័ន្ធរាយការណ៍' : 'បន្ថែមជនបង្គោលប្រព័ន្ធរាយការណ៍',
+        `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះពេញ</label>
+              <input type="text" id="fp-name" value="${escapeHtml(existing?.name || '')}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">តួនាទីក្នុងប្រព័ន្ធរាយការណ៍</label>
+              <input type="text" id="fp-crole" value="${escapeHtml(existing?.councilRole || '')}" placeholder="ឧ. ប្រធាន / សមាជិកអន្តរាគមន៍" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">លេខទូរស័ព្ទទំនាក់ទំនង</label>
+              <input type="text" id="fp-phone" value="${escapeHtml(existing?.phone || '')}" placeholder="ឧ. 012 345 678" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">តួនាទីក្នុងមូលដ្ឋាន</label>
+              <input type="text" id="fp-lrole" value="${escapeHtml(existing?.localRole || '')}" placeholder="ឧ. មេឃុំ, នគរបាលប៉ុស្តិ៍, នាយកសាលា" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ផ្សេងៗ / កំណត់សម្គាល់</label>
+              <input type="text" id="fp-note" value="${escapeHtml(existing?.note || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+        `,
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium">បោះបង់</button>
+          <button onclick="saveFocalPoint('${editId || ''}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">រក្សាទុក</button>
+        `
+      );
+    }
+
+    function saveFocalPoint(editId) {
+      const name = document.getElementById('fp-name').value.trim();
+      const councilRole = document.getElementById('fp-crole').value.trim();
+      const phone = document.getElementById('fp-phone').value.trim();
+      const localRole = document.getElementById('fp-lrole').value.trim();
+      const note = document.getElementById('fp-note').value.trim();
+      if (!name || !phone) { showToast('សូមបំពេញឈ្មោះ និងលេខទូរស័ព្ទ!', 'error'); return; }
+
+      if (editId) {
+        const idx = appState.focalPoints.findIndex(f => f.id === editId);
+        if (idx >= 0) appState.focalPoints[idx] = { id: editId, name, councilRole, phone, localRole, note };
+      } else {
+        appState.focalPoints.push({ id: 'fp_' + Date.now(), name, councilRole, phone, localRole, note });
+      }
+      saveState(true);
+      closeModal();
+      renderCurrentModule();
+    }
+
+    function deleteFocalPoint(id) {
+      appState.focalPoints = appState.focalPoints.filter(f => f.id !== id);
+      saveState();
+      renderCurrentModule();
+      showToast('បានលុបជនបង្គោលរួចរាល់!', 'info');
+    }
+
+    // TAB B: Student Monthly Plans & Self-Assessment
+    function renderStudentPlansTab(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Form -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <h3 class="font-bold text-navy-900 text-sm mb-1">កត់ត្រាផែនការសកម្មភាពប្រចាំខែ និងស្វ័យវាយតម្លៃសិស្ស</h3>
+            <p class="text-xs text-slate-500 mb-4">យោងតាមឧបសម្ព័ន្ធទី១ និងទី២ (សិក្សា សុខភាព-អនាម័យ និងសុវត្ថិភាពផ្លូវកាយ-ចិត្ត)</p>
+
+            <form onsubmit="submitStudentPlan(event)" class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">ឈ្មោះសិស្ស</label>
+                  <input type="text" id="sp-name" required placeholder="ឧ. សុខ ដារ៉ា" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">ថ្នាក់រៀន</label>
+                  <select id="sp-class" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                    ${appState.classes.map(c => `<option value="${c.name}">ថ្នាក់ទី ${c.name}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">ប្រចាំខែ</label>
+                  <select id="sp-month" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                    ${MONTHS.map(m => `<option value="${m}" ${m === uiState.selectedMonth ? 'selected' : ''}>ខែ${m}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">មុខវិជ្ជាគោលដៅ</label>
+                  <input type="text" id="sp-subject" required placeholder="ឧ. គណិតវិទ្យា, ភាសាខ្មែរ" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-emerald-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">ពិន្ទុទទួលបានខែមុន</label>
+                  <input type="text" id="sp-prev" placeholder="ឧ. ៧.០" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">ពិន្ទុប្ដេជ្ញាក្នុងខែនេះ</label>
+                  <input type="text" id="sp-target" placeholder="ឧ. ៨.៥" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">សកម្មភាពប្ដេជ្ញាសិក្សាដោយខ្លួនឯង</label>
+                <textarea id="sp-activity" rows="2" required placeholder="សរសេរសកម្មភាពស្វ័យសិក្សា..." class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-emerald-500"></textarea>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">អ្នកជំនួយ (គ្រូ មិត្តភក្ដិ ឪពុកម្ដាយ បងប្អូន)</label>
+                <input type="text" id="sp-helper" placeholder="ឧ. មិត្តរួមថ្នាក់ និងឪពុកម្ដាយ" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+              </div>
+
+              <!-- Self-Assessment Checkboxes -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <p class="font-bold text-navy-900">ស្វ័យវាយតម្លៃសុខភាព អនាម័យ និងផ្លូវកាយ-ចិត្ត៖</p>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="sp-c1" checked class="rounded text-emerald-600" />
+                  <span>បានបោសសម្អាតថ្នាក់រៀន/ផ្ទះ និងបោះសំរាមក្នុងធុងត្រឹមត្រូវ</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="sp-c2" checked class="rounded text-emerald-600" />
+                  <span>បានផឹកទឹកស្អាត ប្រើបង្គន់អនាម័យ និងលាងដៃនឹងសាប៊ូ</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="sp-c3" checked class="rounded text-emerald-600" />
+                  <span>គ្មានការសំឡុត ជេរប្រមាថ ឬអំពើហិង្សាពីមិត្តភក្ដិ ឬមនុស្សធំ</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="sp-c4" checked class="rounded text-emerald-600" />
+                  <span>គ្រូបានលើកទឹកចិត្តឱ្យសួរសំណួរ និងផ្ដល់ព័ត៌មានត្រឡប់លើការសិក្សា</span>
+                </label>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+                <i class="fa-solid fa-plus mr-1"></i> រក្សាទុកផែនការ និងស្វ័យវាយតម្លៃ
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Saved Log -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-navy-900 text-sm">បញ្ជីផែនការសកម្មភាព និងស្វ័យវាយតម្លៃដែលបានកត់ត្រា (${toKhmerNum(appState.studentPlans.length)})</h3>
+            </div>
+
+            <div class="space-y-3">
+              ${appState.studentPlans.length === 0 ? `<p class="text-xs text-slate-400 text-center py-8">មិនទាន់មានកំណត់ត្រានៅឡើយទេ។</p>` : appState.studentPlans.map(p => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="font-bold text-navy-900 text-sm">${escapeHtml(p.studentName)}</span>
+                      <span class="ml-2 px-2 py-0.5 rounded-md bg-navy-100 text-navy-800 text-[11px] font-bold">ថ្នាក់ទី ${escapeHtml(p.className)}</span>
+                      <span class="ml-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-semibold">ខែ${escapeHtml(p.month)}</span>
+                    </div>
+                    <button onclick="deleteStudentPlan('${p.id}')" class="text-slate-400 hover:text-rose-600 text-xs p-1"><i class="fa-solid fa-trash-can"></i></button>
+                  </div>
+                  <div class="text-xs text-slate-700">
+                    <b>មុខវិជ្ជា៖</b> ${escapeHtml(p.subject)} |
+                    <b>ខែមុន៖</b> ${escapeHtml(p.prevScore || '-')} <i class="fa-solid fa-arrow-right text-[10px] mx-1 text-emerald-600"></i>
+                    <b>ប្ដេជ្ញា៖</b> <span class="font-bold text-emerald-700">${escapeHtml(p.targetScore || '-')}</span>
+                  </div>
+                  <div class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-slate-200">
+                    <b>សកម្មភាព៖</b> ${escapeHtml(p.activity)}
+                    ${p.helper ? `<div class="mt-1 text-slate-500"><b>អ្នកជំនួយ៖</b> ${escapeHtml(p.helper)}</div>` : ''}
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.hygieneClean ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${p.hygieneClean ? '✓' : '✗'} អនាម័យថ្នាក់/ផ្ទះ</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.hygieneHandwash ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${p.hygieneHandwash ? '✓' : '✗'} លាងដៃ/ទឹកស្អាត</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.safetyNoBullying ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${p.safetyNoBullying ? '✓' : '✗'} គ្មានអំពើហិង្សា</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.safetyTeacherSupport ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${p.safetyTeacherSupport ? '✓' : '✗'} គ្រូលើកទឹកចិត្ត</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitStudentPlan(e) {
+      e.preventDefault();
+      appState.studentPlans.unshift({
+        id: 'sp_' + Date.now(),
+        studentName: document.getElementById('sp-name').value.trim(),
+        className: document.getElementById('sp-class').value,
+        month: document.getElementById('sp-month').value,
+        subject: document.getElementById('sp-subject').value.trim(),
+        prevScore: document.getElementById('sp-prev').value.trim(),
+        targetScore: document.getElementById('sp-target').value.trim(),
+        activity: document.getElementById('sp-activity').value.trim(),
+        helper: document.getElementById('sp-helper').value.trim(),
+        hygieneClean: document.getElementById('sp-c1').checked,
+        hygieneHandwash: document.getElementById('sp-c2').checked,
+        safetyNoBullying: document.getElementById('sp-c3').checked,
+        safetyTeacherSupport: document.getElementById('sp-c4').checked
+      });
+      saveState(true);
+      renderCurrentModule();
+    }
+
+    function deleteStudentPlan(id) {
+      appState.studentPlans = appState.studentPlans.filter(p => p.id !== id);
+      saveState();
+      renderCurrentModule();
+    }
+
+    /*************************************************************************
+     * 12. FORMAL CAMBODIAN A4 ADMINISTRATIVE PRINT ENGINE
+     *************************************************************************/
+    function buildCambodianHeaderHTML() {
+      const s = appState.settings;
+      return `
+        <div style="text-align:center; margin-bottom: 10px;">
+          <div class="font-moul" style="font-size: 13px; letter-spacing: 0.5px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+          <div class="font-moul" style="font-size: 12px; margin-top: 2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+          <div style="font-size: 12px; margin-top: 2px;">***</div>
+        </div>
+        <div style="margin-bottom: 12px; font-size: 11px; line-height: 1.6;">
+          <div style="font-weight: 700;">${escapeHtml(s.department)}</div>
+          <div style="font-weight: 700;">${escapeHtml(s.schoolName)}</div>
+          <div>ឆ្នាំសិក្សា ${escapeHtml(s.academicYear)}</div>
+        </div>
+      `;
+    }
+
+    function buildSignatureBlockHTML(rightRole = 'គ្រូបន្ទុកថ្នាក់រៀន', rightName = '') {
+      const s = appState.settings;
+      return `
+        <div class="avoid-break" style="display:flex; justify-content:space-between; margin-top: 24px; font-size: 11px; text-align:center;">
+          <div style="width:45%;">
+            <div>បានឃើញ និងឯកភាព</div>
+            <div class="font-moul" style="font-size:11px; margin-top:4px;">នាយកសាលា</div>
+            <div style="margin-top:48px; font-weight:700;">${escapeHtml(s.principalName)}</div>
+          </div>
+          <div style="width:45%;">
+            <div>ថ្ងៃ............... ខែ............... ឆ្នាំ............... ព.ស. ២៥......</div>
+            <div>${escapeHtml(s.location)}, ថ្ងៃទី......... ខែ............... ឆ្នាំ ២០២...</div>
+            <div class="font-moul" style="font-size:11px; margin-top:4px;">${escapeHtml(rightRole)}</div>
+            <div style="margin-top:48px; font-weight:700;">${escapeHtml(rightName)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerA4Print(innerHtml) {
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = innerHtml;
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    function printStructureA4() {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      const cType = getCouncilType(cls.grade);
+
+      const html = `
+        ${buildCambodianHeaderHTML()}
+        <div style="text-align:center; margin-bottom: 14px;">
+          <div class="font-moul" style="font-size: 13px;">រចនាសម្ព័ន្ធក្រុមប្រឹក្សាសិស្សថ្នាក់រៀន (ថ្នាក់ទី ${cls.name})</div>
+          <div style="font-weight:700; font-size: 12px; margin-top: 3px;">${cType.title}</div>
+        </div>
+
+        <div style="text-align:center; margin-bottom: 14px;">
+          <div style="display:inline-block; border:1px solid #000; padding:6px 18px; font-weight:700; margin-bottom:8px;">
+            គ្រូបន្ទុកថ្នាក់រៀន៖ ${escapeHtml(cls.teacherName)}
+          </div>
+          <br />
+          <div style="display:inline-block; border:1.5px solid #000; padding:6px 20px; font-weight:700; background:#f8fafc; margin-bottom:8px;">
+            ប្រធាន៖ ${escapeHtml(cls.president || '........................')}
+          </div>
+          <div style="display:flex; justify-content:center; gap:24px;">
+            <div style="border:1px solid #000; padding:5px 16px;">អនុប្រធានទី១៖ <b>${escapeHtml(cls.vp1 || '....................')}</b></div>
+            <div style="border:1px solid #000; padding:5px 16px;">អនុប្រធានទី២ (លេខា)៖ <b>${escapeHtml(cls.vp2 || '....................')}</b></div>
+          </div>
+        </div>
+
+        <table class="print-table">
+          <thead>
+            <tr>
+              ${cls.branches.map((_, i) => `<th style="text-align:center;">អនុសាខាទី${toKhmerNum(i + 1)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              ${cls.branches.map(b => `<td><b>១. ប្រធាន៖</b> ${escapeHtml(b.leader || '')}</td>`).join('')}
+            </tr>
+            <tr>
+              ${cls.branches.map(b => `<td><b>២. អនុ៖</b> ${escapeHtml(b.deputy || '')}</td>`).join('')}
+            </tr>
+            ${[0, 1, 2, 3, 4, 5].map(mIdx => `
+              <tr>
+                ${cls.branches.map(b => `<td>${toKhmerNum(mIdx + 3)}. ${escapeHtml(b.members[mIdx] || '')}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        ${buildSignatureBlockHTML('គ្រូបន្ទុកថ្នាក់រៀន', cls.teacherName)}
+      `;
+      triggerA4Print(html);
+    }
+
+    function printCleaningRosterA4() {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      const html = `
+        ${buildCambodianHeaderHTML()}
+        <div style="text-align:center; margin-bottom: 12px;">
+          <div class="font-moul" style="font-size: 13px;">តារាងបែងចែកវេនអនាម័យ និងកែលម្អបរិស្ថាន (ថ្នាក់ទី ${cls.name})</div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>ថ្ងៃ</th>
+              <th>អនុសាខា</th>
+              <th>ប្រធាន / អនុប្រធាន</th>
+              <th>បរិស្ថានក្នុងថ្នាក់រៀន</th>
+              <th>បរិស្ថានទីធ្លាសាលារៀន</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${DAYS_MON_SAT.map((d, i) => {
+              const b = cls.branches[i];
+              return `
+                <tr>
+                  <td style="font-weight:700;">${d.day}</td>
+                  <td>${d.branch}</td>
+                  <td>១. ${escapeHtml(b.leader)}<br/>២. ${escapeHtml(b.deputy)}</td>
+                  <td>${escapeHtml(b.indoorZone)}</td>
+                  <td>${escapeHtml(b.outdoorZone)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+        ${buildSignatureBlockHTML('គ្រូបន្ទុកថ្នាក់រៀន', cls.teacherName)}
+      `;
+      triggerA4Print(html);
+    }
+
+    function printActiveReportA4() {
+      const cls = getSelectedClass();
+      const rightRole = uiState.reportTab === 'class' ? 'ប្រធានក្រុមប្រឹក្សាសិស្សថ្នាក់រៀន' : 'នាយករងរដ្ឋបាល';
+      const rightName = uiState.reportTab === 'class' ? (cls?.president || '') : '';
+      const html = `
+        ${buildCambodianHeaderHTML()}
+        ${buildReportTableHTML(uiState.reportTab, uiState.selectedMonth, true)}
+        ${buildSignatureBlockHTML(rightRole, rightName)}
+      `;
+      triggerA4Print(html);
+    }
+
+    function printSectorsA4() {
+      const month = uiState.selectedMonth;
+      const evalData = appState.sectorEvaluations[month] || {};
+      const html = `
+        ${buildCambodianHeaderHTML()}
+        <div style="text-align:center; margin-bottom: 12px;">
+          <div class="font-moul" style="font-size: 13px;">ឧបករណ៍វាយតម្លៃការងារសកម្មភាពរបស់សាលារៀនទាំង ៨ ផ្នែក</div>
+          <div style="font-size: 12px; font-weight:700; margin-top:4px;">ប្រចាំខែ ${month}</div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:40px; text-align:center;">ល.រ</th>
+              <th>សកម្មភាពអនុវត្តតាមផ្នែកនៅក្នុងសាលារៀន</th>
+              <th style="width:70px; text-align:center;">ពេញចិត្ត</th>
+              <th style="width:70px; text-align:center;">ធម្មតា</th>
+              <th style="width:80px; text-align:center;">មិនពេញចិត្ត</th>
+              <th>កំណត់សម្គាល់</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${EIGHT_SECTORS.map(sec => {
+              const r = evalData[sec.id]?.rating;
+              const n = evalData[sec.id]?.note || '';
+              return `
+                <tr>
+                  <td style="text-align:center;">${toKhmerNum(sec.num)}</td>
+                  <td style="font-weight:600;">${sec.name}</td>
+                  <td style="text-align:center; font-weight:700;">${r === 'satisfied' ? '✓' : ''}</td>
+                  <td style="text-align:center; font-weight:700;">${r === 'normal' ? '✓' : ''}</td>
+                  <td style="text-align:center; font-weight:700;">${r === 'unsatisfied' ? '✓' : ''}</td>
+                  <td>${escapeHtml(n)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+        ${buildSignatureBlockHTML('តំណាងក្រុមប្រឹក្សាសាលារៀន', '')}
+      `;
+      triggerA4Print(html);
+    }
+
+    function printAgreementA4() {
+      const cls = getSelectedClass();
+      if (!cls) return;
+      const html = `
+        ${buildCambodianHeaderHTML()}
+        <div style="text-align:center; margin-bottom: 14px;">
+          <div class="font-moul" style="font-size: 13px;">គោលការណ៍ឯកភាពរវាងគ្រូ និងសិស្សក្នុងថ្នាក់រៀន (ថ្នាក់ទី ${cls.name})</div>
+        </div>
+        <div style="space-y:12px;">
+          <div style="border:1px solid #000; padding:10px; margin-bottom:10px;">
+            <div style="font-weight:700; margin-bottom:6px;">១. សំណូមពរសិស្សទៅកាន់គ្រូបង្រៀន</div>
+            ${cls.agreement.studentToTeacher.map((t, i) => `<div>${toKhmerNum(i + 1)}. ${escapeHtml(t)}</div>`).join('')}
+          </div>
+          <div style="border:1px solid #000; padding:10px; margin-bottom:10px;">
+            <div style="font-weight:700; margin-bottom:6px;">២. សំណូមពរសិស្សទៅកាន់សិស្សរួមថ្នាក់</div>
+            ${cls.agreement.studentToStudent.map((t, i) => `<div>${toKhmerNum(i + 1)}. ${escapeHtml(t)}</div>`).join('')}
+          </div>
+          <div style="border:1px solid #000; padding:10px; margin-bottom:10px;">
+            <div style="font-weight:700; margin-bottom:6px;">៣. សំណូមពរគ្រូបង្រៀនទៅកាន់សិស្ស</div>
+            ${cls.agreement.teacherToStudent.map((t, i) => `<div>${toKhmerNum(i + 1)}. ${escapeHtml(t)}</div>`).join('')}
+          </div>
+        </div>
+        ${buildSignatureBlockHTML('គ្រូបន្ទុកថ្នាក់រៀន', cls.teacherName)}
+      `;
+      triggerA4Print(html);
+    }
+
+    function printFocalPosterA4() {
+      const html = `
+        ${buildCambodianHeaderHTML()}
+        <div style="text-align:center; margin-bottom: 14px; padding:10px; border:2px solid #000; background:#f8fafc;">
+          <div class="font-moul" style="font-size: 14px;">តារាងយន្តការប្រព័ន្ធរាយការណ៍ និងផ្ដល់សេវាដល់កុមារជួបការលំបាក និងរងគ្រោះ</div>
+          <div style="font-size:11px; margin-top:4px;">ពេលមានអំពើហិង្សា ការកេងប្រវ័ញ្ច ឬការរំលោភបំពាន សូមទំនាក់ទំនងជនបង្គោលខាងក្រោមជាបន្ទាន់៖</div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:35px; text-align:center;">ល.រ</th>
+              <th>ឈ្មោះ</th>
+              <th>តួនាទីក្នុងប្រព័ន្ធរាយការណ៍</th>
+              <th>លេខទូរស័ព្ទទំនាក់ទំនង</th>
+              <th>តួនាទីក្នុងមូលដ្ឋាន</th>
+              <th>ផ្សេងៗ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${appState.focalPoints.map((fp, i) => `
+              <tr>
+                <td style="text-align:center;">${toKhmerNum(i + 1)}</td>
+                <td style="font-weight:700;">${escapeHtml(fp.name)}</td>
+                <td>${escapeHtml(fp.councilRole)}</td>
+                <td style="font-weight:700; font-size:12px;">${escapeHtml(fp.phone)}</td>
+                <td>${escapeHtml(fp.localRole)}</td>
+                <td>${escapeHtml(fp.note || '')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        ${buildSignatureBlockHTML('តំណាងក្រុមប្រឹក្សាកុមារ-យុវជន', '')}
+      `;
+      triggerA4Print(html);
+    }
+
+    /*************************************************************************
+     * 13. APP INITIALIZATION
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSidebarSchoolInfo();
+      navigate('dashboard');
+    });
+  </script>
+</body>
+</html>

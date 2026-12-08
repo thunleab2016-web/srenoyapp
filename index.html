@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="km" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ប្រព័ន្ធគ្រប់គ្រងវត្តមាន សុំច្បាប់ និងបេសកកម្ម v6 - វិទ្យាល័យ ស្រែណូយ</title>
+    <meta name="description" content="ប្រព័ន្ធគ្រប់គ្រងវត្តមាន ម៉ោងធ្វើការ ពាក្យសុំច្បាប់ បេសកកម្ម គ្រូបន្ទុកថ្នាក់ អធិការកិច្ច និងរដ្ឋបាលសាលា កំណែអាប់ដែត v6 វិទ្យាល័យ ស្រែណូយ" />
+    <meta property="og:title" content="ប្រព័ន្ធគ្រប់គ្រងវត្តមាន សុំច្បាប់ និងបេសកកម្ម v6 - វិទ្យាល័យ ស្រែណូយ" />
+    <meta property="og:description" content="ប្រព័ន្ធគ្រប់គ្រងវត្តមាន ម៉ោងធ្វើការ ពាក្យសុំច្បាប់ បេសកកម្ម គ្រូបន្ទុកថ្នាក់ អធិការកិច្ច និងរដ្ឋបាលសាលា កំណែអាប់ដែត v6 វិទ្យាល័យ ស្រែណូយ" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1e40af" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ស្រែណូយ v6" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Moul&family=Siemreap&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sraenoy_v6_theme');
+          var dark =
+            saved === 'dark' ||
+            (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#0f172a');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/60 dark:selection:text-blue-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
