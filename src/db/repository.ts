@@ -131,23 +131,32 @@ export async function persistYearSnapshotToSql(
   const snapshotKey = getSnapshotKeyForYear(year);
   const now = new Date();
   try {
+    const safePayload = JSON.parse(
+      JSON.stringify(snapshot).replace(/\\u0000/g, '')
+    ) as Record<string, unknown>;
+
     await db
       .insert(appSnapshots)
       .values({
         snapshotKey,
-        payload: snapshot as unknown as Record<string, unknown>,
+        payload: safePayload,
         updatedAt: now,
       })
       .onConflictDoUpdate({
         target: appSnapshots.snapshotKey,
         set: {
-          payload: snapshot as unknown as Record<string, unknown>,
+          payload: safePayload,
           updatedAt: now,
         },
       });
-  } catch (error) {
-    console.error(`Cloud SQL snapshot persistence failed (${snapshotKey}):`, error);
-    throw new Error('Database persistence failed.', { cause: error });
+  } catch (error: any) {
+    const pgErr = error?.cause || error;
+    console.error(
+      `[CloudSQL ERROR] (${snapshotKey}) code=${pgErr?.code || 'none'} msg=${pgErr?.message || String(error).slice(0, 300)} detail=${pgErr?.detail || ''}`
+    );
+    throw new Error(`Database persistence failed: ${pgErr?.code || ''} ${pgErr?.message || ''}`, {
+      cause: error,
+    });
   }
 }
 export async function persistSnapshotToSql(
