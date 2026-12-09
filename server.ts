@@ -149,9 +149,11 @@ import { isSqlConfigured } from './src/db/index.ts';
 import {
   createSavedReportRangeForUser,
   deleteSavedReportRangeByUid,
+  getSnapshotUpdatedAtFromSql,
   listSavedReportRangesByUid,
   loadAllSnapshotsFromSql,
   loadLatestSnapshotFromSql,
+  loadYearSnapshotFromSql,
   persistSnapshotToSql,
   persistYearSnapshotToSql,
 } from './src/db/repository.ts';
@@ -357,10 +359,54 @@ function createAppWithLifecycle() {
     return st;
   }
 
+ const lastSqlUpdatedAtMsByYear = new Map<AcademicYear, number>();
+  const lastSqlCheckAtMsByYear = new Map<AcademicYear, number>();
+  const sqlRefreshInFlightByYear = new Map<AcademicYear, Promise<void>>();
+
+  async function syncYearFromCloudIfStale(
+    year: AcademicYear,
+    forceCheck = false
+  ): Promise<void> {
+    if (!process.env.VERCEL || !isSqlConfigured()) return;
+    const nowMs = Date.now();
+    const lastCheck = lastSqlCheckAtMsByYear.get(year) || 0;
+    if (!forceCheck && nowMs - lastCheck < 1500) return;
+
+    const existing = sqlRefreshInFlightByYear.get(year);
+    if (existing) {
+      await existing;
+      return;
+    }
+
+    const job = (async () => {
+      try {
+        lastSqlCheckAtMsByYear.set(year, Date.now());
+        const cloudUpdatedAt = await getSnapshotUpdatedAtFromSql(year);
+        if (!cloudUpdatedAt) return;
+        const cloudMs = cloudUpdatedAt.getTime();
+        const knownMs = lastSqlUpdatedAtMsByYear.get(year) || 0;
+        if (cloudMs > knownMs) {
+          const snap = await loadYearSnapshotFromSql(year);
+          if (snap?.payload) {
+            hydrateYearFromCloudSnapshot(year, snap.payload, snap.updatedAt);
+            lastSqlUpdatedAtMsByYear.set(year, snap.updatedAt.getTime());
+          }
+        }
+      } catch (err) {
+        console.warn(`[CloudSQL] Freshness sync warning (${year}):`, err);
+      } finally {
+        sqlRefreshInFlightByYear.delete(year);
+      }
+    })();
+
+    sqlRefreshInFlightByYear.set(year, job);
+    await job;
+  }
+
   async function persistYearWithRetry(
     year: AcademicYear,
     snapshot: import('./src/types').DatabaseSchema
-  ): Promise<void> {
+  ): Promise<Date | null> {
     const retryDelays = [0, 800, 2000, 4500];
     let lastErr: unknown = null;
     for (let attempt = 0; attempt < retryDelays.length; attempt++) {
@@ -368,8 +414,7 @@ function createAppWithLifecycle() {
         await new Promise((r) => setTimeout(r, retryDelays[attempt]));
       }
       try {
-        await persistYearSnapshotToSql(year, snapshot);
-        return;
+        return await persistYearSnapshotToSql(year, snapshot);
       } catch (err) {
         lastErr = err;
       }
@@ -392,13 +437,17 @@ function createAppWithLifecycle() {
           if (!options.skipHydrationWait && !cloudHydrationDone) {
             await ensureCloudSqlHydrated(8000);
           }
-          // Coalesce rapid consecutive mutations (e.g. delete burst or request + audit log)
-          await new Promise((r) => setTimeout(r, 60));
+          if (!process.env.VERCEL) {
+            await new Promise((r) => setTimeout(r, 60));
+          }
           while (st.pendingDb) {
             const nextSnapshot = st.pendingDb;
             st.pendingDb = null;
             try {
-              await persistYearWithRetry(year, nextSnapshot);
+              const savedAt = await persistYearWithRetry(year, nextSnapshot);
+              if (savedAt instanceof Date) {
+                lastSqlUpdatedAtMsByYear.set(year, savedAt.getTime());
+              }
               st.lastPersistedAt = Date.now();
               st.lastError = null;
             } catch (err: any) {
@@ -418,7 +467,6 @@ function createAppWithLifecycle() {
     }
     return st.running;
   }
-
   async function awaitCloudSqlYears(years: Iterable<AcademicYear>, timeoutMs = 6000): Promise<void> {
     if (!isSqlConfigured()) return;
     const promises: Promise<void>[] = [];
@@ -492,9 +540,10 @@ function createAppWithLifecycle() {
 
     if (snapshots) {
       const cloudYears = new Set<AcademicYear>();
-      for (const snap of snapshots) {
+     for (const snap of snapshots) {
         cloudYears.add(snap.year);
         const result = hydrateYearFromCloudSnapshot(snap.year, snap.payload, snap.updatedAt);
+        lastSqlUpdatedAtMsByYear.set(snap.year, snap.updatedAt.getTime());
         if (result.applied) {
           console.log(
             `[CloudSQL] Restored durable snapshot for academic year ${snap.year} (updated ${snap.updatedAt.toISOString()})`
@@ -648,6 +697,28 @@ function createAppWithLifecycle() {
     const isSessionProbeWithoutToken =
       cleanPath === '/api/auth/session/me' && !verifyAuthSessionToken(resolveSessionTokenFromRequest(req));
 
+    const runWithFreshness = () => {
+      if (
+        process.env.VERCEL &&
+        isSqlConfigured() &&
+        cleanPath !== '/api/health' &&
+        cleanPath !== '/healthz' &&
+        cleanPath !== '/api/proxy/image' &&
+        !cleanPath.startsWith('/api/usage-logs') &&
+        !isSessionProbeWithoutToken
+      ) {
+        const yearHdr = String(
+          req.headers['x-academic-year'] || req.query.academicYear || ''
+        ).trim();
+        const targetYear = runWithAcademicYear(yearHdr, () => getCurrentAcademicYear());
+        const m = req.method.toUpperCase();
+        const isMut = m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE';
+        void syncYearFromCloudIfStale(targetYear, isMut || cleanPath === '/api/init').finally(proceed);
+      } else {
+        proceed();
+      }
+    };
+
     if (
       cleanPath === '/api/health' ||
       cleanPath === '/healthz' ||
@@ -655,10 +726,10 @@ function createAppWithLifecycle() {
       cloudHydrationGateReleased ||
       isSessionProbeWithoutToken
     ) {
-      proceed();
+      runWithFreshness();
     } else {
       startCloudHydrationIfNeeded();
-      void ensureCloudSqlHydrated(3500).finally(proceed);
+      void ensureCloudSqlHydrated(3500).finally(runWithFreshness);
     }
   });
 
@@ -10862,9 +10933,11 @@ function createAppWithLifecycle() {
       deviceInfo: deviceInfo || 'Web Browser',
       screenSize: screenSize || '',
     };
-    db.usageLogs.unshift(log);
+   db.usageLogs.unshift(log);
     if (db.usageLogs.length > 500) db.usageLogs = db.usageLogs.slice(0, 500);
-    saveDb(db);
+    if (!process.env.VERCEL) {
+      saveDb(db);
+    }
     res.json({ success: true, log });
   });
 
