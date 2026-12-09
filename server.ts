@@ -571,6 +571,7 @@ function createAppWithLifecycle() {
           // Durable Cloud SQL writes run asynchronously in the background queue & flush on shutdown;
           // only block the HTTP response on critical bulk restore/copy or explicit ?sync=1 requests.
           const requireSyncCommit =
+            Boolean(process.env.VERCEL) ||
             req.query.sync === '1' ||
             cleanPath === '/api/admin/restore' ||
             cleanPath === '/api/academic-years/copy';
