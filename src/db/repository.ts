@@ -150,7 +150,6 @@ export async function persistYearSnapshotToSql(
     throw new Error('Database persistence failed.', { cause: error });
   }
 }
-
 export async function persistSnapshotToSql(
   snapshot: DatabaseSchema,
   year: AcademicYear = DEFAULT_ACADEMIC_YEAR
